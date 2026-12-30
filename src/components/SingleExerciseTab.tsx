@@ -452,7 +452,7 @@ export default function SingleExerciseTab({
       gradingImported:
         sessionRef.current.gradingImported || intake.kind === 'grading' || !!parts?.hasGrading,
     });
-    setFeedback(intake.kind === 'memo' ? 'メモ評価を取り込みました' : '答案採点を取り込みました');
+    setFeedback(intake.kind === 'memo' ? '設計図評価を取り込みました' : '答案採点を取り込みました');
   };
 
   const activeInstruction =
@@ -476,7 +476,7 @@ export default function SingleExerciseTab({
           <button
             type="button"
             onClick={() => onOpenSingleVault?.(session?.problemId)}
-            className="ml-auto px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-black cursor-pointer active:scale-95 flex items-center gap-1.5"
+            className="ml-auto px-2.5 py-1.5 min-h-[44px] rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-black cursor-pointer active:scale-95 flex items-center gap-1.5"
             data-testid="single-open-vault"
           >
             <Archive className="w-4 h-4" />
@@ -516,14 +516,14 @@ export default function SingleExerciseTab({
             <button
               type="button"
               onClick={() => setLotteryMode('frequency')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${lotteryMode === 'frequency' ? 'bg-amber-600 text-white' : 'text-slate-600'}`}
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${lotteryMode === 'frequency' ? 'bg-amber-600 text-white' : 'text-slate-600'}`}
             >
               B: 出題頻度反映型
             </button>
             <button
               type="button"
               onClick={() => setLotteryMode('coverage')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${lotteryMode === 'coverage' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}
+              className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${lotteryMode === 'coverage' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}
             >
               A: 分野網羅型
             </button>
@@ -565,12 +565,12 @@ export default function SingleExerciseTab({
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="font-bold text-slate-700">理科分野・タグ</span>
                 <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-white">
-                  <button type="button" onClick={() => updateFilter({ tagMatchMode: 'all' })} className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${filter.tagMatchMode === 'all' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>AND</button>
-                  <button type="button" onClick={() => updateFilter({ tagMatchMode: 'any' })} className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${filter.tagMatchMode === 'any' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>OR</button>
+                  <button type="button" onClick={() => updateFilter({ tagMatchMode: 'all' })} className={`px-2 py-1 min-h-[44px] min-w-[44px] rounded text-[10px] font-bold cursor-pointer ${filter.tagMatchMode === 'all' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>AND</button>
+                  <button type="button" onClick={() => updateFilter({ tagMatchMode: 'any' })} className={`px-2 py-1 min-h-[44px] min-w-[44px] rounded text-[10px] font-bold cursor-pointer ${filter.tagMatchMode === 'any' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>OR</button>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-white rounded-xl border border-slate-200">
-                <button type="button" onClick={() => updateFilter({ tags: [] })} className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${filter.tags.length === 0 ? 'bg-blue-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-600'}`}>全分野</button>
+                <button type="button" onClick={() => updateFilter({ tags: [] })} className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${filter.tags.length === 0 ? 'bg-blue-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-600'}`}>全分野</button>
                 {tags.map((tag) => {
                   const selected = filter.tags.includes(tag);
                   return (
@@ -578,7 +578,7 @@ export default function SingleExerciseTab({
                       key={tag}
                       type="button"
                       onClick={() => updateFilter({ tags: selected ? filter.tags.filter((t) => t !== tag) : [...filter.tags, tag] })}
-                      className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${selected ? 'bg-blue-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-700'}`}
+                      className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${selected ? 'bg-blue-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-700'}`}
                     >
                       {tag}
                     </button>
@@ -589,7 +589,7 @@ export default function SingleExerciseTab({
             <div>
               <div className="font-bold text-slate-700 mb-1.5">フォルダ（OR条件）</div>
               <div className="flex flex-wrap gap-1.5 p-2 bg-white rounded-xl border border-slate-200">
-                <button type="button" onClick={() => updateFilter({ folderIds: [] })} className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${filter.folderIds.length === 0 ? 'bg-amber-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-600'}`}>全フォルダ対象</button>
+                <button type="button" onClick={() => updateFilter({ folderIds: [] })} className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${filter.folderIds.length === 0 ? 'bg-amber-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-600'}`}>全フォルダ対象</button>
                 {[{ id: 'uncategorized', name: '未分類のみ' }, ...folders].map((folder) => {
                   const selected = filter.folderIds.includes(folder.id);
                   return (
@@ -597,7 +597,7 @@ export default function SingleExerciseTab({
                       key={folder.id}
                       type="button"
                       onClick={() => updateFilter({ folderIds: selected ? filter.folderIds.filter((id) => id !== folder.id) : [...filter.folderIds, folder.id] })}
-                      className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${selected ? 'bg-amber-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-700'}`}
+                      className={`px-2.5 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${selected ? 'bg-amber-600 text-white' : 'bg-slate-50 border border-slate-200 text-slate-700'}`}
                     >
                       {folder.name}
                     </button>
@@ -607,10 +607,10 @@ export default function SingleExerciseTab({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <div className="font-bold text-slate-700 mb-1">メモ済み状態</div>
+                <div className="font-bold text-slate-700 mb-1">設計図済み状態</div>
                 <div className="flex gap-1 bg-white p-1 rounded-xl border border-slate-200">
-                  {([['all', 'すべて'], ['memoDone', 'メモ済み'], ['unmemo', '未メモ']] as const).map(([value, label]) => (
-                    <button key={value} type="button" onClick={() => updateFilter({ memoFilter: value })} className={`flex-1 py-1.5 rounded-lg font-bold cursor-pointer ${(filter.memoFilter || 'all') === value ? 'bg-violet-600 text-white' : 'text-slate-600'}`}>{label}</button>
+                  {([['all', 'すべて'], ['memoDone', '設計図済み'], ['unmemo', '未設計図']] as const).map(([value, label]) => (
+                    <button key={value} type="button" onClick={() => updateFilter({ memoFilter: value })} className={`flex-1 py-1.5 min-h-[44px] rounded-lg font-bold cursor-pointer ${(filter.memoFilter || 'all') === value ? 'bg-violet-600 text-white' : 'text-slate-600'}`}>{label}</button>
                   ))}
                 </div>
               </div>
@@ -619,7 +619,7 @@ export default function SingleExerciseTab({
                 <select
                   value={filter.masteryFilter}
                   onChange={(e) => updateFilter({ masteryFilter: e.target.value as MasteryFilter })}
-                  className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                  className="w-full px-2.5 py-2 min-h-[44px] rounded-xl border border-slate-200 bg-white text-xs"
                 >
                   <option value="all">すべての習得度</option>
                   <option value="unattempted">− 未挑戦のみ</option>
@@ -628,12 +628,12 @@ export default function SingleExerciseTab({
                 </select>
               </div>
               <div className="flex items-end gap-2">
-                <button type="button" onClick={() => updateFilter({ onlyWeak: !filter.onlyWeak })} className={`flex-1 px-3 py-2 rounded-xl border font-bold cursor-pointer ${filter.onlyWeak ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-white border-slate-200 text-slate-600'}`}>苦手のみ</button>
-                <button type="button" onClick={() => updateFilter({ onlyFavorites: !filter.onlyFavorites })} className={`flex-1 px-3 py-2 rounded-xl border font-bold cursor-pointer ${filter.onlyFavorites ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-white border-slate-200 text-slate-600'}`}>お気に入り</button>
+                <button type="button" onClick={() => updateFilter({ onlyWeak: !filter.onlyWeak })} className={`flex-1 px-3 py-2 min-h-[44px] rounded-xl border font-bold cursor-pointer ${filter.onlyWeak ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-white border-slate-200 text-slate-600'}`}>苦手のみ</button>
+                <button type="button" onClick={() => updateFilter({ onlyFavorites: !filter.onlyFavorites })} className={`flex-1 px-3 py-2 min-h-[44px] rounded-xl border font-bold cursor-pointer ${filter.onlyFavorites ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-white border-slate-200 text-slate-600'}`}>お気に入り</button>
               </div>
             </div>
             <div className="flex justify-end">
-              <button type="button" onClick={() => setFilter({ ...DEFAULT_MEMO_EXERCISE_FILTER })} className="text-xs text-slate-500 hover:text-slate-800 font-bold underline cursor-pointer">条件を初期値にリセット</button>
+              <button type="button" onClick={() => setFilter({ ...DEFAULT_MEMO_EXERCISE_FILTER })} className="text-xs text-slate-500 hover:text-slate-800 font-bold underline cursor-pointer min-h-[44px] px-2">条件を初期値にリセット</button>
             </div>
           </div>
         )}
@@ -752,7 +752,7 @@ export default function SingleExerciseTab({
                     type="button"
                     disabled={timer.status === 'running'}
                     onClick={() => adjustDuration(delta)}
-                    className="px-2.5 py-2 min-h-[40px] rounded-lg border bg-white border-slate-200 text-slate-600 text-xs font-black cursor-pointer disabled:opacity-50 active:scale-95"
+                    className="px-2.5 py-2 min-h-[44px] rounded-lg border bg-white border-slate-200 text-slate-600 text-xs font-black cursor-pointer disabled:opacity-50 active:scale-95"
                     data-testid={`single-duration-adjust-${delta}`}
                     aria-label={`時間を${-delta}分減らす`}
                   >
@@ -760,7 +760,7 @@ export default function SingleExerciseTab({
                   </button>
                 ))}
                 <span
-                  className="px-2 py-2 min-h-[40px] inline-flex items-center rounded-lg bg-slate-800 text-white text-xs font-black tabular-nums"
+                  className="px-2 py-2 min-h-[44px] inline-flex items-center rounded-lg bg-slate-800 text-white text-xs font-black tabular-nums"
                   data-testid="single-duration-current"
                 >
                   {session.durationMinutes}分
@@ -771,7 +771,7 @@ export default function SingleExerciseTab({
                     type="button"
                     disabled={timer.status === 'running'}
                     onClick={() => adjustDuration(delta)}
-                    className="px-2.5 py-2 min-h-[40px] rounded-lg border bg-white border-slate-200 text-slate-600 text-xs font-black cursor-pointer disabled:opacity-50 active:scale-95"
+                    className="px-2.5 py-2 min-h-[44px] rounded-lg border bg-white border-slate-200 text-slate-600 text-xs font-black cursor-pointer disabled:opacity-50 active:scale-95"
                     data-testid={`single-duration-adjust-${delta}`}
                     aria-label={`時間を${delta}分増やす`}
                   >
@@ -918,7 +918,7 @@ export default function SingleExerciseTab({
                     key={status}
                     type="button"
                     onClick={() => (onSetMasteryStatus ? onSetMasteryStatus(problem.id, status) : onCycleMasteryStatus?.(problem.id))}
-                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-black cursor-pointer active:scale-95 ${active ? cfg.activePillClass : cfg.inactivePillClass}`}
+                    className={`px-2.5 py-1.5 min-h-[44px] rounded-lg border text-[11px] font-black cursor-pointer active:scale-95 ${active ? cfg.activePillClass : cfg.inactivePillClass}`}
                     data-testid={`single-mastery-${status}`}
                   >
                     {cfg.symbol} {cfg.shortLabel}
@@ -939,7 +939,7 @@ export default function SingleExerciseTab({
               </h3>
               <p className="text-[11px] text-slate-500 leading-relaxed">問題文と読み始めだけを送ります。答案・解説は見せません。</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setIntake({ kind: 'memo', apiMode: true })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-memo-api">APIでメモ評価</button>
+                <button type="button" onClick={() => setIntake({ kind: 'memo', apiMode: true })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-memo-api">APIで設計図評価</button>
                 <button type="button" onClick={() => void handwriting.copyAll('memo', memoPrompt, '手書きメモ')} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white border border-sky-300 text-sky-700 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-memo-copy-aistudio">
                   <Copy className="w-4 h-4" /> プロンプト+手書きをコピーしてAI Studioへ
                 </button>
@@ -977,7 +977,7 @@ export default function SingleExerciseTab({
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black">取り込み済み{score !== null ? `・${score} / 30点` : ''}</span>
                   )}
                 </h3>
-                <p className="text-[11px] text-slate-500 leading-relaxed">問題文と解説全文を採点の基準にします。メモ評価とは同じ1問の記録に入ります。</p>
+                <p className="text-[11px] text-slate-500 leading-relaxed">問題文と解説全文を採点の基準にします。設計図評価とは同じ1問の記録に入ります。</p>
                 {subjectOfProblem(problem) && <p className="text-[11px] font-bold text-violet-700" data-testid="single-subject-answer-check">{subjectOfProblem(problem)}の答案確認：{SUBJECT_ANSWER_CHECKS[subjectOfProblem(problem)!]}</p>}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setIntake({ kind: 'grading', apiMode: true })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-grading-api">APIで採点</button>

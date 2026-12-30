@@ -875,7 +875,7 @@ export default function ExamSetTab({
       setSessionRecordId(info.record.id);
       if (intake.kind === 'memo') {
         setMemoEvalImported(true);
-        setActionFeedback('メモ評価を取り込みました。続けて、同じチャットに5問分の答案をまとめて送って採点を取り込んでください。');
+        setActionFeedback('設計図評価を取り込みました。続けて、同じチャットに5問分の答案をまとめて送って採点を取り込んでください。');
         return;
       }
       // grading: 復習への自動追加は廃止（2026-11-27 の作り替えで復習登録自体が
@@ -978,7 +978,7 @@ export default function ExamSetTab({
                   <button
                     type="button"
                     onClick={handlePauseTimer}
-                    className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white text-rose-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                    className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white text-rose-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   >
                     <Pause className="w-3.5 h-3.5" />
                     <span>一時停止</span>
@@ -987,7 +987,7 @@ export default function ExamSetTab({
                   <button
                     type="button"
                     onClick={handleStartTimer}
-                    className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white text-rose-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                    className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white text-rose-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{timerState.status === 'paused' ? '再開' : '開始'}</span>
@@ -1170,14 +1170,14 @@ export default function ExamSetTab({
                     <button
                       type="button"
                       onClick={() => updateFilter({ tagMatchMode: 'all' })}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${filter.tagMatchMode === 'all' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+                      className={`px-2 py-0.5 min-h-[44px] min-w-[44px] rounded text-[10px] font-bold transition-all cursor-pointer ${filter.tagMatchMode === 'all' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
                     >
                       AND (すべて一致)
                     </button>
                     <button
                       type="button"
                       onClick={() => updateFilter({ tagMatchMode: 'any' })}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${filter.tagMatchMode === 'any' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+                      className={`px-2 py-0.5 min-h-[44px] min-w-[44px] rounded text-[10px] font-bold transition-all cursor-pointer ${filter.tagMatchMode === 'any' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
                     >
                       OR (いずれか)
                     </button>
@@ -1188,7 +1188,7 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={() => updateFilter({ tags: [] })}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${filter.tags.length === 0 ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'}`}
+                  className={`px-2.5 py-1 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer ${filter.tags.length === 0 ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'}`}
                 >
                   全分野
                 </button>
@@ -1202,7 +1202,7 @@ export default function ExamSetTab({
                         const next = isSelected ? filter.tags.filter((item) => item !== t) : [...filter.tags, t];
                         updateFilter({ tags: next });
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
+                      className={`px-2.5 py-1 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
                     >
                       {t}
                     </button>
@@ -1218,7 +1218,7 @@ export default function ExamSetTab({
                   <span>フォルダの複数選択（OR条件: 選択したいずれかのフォルダに属する問題を抽出）</span>
                 </label>
                 {filter.folderIds.length > 0 && (
-                  <button type="button" onClick={handleClearAllFolders} className="text-[11px] text-slate-500 hover:text-slate-800 font-bold underline cursor-pointer">
+                  <button type="button" onClick={handleClearAllFolders} className="text-[11px] text-slate-500 hover:text-slate-800 font-bold underline cursor-pointer min-h-[44px] px-2">
                     選択解除（全フォルダ対象）
                   </button>
                 )}
@@ -1227,14 +1227,14 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={handleClearAllFolders}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${filter.folderIds.length === 0 ? 'bg-amber-600 text-white shadow-2xs font-extrabold' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${filter.folderIds.length === 0 ? 'bg-amber-600 text-white shadow-2xs font-extrabold' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
                 >
                   <span>全フォルダ対象</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleToggleFolderId('uncategorized')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${filter.folderIds.includes('uncategorized') ? 'bg-amber-600 text-white shadow-2xs font-extrabold' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${filter.folderIds.includes('uncategorized') ? 'bg-amber-600 text-white shadow-2xs font-extrabold' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
                 >
                   <Folder className="w-3 h-3 text-slate-500" />
                   <span>未分類のみ</span>
@@ -1246,7 +1246,7 @@ export default function ExamSetTab({
                       key={f.id}
                       type="button"
                       onClick={() => handleToggleFolderId(f.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${isSelected ? 'bg-amber-600 text-white shadow-2xs font-extrabold' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
+                      className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${isSelected ? 'bg-amber-600 text-white shadow-2xs font-extrabold' : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'}`}
                     >
                       <Folder className={`w-3 h-3 ${isSelected ? 'text-amber-200' : 'text-amber-500'}`} />
                       <span>{f.name}</span>
@@ -1328,7 +1328,7 @@ export default function ExamSetTab({
             <button
               type="button"
               onClick={() => handleSelectLotteryMode('frequency')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'frequency' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`px-2.5 py-1 min-h-[44px] rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'frequency' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
               title="理科4科目の配分を反映して重点配分します（設計図演習と共通設定）"
             >
               <span>B: 出題頻度反映型</span>
@@ -1339,7 +1339,7 @@ export default function ExamSetTab({
             <button
               type="button"
               onClick={() => handleSelectLotteryMode('coverage')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'coverage' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`px-2.5 py-1 min-h-[44px] rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'coverage' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
               title="化学を1問確保した上で、残り4問をできる限り異なる科目から選定します"
             >
               <span>A: 分野網羅型</span>
@@ -1374,7 +1374,7 @@ export default function ExamSetTab({
               <button
                 type="button"
                 onClick={handleFullRedraw}
-                className="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                className="px-3.5 py-2 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>5問を再抽選</span>
@@ -1382,7 +1382,7 @@ export default function ExamSetTab({
               <button
                 type="button"
                 onClick={() => setIsAllPreExpanded((prev) => !prev)}
-                className="px-3 py-2 min-h-[40px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                className="px-3 py-2 min-h-[44px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>{isAllPreExpanded ? '全文を閉じる' : '全問の全文を見る'}</span>
@@ -1391,7 +1391,7 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={() => setIsReorderModalOpen(true)}
-                  className="px-3 py-2 min-h-[40px] rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3 py-2 min-h-[44px] rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   title="5問の中身はそのままに、解く順番（第1問〜第5問）だけを入れ替えます"
                 >
                   <ArrowUpDown className="w-3.5 h-3.5" />
@@ -1402,7 +1402,7 @@ export default function ExamSetTab({
                 type="button"
                 onClick={handleConfirmSet}
                 disabled={selectedProblemIds.length === 0}
-                className="px-4 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 ml-auto"
+                className="px-4 py-2 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 ml-auto"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>この5問で確定する</span>
@@ -1413,7 +1413,7 @@ export default function ExamSetTab({
               <button
                 type="button"
                 onClick={handleUnlockSet}
-                className="px-3 py-2 min-h-[40px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                className="px-3 py-2 min-h-[44px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
               >
                 <Unlock className="w-3.5 h-3.5" />
                 <span>確定を解除</span>
@@ -1442,7 +1442,7 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={() => setWeightsTab('current')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${weightsTab === 'current' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${weightsTab === 'current' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
                   <span>演習の出題重み（通常）</span>
@@ -1451,7 +1451,7 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={() => setWeightsTab('defaults')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${weightsTab === 'defaults' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${weightsTab === 'defaults' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   <Settings className="w-3.5 h-3.5 text-purple-600" />
                   <span>初期値の変更・保存</span>
@@ -1471,7 +1471,7 @@ export default function ExamSetTab({
                     type="button"
                     onClick={handleResetWeightsToDefault}
                     disabled={!isCurrentDiffFromDefault && !isAllWeightsZero}
-                    className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
                     <span>初期値に戻す</span>
@@ -1480,7 +1480,7 @@ export default function ExamSetTab({
                     type="button"
                     onClick={handleSaveCurrentAsDefault}
                     disabled={!isCurrentDiffFromDefault}
-                    className="px-3 py-1.5 rounded-xl border border-purple-300 bg-purple-50 hover:bg-purple-100 disabled:opacity-40 text-purple-800 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-purple-300 bg-purple-50 hover:bg-purple-100 disabled:opacity-40 text-purple-800 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                   >
                     <Save className="w-3.5 h-3.5 text-purple-600" />
                     <span>現在の値を初期値に保存</span>
@@ -1492,7 +1492,7 @@ export default function ExamSetTab({
                     type="button"
                     onClick={handleResetDefaultWeightsToHokudai}
                     disabled={!isDefaultDiffFromHokudai}
-                    className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
                     <span>北大標準に戻す</span>
@@ -1500,7 +1500,7 @@ export default function ExamSetTab({
                   <button
                     type="button"
                     onClick={handleApplyDefaultsToCurrent}
-                    className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>演習重みに今すぐ適用</span>
@@ -1637,7 +1637,7 @@ export default function ExamSetTab({
                           data-testid="exam-handwriting-open-memo"
                           data-problem-id={problem.id}
                           onClick={() => handwriting.openHandwriting('memo', problem, `第${idx + 1}問の手書きメモ`)}
-                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
+                          className="px-2.5 py-1.5 min-h-[44px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
                           title="この問題のメモをiPadで書きます（端末内に保存）"
                         >
                           メモ手書き{handwriting.hasHandwriting('memo', problem.id) ? 'あり' : ''}
@@ -1647,7 +1647,7 @@ export default function ExamSetTab({
                           data-testid="exam-handwriting-open-answer"
                           data-problem-id={problem.id}
                           onClick={() => handwriting.openHandwriting('answer', problem, `第${idx + 1}問の手書き答案`)}
-                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
+                          className="px-2.5 py-1.5 min-h-[44px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
                           title="この問題の答案をiPadで書きます（端末内に保存）"
                         >
                           答案手書き{handwriting.hasHandwriting('answer', problem.id) ? 'あり' : ''}
@@ -1658,7 +1658,7 @@ export default function ExamSetTab({
                           data-problem-id={problem.id}
                           onClick={() => handwriting.copyOne('memo', problem, idx, '手書きメモ')}
                           disabled={!handwriting.hasHandwriting('memo', problem.id)}
-                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-white hover:bg-indigo-50 disabled:opacity-40 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
+                          className="px-2.5 py-1.5 min-h-[44px] rounded-xl bg-white hover:bg-indigo-50 disabled:opacity-40 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
                           title="この問題の手書きメモだけコピーしてAI Studioを開きます"
                         >
                           メモ1問コピー
@@ -1669,7 +1669,7 @@ export default function ExamSetTab({
                           data-problem-id={problem.id}
                           onClick={() => handwriting.copyOne('answer', problem, idx, '手書き答案')}
                           disabled={!handwriting.hasHandwriting('answer', problem.id)}
-                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-white hover:bg-indigo-50 disabled:opacity-40 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
+                          className="px-2.5 py-1.5 min-h-[44px] rounded-xl bg-white hover:bg-indigo-50 disabled:opacity-40 border border-indigo-200 text-indigo-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
                           title="この問題の手書き答案だけコピーしてAI Studioを開きます"
                         >
                           答案1問コピー
@@ -1828,7 +1828,7 @@ export default function ExamSetTab({
                             key={status}
                             type="button"
                             onClick={() => onSetMasteryStatus?.(problem.id, status)}
-                            className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${active ? cfg.activePillClass : cfg.inactivePillClass}`}
+                            className={`px-2 py-1 min-h-[44px] rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${active ? cfg.activePillClass : cfg.inactivePillClass}`}
                           >
                             {cfg.shortLabel} {cfg.label}
                           </button>
@@ -1869,7 +1869,7 @@ export default function ExamSetTab({
                 onClick={() => setGradingOpenState(!gradingOpen)}
                 aria-expanded={gradingOpen}
                 data-testid="exam-grading-fold"
-                className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white text-slate-900 text-xs font-black transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white text-slate-900 text-xs font-black transition-all cursor-pointer flex items-center gap-1 active:scale-95"
               >
                 {gradingOpen ? '畳む' : '解き終わったら開く'}
                 {gradingOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -1878,7 +1878,7 @@ export default function ExamSetTab({
                 type="button"
                 onClick={openAiStudioNewChat}
                 data-testid="exam-aistudio-open"
-                className="px-3 py-1.5 min-h-[40px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
                 title="新しいタブでGoogle AI Studioの新規チャットを開きます（この画面はそのまま残ります）"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -1889,14 +1889,14 @@ export default function ExamSetTab({
               <button
                 type="button"
                 onClick={() => setIsInstructionModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition-all cursor-pointer"
+                className="px-3 py-1.5 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition-all cursor-pointer"
               >
                 System Instruction を開く
               </button>
               <button
                 type="button"
                 onClick={() => onOpenExamVault?.()}
-                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <History className="w-3.5 h-3.5" />
                 <span>本番セットの記録</span>
@@ -1930,16 +1930,16 @@ export default function ExamSetTab({
                       '設計図評価用データ（5問分の問題文＋読み始め）をコピーしました。AI Studioのチャットに貼り、5問分のメモ写真を添付してください。'
                     )
                   }
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   {copiedKey === 'exam-memo-data' ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>{copiedKey === 'exam-memo-data' ? 'コピー済み' : 'メモ評価用データをコピー'}</span>
+                  <span>{copiedKey === 'exam-memo-data' ? 'コピー済み' : '設計図評価用データをコピー'}</span>
                 </button>
                 <button
                   type="button"
                   data-testid="exam-handwriting-copy-all-memo"
                   onClick={() => handwriting.copyAll('memo', `【メモ評価のお願い】本番セット演習（5問・120分）のメモ評価をお願いします。System Instruction「① メモ評価」に従い、答案を見る前のブラインド評価をしてください。\n\n${formatExamMemoProblemsForAiStudio(selectedProblems)}`, '手書きメモ')}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   title="プロンプトと手書きメモ5枚をまとめてコピーしてAI Studioを開きます"
                 >
                   <Copy className="w-4 h-4" />
@@ -1950,7 +1950,7 @@ export default function ExamSetTab({
                   type="button"
                   data-testid="exam-copy-handwriting-only-memo"
                   onClick={() => void handwriting.copyHandwritingOnly('memo', '手書きメモ')}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   title="手書きメモ全部を1枚画像にしてコピーだけします（AI Studioは開きません）"
                 >
                   <Copy className="w-4 h-4" />
@@ -1958,17 +1958,17 @@ export default function ExamSetTab({
                 </button>
                 <button
                   type="button"
-                  onClick={() => openIntake('memo', 'APIでメモ評価', 'メモ（5問分）の写真', undefined, true)}
+                  onClick={() => openIntake('memo', 'APIで設計図評価', 'メモ（5問分）の写真', undefined, true)}
                   data-testid="exam-api-memo-button"
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <Bot className="w-4 h-4" />
                   <span>APIで設計図評価</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => openIntake('memo', 'メモ評価の取り込み', 'メモ（5問分）の写真')}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  onClick={() => openIntake('memo', '設計図評価の取り込み', 'メモ（5問分）の写真')}
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <ClipboardPaste className="w-4 h-4" />
                   <span>設計図評価を取り込む</span>
@@ -1998,7 +1998,7 @@ export default function ExamSetTab({
                       '5問分の採点用データ（問題文＋解説全文）をコピーしました。同じチャットに貼り、答案写真を第1問から順に添付してください。'
                     )
                   }
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   {copiedKey === 'exam-grading-batch-data' ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedKey === 'exam-grading-batch-data' ? 'コピー済み' : '5問まとめて採点データをコピー'}</span>
@@ -2007,7 +2007,7 @@ export default function ExamSetTab({
                   type="button"
                   data-testid="exam-handwriting-copy-all-answer"
                   onClick={() => handwriting.copyAll('answer', `【採点のお願い】本番セット演習（5問・120分）の採点をお願いします。System Instruction「② 採点」に従い、5問分をまとめて採点し、最後に全体講評を書いてください。手書き答案は第1問から順に付けます。\n\n${formatExamGradingProblemsForAiStudio(selectedProblems)}`, '手書き答案')}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   title="プロンプトと手書き答案5枚をまとめてコピーしてAI Studioを開きます"
                 >
                   <Copy className="w-4 h-4" />
@@ -2018,7 +2018,7 @@ export default function ExamSetTab({
                   type="button"
                   data-testid="exam-copy-handwriting-only-answer"
                   onClick={() => void handwriting.copyHandwritingOnly('answer', '手書き答案')}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-700 text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   title="手書き答案全部を1枚画像にしてコピーだけします（AI Studioは開きません）"
                 >
                   <Copy className="w-4 h-4" />
@@ -2028,7 +2028,7 @@ export default function ExamSetTab({
                   type="button"
                   onClick={() => openIntake('grading-batch', 'APIで採点', '答案写真（問題ごと）', undefined, true)}
                   data-testid="exam-api-grading-button"
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <Bot className="w-4 h-4" />
                   <span>APIで採点</span>
@@ -2036,7 +2036,7 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={() => openIntake('grading-batch', '採点と全体講評の取り込み', '答案写真（問題ごと）')}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <ClipboardPaste className="w-4 h-4" />
                   <span>採点と全体講評をまとめて取り込む</span>
@@ -2067,7 +2067,7 @@ export default function ExamSetTab({
                             `第${idx + 1}問の採点用データ（問題文＋解説全文）をコピーしました。同じチャットに貼り、この問題の答案写真を添付してください。`
                           )
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                        className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
                       >
                         {copiedKey === key ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedKey === key ? 'コピー済み' : '1問だけコピー'}</span>
@@ -2120,7 +2120,7 @@ export default function ExamSetTab({
                     key={cfg.id}
                     type="button"
                     onClick={() => setActiveInstructionId(cfg.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${activeInstruction.id === cfg.id ? 'bg-rose-600 text-white border-rose-600 shadow-md' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
+                    className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-black border transition-all cursor-pointer ${activeInstruction.id === cfg.id ? 'bg-rose-600 text-white border-rose-600 shadow-md' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
                   >
                     {cfg.name}
                   </button>

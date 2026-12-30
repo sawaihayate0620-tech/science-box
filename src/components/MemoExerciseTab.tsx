@@ -994,9 +994,9 @@ export default function MemoExerciseTab({
         .join('・')}`,
     );
   }
-  if (filter.memoFilter === 'memoDone') filterSummaryParts.push('メモ済みのみ');
-  if (filter.memoFilter === 'unmemo') filterSummaryParts.push('未メモのみ');
-  if (filter.excludeMemoDone) filterSummaryParts.push('メモ済み除外');
+  if (filter.memoFilter === 'memoDone') filterSummaryParts.push('設計図済みのみ');
+  if (filter.memoFilter === 'unmemo') filterSummaryParts.push('未設計図のみ');
+  if (filter.excludeMemoDone) filterSummaryParts.push('設計図済み除外');
   if (filter.masteryFilter === 'unattempted') filterSummaryParts.push('未挑戦のみ');
   if (filter.masteryFilter === 'failed') filterSummaryParts.push('要復習のみ');
   if (filter.masteryFilter === 'mastered') filterSummaryParts.push('できたのみ');
@@ -1254,7 +1254,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={handlePauseTimer}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  className="px-3.5 py-2 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <Pause className="w-4 h-4 fill-current" />
                   <span>一時停止</span>
@@ -1263,7 +1263,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={handleStartTimer}
-                  className="px-4 py-2 min-h-[40px] rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  className="px-4 py-2 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>{timerStatus === 'paused' ? '再開' : '演習開始'}</span>
@@ -1273,7 +1273,7 @@ export default function MemoExerciseTab({
               <button
                 type="button"
                 onClick={handleResetTimer}
-                className="p-2 min-h-[40px] min-w-[40px] rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95"
+                className="p-2 min-h-[44px] min-w-[44px] rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95"
                 title="タイマーをリセット" aria-label="タイマーをリセット"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -1453,7 +1453,7 @@ export default function MemoExerciseTab({
                     <button
                       type="button"
                       onClick={() => updateFilter({ tagMatchMode: 'all' })}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 py-0.5 min-h-[44px] min-w-[44px] rounded text-[10px] font-bold transition-all cursor-pointer ${
                         filter.tagMatchMode === 'all'
                           ? 'bg-blue-600 text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -1464,7 +1464,7 @@ export default function MemoExerciseTab({
                     <button
                       type="button"
                       onClick={() => updateFilter({ tagMatchMode: 'any' })}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 py-0.5 min-h-[44px] min-w-[44px] rounded text-[10px] font-bold transition-all cursor-pointer ${
                         filter.tagMatchMode === 'any'
                           ? 'bg-blue-600 text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -1479,7 +1479,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => updateFilter({ tags: [] })}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     filter.tags.length === 0
                       ? 'bg-blue-600 text-white shadow-2xs'
                       : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
@@ -1499,7 +1499,7 @@ export default function MemoExerciseTab({
                           : [...filter.tags, t];
                         updateFilter({ tags: next });
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer ${
                         isSelected
                           ? 'bg-blue-600 text-white shadow-2xs'
                           : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'
@@ -1535,7 +1535,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={handleClearAllFolders}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     filter.folderIds.length === 0
                       ? 'bg-amber-600 text-white shadow-2xs font-extrabold'
                       : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'
@@ -1548,7 +1548,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => handleToggleFolderId('uncategorized')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     filter.folderIds.includes('uncategorized')
                       ? 'bg-amber-600 text-white shadow-2xs font-extrabold'
                       : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'
@@ -1566,7 +1566,7 @@ export default function MemoExerciseTab({
                       key={f.id}
                       type="button"
                       onClick={() => handleToggleFolderId(f.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                         isSelected
                           ? 'bg-amber-600 text-white shadow-2xs font-extrabold'
                           : 'bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200'
@@ -1587,13 +1587,13 @@ export default function MemoExerciseTab({
               <div>
                 <label className="block text-slate-700 font-bold mb-1 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>メモ済み状態による絞り込み</span>
+                  <span>設計図済み状態による絞り込み</span>
                 </label>
                 <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
                   <button
                     type="button"
                     onClick={() => updateFilter({ memoFilter: 'all' })}
-                    className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center transition-all cursor-pointer ${
+                    className={`flex-1 py-1.5 px-2 min-h-[44px] rounded-lg text-xs font-bold text-center transition-all cursor-pointer ${
                       (filter.memoFilter || 'all') === 'all'
                         ? 'bg-white text-slate-900 shadow-2xs font-extrabold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -1604,24 +1604,24 @@ export default function MemoExerciseTab({
                   <button
                     type="button"
                     onClick={() => updateFilter({ memoFilter: 'memoDone' })}
-                    className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center transition-all cursor-pointer ${
+                    className={`flex-1 py-1.5 px-2 min-h-[44px] rounded-lg text-xs font-bold text-center transition-all cursor-pointer ${
                       filter.memoFilter === 'memoDone'
                         ? 'bg-emerald-600 text-white shadow-2xs font-extrabold'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    2. メモ済みのみ
+                    2. 設計図済みのみ
                   </button>
                   <button
                     type="button"
                     onClick={() => updateFilter({ memoFilter: 'unmemo' })}
-                    className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold text-center transition-all cursor-pointer ${
+                    className={`flex-1 py-1.5 px-2 min-h-[44px] rounded-lg text-xs font-bold text-center transition-all cursor-pointer ${
                       filter.memoFilter === 'unmemo'
                         ? 'bg-blue-600 text-white shadow-2xs font-extrabold'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    3. 未メモのみ
+                    3. 未設計図のみ
                   </button>
                 </div>
               </div>
@@ -1632,7 +1632,7 @@ export default function MemoExerciseTab({
                 <select
                   value={filter.masteryFilter}
                   onChange={(e) => updateFilter({ masteryFilter: e.target.value as MasteryFilter })}
-                  className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-medium text-xs text-slate-800"
+                  className="w-full px-2.5 py-2 min-h-[44px] rounded-xl border border-slate-200 bg-white font-medium text-xs text-slate-800"
                 >
                   <option value="all">すべての習得度</option>
                   <option value="unattempted">− 未挑戦のみ</option>
@@ -1646,7 +1646,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => updateFilter({ onlyWeak: !filter.onlyWeak })}
-                  className={`flex-1 px-3 py-2 rounded-xl font-bold transition-all border flex items-center justify-center gap-1 cursor-pointer ${
+                  className={`flex-1 px-3 py-2 min-h-[44px] rounded-xl font-bold transition-all border flex items-center justify-center gap-1 cursor-pointer ${
                     filter.onlyWeak
                       ? 'bg-rose-50 border-rose-300 text-rose-700 shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -1658,7 +1658,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => updateFilter({ onlyFavorites: !filter.onlyFavorites })}
-                  className={`flex-1 px-3 py-2 rounded-xl font-bold transition-all border flex items-center justify-center gap-1 cursor-pointer ${
+                  className={`flex-1 px-3 py-2 min-h-[44px] rounded-xl font-bold transition-all border flex items-center justify-center gap-1 cursor-pointer ${
                     filter.onlyFavorites
                       ? 'bg-rose-50 border-rose-300 text-rose-700 shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -1709,7 +1709,7 @@ export default function MemoExerciseTab({
             <button
               type="button"
               onClick={() => handleSelectLotteryMode('frequency')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-2.5 py-1 min-h-[44px] rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 lotteryMode === 'frequency'
                   ? 'bg-amber-600 text-white shadow-2xs font-black'
                   : 'text-slate-600 hover:text-slate-900'
@@ -1728,7 +1728,7 @@ export default function MemoExerciseTab({
             <button
               type="button"
               onClick={() => handleSelectLotteryMode('coverage')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-2.5 py-1 min-h-[44px] rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 lotteryMode === 'coverage'
                   ? 'bg-blue-600 text-white shadow-2xs font-black'
                   : 'text-slate-600 hover:text-slate-900'
@@ -1743,7 +1743,7 @@ export default function MemoExerciseTab({
           <button
             type="button"
             onClick={() => setIsWeightsSettingsOpen((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 ${
+            className={`px-2.5 py-1.5 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 ${
               isWeightsSettingsOpen
                 ? 'bg-amber-100 border-amber-300 text-amber-900 shadow-2xs font-extrabold'
                 : isAllWeightsZero
@@ -1963,7 +1963,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => setWeightsTab('current')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                     weightsTab === 'current'
                       ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -1979,7 +1979,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => setWeightsTab('defaults')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                     weightsTab === 'defaults'
                       ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -2007,7 +2007,7 @@ export default function MemoExerciseTab({
                     type="button"
                     onClick={handleResetWeightsToDefault}
                     disabled={!isCurrentDiffFromDefault && !isAllWeightsZero}
-                    className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                     title="現在の重みを保存されている初期値に戻します"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
@@ -2018,7 +2018,7 @@ export default function MemoExerciseTab({
                     type="button"
                     onClick={handleSaveCurrentAsDefault}
                     disabled={!isCurrentDiffFromDefault}
-                    className="px-3 py-1.5 rounded-xl border border-purple-300 bg-purple-50 hover:bg-purple-100 disabled:opacity-40 text-purple-800 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-purple-300 bg-purple-50 hover:bg-purple-100 disabled:opacity-40 text-purple-800 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                     title="現在の出題重みを新しい初期値として保存します"
                   >
                     <Save className="w-3.5 h-3.5 text-purple-600" />
@@ -2031,7 +2031,7 @@ export default function MemoExerciseTab({
                     type="button"
                     onClick={handleResetDefaultWeightsToHokudai}
                     disabled={!isDefaultDiffFromHokudai}
-                    className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                     title="初期値を理科の標準配分（3.5, 3.0, 2.5...）に復元します"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
@@ -2041,7 +2041,7 @@ export default function MemoExerciseTab({
                   <button
                     type="button"
                     onClick={handleApplyDefaultsToCurrent}
-                    className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
                     title="設定した初期値を現在の演習の重みに適用します"
                   >
                     <Check className="w-3.5 h-3.5" />
@@ -2119,7 +2119,7 @@ export default function MemoExerciseTab({
                   <button
                     type="button"
                     onClick={() => setWeightsTab('defaults')}
-                    className="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold text-xs transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                    className="px-3 py-1.5 min-h-[44px] rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold text-xs transition-all cursor-pointer flex items-center gap-1 active:scale-95"
                   >
                     <Settings className="w-3.5 h-3.5 text-purple-600" />
                     <span>初期値を変更・保存する</span>
@@ -2141,7 +2141,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => setWeightsTab('current')}
-                  className="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                  className="px-3 py-1.5 min-h-[44px] rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs transition-all cursor-pointer flex items-center gap-1 active:scale-95"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
                   <span>演習の出題重み設定に戻る</span>
@@ -2385,11 +2385,11 @@ export default function MemoExerciseTab({
                         {isMemoDone ? (
                           <span className="text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            <span>メモ済み</span>
+                            <span>設計図済み</span>
                           </span>
                         ) : (
                           <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
-                            未メモ
+                            未設計図
                           </span>
                         )}
 
@@ -2609,7 +2609,7 @@ export default function MemoExerciseTab({
                             onToggleFavorite?.(problem.id);
                           }}
                           onPointerDown={(e) => e.stopPropagation()}
-                          className={`px-2.5 py-1 min-h-[30px] rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 touch-manipulation shadow-2xs ${
+                          className={`px-2.5 py-1 min-h-[44px] rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 touch-manipulation shadow-2xs ${
                             problem.isFavorite
                               ? 'bg-rose-50 hover:bg-rose-100 border-rose-300 text-rose-700 ring-1 ring-rose-200 font-black'
                               : 'bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border-slate-200'
@@ -2777,7 +2777,7 @@ export default function MemoExerciseTab({
                         setActivePromptId(item.id);
                         setCopiedPromptFeedback(false);
                       }}
-                      className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                         isActive
                           ? 'bg-indigo-600 text-white shadow-md font-black'
                           : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -2870,7 +2870,7 @@ export default function MemoExerciseTab({
                       <strong>手書きメモ写真を添付:</strong> 15〜20分で書いた5問分のメモ写真（1枚に複数問または個別写真）を添付して送信します。
                     </li>
                     <li>
-                      <strong>AIコーチが添削:</strong> 写真から各問題のメモを判読し、実戦的判定・良い点・時間短縮テクニック・模範設計図（現実的余白分量）が返信されます。
+                      <strong>AIコーチが添削:</strong> 写真から各問題のメモを判読し、本番での判定・良い点・時間短縮テクニック・模範設計図（現実的余白分量）が返信されます。
                     </li>
                   </ol>
                 </div>
@@ -2885,7 +2885,7 @@ export default function MemoExerciseTab({
               <button
                 type="button"
                 onClick={() => setIsPromptModalOpen(false)}
-                className="px-5 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all cursor-pointer"
+                className="px-5 py-2 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all cursor-pointer"
               >
                 閉じる
               </button>
