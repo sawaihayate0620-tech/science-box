@@ -212,6 +212,36 @@ export function latestSmallUnitReview(
   return history[history.length - 1];
 }
 
+/** 化学の双方向めくりで、向きごとの仕分け状態（片方だけ弱い所を見せるため）。 */
+export interface SmallUnitDirectionState {
+  direction: 'forward' | 'reverse';
+  status: SmallUnitStatus;
+  dueAt: string;
+  /** その向きで仕分けた回数（向きなし旧履歴は数えない） */
+  historyCount: number;
+}
+
+export function smallUnitDirectionStates(
+  unit: Pick<SmallUnit, 'direction' | 'status' | 'createdAt' | 'updatedAt' | 'reviewHistory' | 'reviewHistoryDeletedIds'>,
+  now: Date = new Date(),
+): SmallUnitDirectionState[] {
+  const directions: ('forward' | 'reverse')[] =
+    unit.direction === 'both' ? ['forward', 'reverse']
+    : unit.direction === 'forward' || unit.direction === 'reverse' ? [unit.direction]
+    : [];
+  const all = relevantHistory(unit);
+  return directions.map((direction) => {
+    const latest = latestSmallUnitReview(unit, direction);
+    return {
+      direction,
+      // 履歴があるのにこの向きが未仕分けなら未確認（もう片向きの状態を写さない）
+      status: latest?.status || (all.length > 0 ? 'unseen' : unit.status),
+      dueAt: smallUnitDueAt(unit, direction, now),
+      historyCount: all.filter((e) => e.direction === direction).length,
+    };
+  });
+}
+
 /** 次に出す日。履歴があれば直近の dueAt、無い旧単位は状態から引く。 */
 export function smallUnitDueAt(
   unit: Pick<SmallUnit, 'status' | 'createdAt' | 'updatedAt' | 'reviewHistory' | 'reviewHistoryDeletedIds'>,

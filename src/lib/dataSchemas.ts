@@ -71,6 +71,7 @@ export const mathProblemSchema = z.looseObject({
   smallUnits: z.unknown().optional(),
   figureMasks: z.unknown().optional(),
   figurePins: z.unknown().optional(),
+  figureStrokes: z.unknown().optional(),
   // 解説側の図（正解図）。形が壊れていても問題ごと落とさず、取り込み側で項目だけ落とす。
   answerFigureFile: z.unknown().optional(),
   answerFigureUpdatedAt: optString,

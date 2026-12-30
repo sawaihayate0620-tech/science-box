@@ -26,7 +26,7 @@ import { mergeStuckEvents, sanitizeStuckEvents, type StuckEvent } from './stuckE
 import { mergeMistakeRecords, sanitizeMistakeRecords, type MistakeRecord } from './mistakeRecords';
 import { mergeSelectedMistakes, sanitizeSelectedMistakes, type SelectedMistake } from './selectedMistakes';
 import { mergeSmallUnits } from './smallUnits';
-import { mergeFigureMasks, mergeFigurePins, mergeProblemAnswerFigure } from './figureAnnotations';
+import { mergeFigureMasks, mergeFigurePins, mergeFigureStrokes, mergeProblemAnswerFigure } from './figureAnnotations';
 import { mergeDiscourseSubmissions } from './discourseShelf';
 import { mergeProblemSubjectPayload } from './subjectPayload';
 import { mergeSideMemos, sanitizeSideMemos, type SideMemo } from './sideMemos';
@@ -3084,6 +3084,7 @@ export function mergeProblem(
     smallUnits: mergeSmallUnits(local.smallUnits, cloud.smallUnits),
     figureMasks: mergeFigureMasks(local.figureMasks, cloud.figureMasks),
     figurePins: mergeFigurePins(local.figurePins, cloud.figurePins),
+    figureStrokes: mergeFigureStrokes(local.figureStrokes, cloud.figureStrokes),
     discourseSubmissions: mergeDiscourseSubmissions(local.discourseSubmissions, cloud.discourseSubmissions),
     ...mergeProblemAnswerFigure(local, cloud),
     ...mergeProblemSubjectPayload(local, cloud),

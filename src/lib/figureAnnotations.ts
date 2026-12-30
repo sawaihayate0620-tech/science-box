@@ -1,4 +1,4 @@
-import type { FilePayload, FigureMask, FigurePin, MathProblem } from '../types';
+import type { FilePayload, FigureMask, FigurePin, FigureStroke, MathProblem } from '../types';
 
 /**
  * 図の隠す場所・ピン（理科版 v13）。
@@ -44,6 +44,41 @@ export const visibleFigureMasks = (masks: FigureMask[] | undefined): FigureMask[
 export const visibleFigurePins = (pins: FigurePin[] | undefined): FigurePin[] =>
   (pins || []).filter((m) => m && !m.deletedAt);
 
+/**
+ * 白図への書き込み（v19）。点列は相対座標0-1。
+ * 壊れた点はその点だけ落とし、点が残らない画だけ落とす（親素材は残す）。
+ * 点数は上限で切り、同期データが際限なく膨らまないようにする。
+ */
+const MAX_STROKE_POINTS = 2000;
+const STROKE_COLORS: readonly string[] = ['black', 'red', 'blue'];
+
+export function sanitizeFigureStrokes(raw: unknown): FigureStroke[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const strokes: FigureStroke[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const s = item as FigureStroke;
+    if (typeof s.id !== 'string' || !s.id || !Array.isArray(s.points)) continue;
+    const points = s.points
+      .filter((p) => !!p && typeof p === 'object' && in01(p.x) && in01(p.y))
+      .slice(0, MAX_STROKE_POINTS)
+      .map((p) => ({ x: p.x, y: p.y }));
+    if (!points.length) continue;
+    strokes.push({
+      id: s.id,
+      points,
+      ...(STROKE_COLORS.includes(s.color as string) ? { color: s.color } : {}),
+      ...(s.createdAt ? { createdAt: String(s.createdAt) } : {}),
+      ...(s.updatedAt ? { updatedAt: String(s.updatedAt) } : {}),
+      ...(s.deletedAt ? { deletedAt: String(s.deletedAt) } : {}),
+    });
+  }
+  return strokes.length ? strokes : undefined;
+}
+
+export const visibleFigureStrokes = (strokes: FigureStroke[] | undefined): FigureStroke[] =>
+  (strokes || []).filter((s) => s && !s.deletedAt && Array.isArray(s.points) && s.points.length > 0);
+
 /** 同期合体: 項目ごとに新しい方を残す。削除の印も通常の更新として伝わる。 */
 function mergeById<T extends { id: string; updatedAt?: string; createdAt?: string }>(
   a: T[] | undefined, b: T[] | undefined
@@ -61,6 +96,7 @@ function mergeById<T extends { id: string; updatedAt?: string; createdAt?: strin
 }
 export const mergeFigureMasks = (a: FigureMask[] | undefined, b: FigureMask[] | undefined) => mergeById(a, b);
 export const mergeFigurePins = (a: FigurePin[] | undefined, b: FigurePin[] | undefined) => mergeById(a, b);
+export const mergeFigureStrokes = (a: FigureStroke[] | undefined, b: FigureStroke[] | undefined) => mergeById(a, b);
 
 /**
  * 解説側の図（正解図）の検証。画像データが無い／壊れているものは落として
