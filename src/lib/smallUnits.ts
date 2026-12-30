@@ -1,9 +1,10 @@
 import type {
-  MathProblem, ReadingStartPin, ReadingStartPinHistoryEntry, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
+  FigureRect, MathProblem, ReadingStartPin, ReadingStartPinHistoryEntry, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
   SmallUnitStatus, SubjectPayload,
 } from '../types';
 import { isScienceSubject, sanitizeSubjectPayload, subjectFromFields } from './subjectPayload';
 import { parseProblemFields } from './tagUtils';
+import { capDueAt, storedExamDate } from './examSchedule';
 
 /** 科目ごとの小さい単位の種類と、今日の分で出す問い文（v14）。 */
 export interface SmallUnitKindDef {
@@ -19,11 +20,13 @@ export const SMALL_UNIT_KINDS: Record<ScienceSubject, SmallUnitKindDef[]> = {
     { value: 'separation', label: '系統分離', question: 'この試薬で何が沈む？色はどう変わる？' },
     { value: 'apparatus', label: '装置図', question: '隠れた部位の名前と役割は？' },
     { value: 'graph-reading', label: 'グラフ読み取り', question: '終点・半中和点はどこ？近似は使える？' },
+    { value: 'structure-isomer', label: '構造式・異性体', question: '官能基はどこ？異性体は何種類で、どこが違う？' },
   ],
   '生物': [
     { value: 'part', label: '部位', question: 'この部位はどこで、働きは？' },
     { value: 'experiment', label: '実験差', question: '対照と比べて何が違い、なぜ？' },
     { value: 'discourse', label: '論述', question: '論述に入れるキーワードは？' },
+    { value: 'pathway-arrow', label: '代謝経路の矢印', question: 'この矢印で何ができ、止まると何がたまる？' },
   ],
   '物理': [
     { value: 'modeling', label: 'モデル化', question: '最初に何を置き、どの向きに取る？' },
@@ -33,6 +36,7 @@ export const SMALL_UNIT_KINDS: Record<ScienceSubject, SmallUnitKindDef[]> = {
   '地学': [
     { value: 'reading-start', label: '読み始め', question: 'どこから読む？' },
     { value: 'axis-trap', label: '軸の罠', question: '軸・凡例の罠はどこ？' },
+    { value: 'earth-chart', label: '図表の型', question: 'この図表はどこから読み、軸の罠はどこ？' },
   ],
 };
 
@@ -101,6 +105,24 @@ export function smallUnitQuestion(
     if (t === '波') return '白図に波形・節腹・向きを描ける？';
     if (t === '回路') return '白図に電流の向きと電位の落差を描ける？';
     if (t === '力学') return '白図に力と軸を落とさず描ける？';
+    if (t === 'グラフ') return '白図に傾きと面積の意味を描ける？';
+    if (t === '熱') return '白図にP-Vの向きと面積（仕事）を描ける？';
+  }
+  if (subject === '地学' && unit.subjectPayload?.earthChartType) {
+    const t = unit.subjectPayload.earthChartType;
+    if (t === '走時曲線') return '折れ点と切片のどちらから読む？';
+    if (t === 'H-R図') return '左が高温の軸で、位置関係を言える？';
+    if (t === '天気図') return '前線と低気圧中心から風向きを読める？';
+    if (t === '地質柱状図') return '鍵層と不整合はどこ？新旧はどちら？';
+  }
+  if (subject === '化学' && unit.kind === 'structure-isomer') {
+    return unit.subjectPayload?.isomerKind
+      ? `${unit.subjectPayload.isomerKind}は何種類で、どこが違う？`
+      : '官能基はどこ？異性体は何種類で、どこが違う？';
+  }
+  if (subject === '生物' && unit.kind === 'pathway-arrow') {
+    const a = unit.subjectPayload?.pathwayArrow;
+    return a ? `この矢印の${a}は？止まると何がたまる？` : 'この矢印で何ができ、止まると何がたまる？';
   }
   const kind = sanitizeSmallUnitKind(unit.kind, subject);
   if (kind) return smallUnitKindDef(kind)?.question || '';
@@ -119,6 +141,17 @@ export function sanitizeReadingStartPin(raw: unknown): ReadingStartPin | undefin
   if (typeof r.x !== 'number' || typeof r.y !== 'number') return undefined;
   if (!Number.isFinite(r.x) || !Number.isFinite(r.y) || r.x < 0 || r.x > 1 || r.y < 0 || r.y > 1) return undefined;
   return { x: r.x, y: r.y };
+}
+
+/** 単位の隠す場所（相対座標0-1）の検証。図の外へ出る矩形は項目だけ落とす。 */
+export function sanitizeFigureRect(raw: unknown): FigureRect | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const nums = [r.x, r.y, r.w, r.h];
+  if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n))) return undefined;
+  const [x, y, w, h] = nums as number[];
+  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 || y + h > 1) return undefined;
+  return { x, y, w, h };
 }
 
 export function sanitizeReadingStartPinHistory(raw: unknown): ReadingStartPinHistoryEntry[] | undefined {
@@ -361,9 +394,11 @@ export function smallUnitDueAt(
   unit: Pick<SmallUnit, 'status' | 'createdAt' | 'updatedAt' | 'reviewHistory' | 'reviewHistoryDeletedIds'>,
   direction?: 'forward' | 'reverse',
   now: Date = new Date(),
+  examDate: string | undefined = storedExamDate(),
 ): string {
   const latest = latestSmallUnitReview(unit, direction);
-  if (latest) return latest.dueAt;
+  // 直前期は残り日数で上限を切る（旧履歴の長い期限も試験前に出す）
+  if (latest) return capDueAt(latest.dueAt, examDate, localDateKey(now));
   // 履歴はあるがこの向きだけ未仕分け（化学の両方向）→ その向きは今日出す
   if (direction && relevantHistory(unit).length > 0) {
     return dateKeyFromIso(unit.createdAt, now);
@@ -372,13 +407,9 @@ export function smallUnitDueAt(
   const baseRaw = unit.updatedAt || unit.createdAt;
   if (!baseRaw || Number.isNaN(Date.parse(baseRaw))) return localDateKey(now);
   const base = dateKeyFromIso(baseRaw, now);
-  switch (unit.status) {
-    case 'ok': return addDaysToDateKey(base, 7);
-    case 'vague': return addDaysToDateKey(base, 2);
-    case 'impossible':
-    case 'unseen':
-    default: return base;
-  }
+  const due = unit.status === 'ok' ? addDaysToDateKey(base, 7)
+    : unit.status === 'vague' ? addDaysToDateKey(base, 2) : base;
+  return capDueAt(due, examDate, localDateKey(now));
 }
 
 export function isSmallUnitDue(
@@ -407,7 +438,7 @@ export function createSmallUnit(
   trap: string,
   subjectPayload?: SubjectPayload,
   direction?: SmallUnitDirection,
-  meta?: { subject?: ScienceSubject; kind?: SmallUnitKind; readingStartPin?: ReadingStartPin },
+  meta?: { subject?: ScienceSubject; kind?: SmallUnitKind; readingStartPin?: ReadingStartPin; figureRect?: FigureRect },
 ): SmallUnit {
   const now = new Date().toISOString();
   const subject = isScienceSubject(meta?.subject)
@@ -425,6 +456,7 @@ export function createSmallUnit(
     ...(kind ? { kind } : {}),
     ...(direction ? { direction } : {}),
     ...(sanitizeSubjectPayload(subjectPayload) ? { subjectPayload: sanitizeSubjectPayload(subjectPayload) } : {}),
+    ...(sanitizeFigureRect(meta?.figureRect) ? { figureRect: sanitizeFigureRect(meta?.figureRect) } : {}),
     ...(sanitizeReadingStartPin(meta?.readingStartPin)
       ? {
           readingStartPin: sanitizeReadingStartPin(meta?.readingStartPin),
@@ -448,7 +480,7 @@ export function setSmallUnitStatus(
   units: SmallUnit[] | undefined,
   id: string,
   status: SmallUnitStatus,
-  options?: { direction?: 'forward' | 'reverse'; now?: Date },
+  options?: { direction?: 'forward' | 'reverse'; now?: Date; examDate?: string },
 ): SmallUnit[] {
   if (status === 'unseen') return undoSmallUnitSort(units, id, options);
   const nowDate = options?.now || new Date();
@@ -460,7 +492,7 @@ export function setSmallUnitStatus(
       id: `sort_${nowDate.getTime()}_${Math.random().toString(36).slice(2, 8)}`,
       at: now,
       status,
-      dueAt: addLocalDays(nowDate, intervalDaysFor(status, prior)),
+      dueAt: capDueAt(addLocalDays(nowDate, intervalDaysFor(status, prior)), options?.examDate ?? storedExamDate(), localDateKey(nowDate)),
       ...(options?.direction ? { direction: options.direction } : {}),
     };
     const deleted = new Set(u.reviewHistoryDeletedIds || []);
@@ -611,6 +643,7 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       ...(['forward','reverse','both'].includes(u.direction as string) ? { direction: u.direction } : {}),
       ...(payload ? { subjectPayload: payload } : {}),
       ...(sanitizeReadingStartPin(u.readingStartPin) ? { readingStartPin: sanitizeReadingStartPin(u.readingStartPin) } : {}),
+      ...(sanitizeFigureRect(u.figureRect) ? { figureRect: sanitizeFigureRect(u.figureRect) } : {}),
       ...(sanitizeReadingStartPinHistory(u.readingStartPinHistory)
         ? { readingStartPinHistory: sanitizeReadingStartPinHistory(u.readingStartPinHistory) } : {}),
       ...(reviewHistory?.length ? { reviewHistory } : {}),

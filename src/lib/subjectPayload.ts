@@ -15,7 +15,24 @@ export function isBioField(value: unknown): value is BioField {
 export type SubjectPayloadKey = Exclude<keyof SubjectPayload, 'subject'>;
 
 /** 物理の白図の型。波・回路・力学で描くものが違うため分ける（v22）。 */
-export const WHITE_DIAGRAM_TYPES = ['波', '回路', '力学'] as const;
+export const WHITE_DIAGRAM_TYPES = ['波', '回路', '力学', 'グラフ', '熱'] as const;
+
+/** 化学の構造式・異性体の種類（v23）。 */
+export const STRUCTURE_KINDS = ['官能基', '骨格', '立体', '反応部位'] as const;
+export const ISOMER_KINDS = ['構造異性体', '幾何異性体', '光学異性体', '官能基の位置'] as const;
+/** 生物の代謝経路の矢印の種類（v23）。1矢印で隠すのは1つだけ。 */
+export const PATHWAY_ARROWS = ['酵素', '場所', '生成物', '調節', 'エネルギー'] as const;
+/** 地学の図表の型（v23）。型で読み始めと軸の罠が違う。 */
+export const EARTH_CHART_TYPES = ['走時曲線', 'H-R図', '天気図', '地質柱状図'] as const;
+
+export const SUBJECT_PAYLOAD_CHOICES: Partial<Record<SubjectPayloadKey, readonly string[]>> = {
+  bioField: BIO_FIELDS,
+  whiteDiagramType: WHITE_DIAGRAM_TYPES,
+  structureKind: STRUCTURE_KINDS,
+  isomerKind: ISOMER_KINDS,
+  pathwayArrow: PATHWAY_ARROWS,
+  earthChartType: EARTH_CHART_TYPES,
+};
 
 export interface SubjectPayloadFieldDef {
   key: SubjectPayloadKey;
@@ -35,6 +52,8 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'colorChange', label: '色変化' },
     { key: 'apparatusPart', label: '装置の部位' },
     { key: 'graphPoint', label: '読み取り点' },
+    { key: 'structureKind', label: '構造式の種類' },
+    { key: 'isomerKind', label: '異性体の種類' },
   ],
   '生物': [
     { key: 'part', label: '部位' },
@@ -49,6 +68,7 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'bioField', label: '分野' },
     { key: 'bioChapter', label: '章' },
     { key: 'bioTheme', label: 'テーマ' },
+    { key: 'pathwayArrow', label: '代謝経路の矢印' },
   ],
   '物理': [
     { key: 'law', label: '法則' },
@@ -64,23 +84,24 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'axis', label: '軸' },
     { key: 'axisTrap', label: '軸・凡例の罠' },
     { key: 'term', label: '用語' },
+    { key: 'earthChartType', label: '図表の型' },
   ],
 };
 
 const ALL_KEYS: SubjectPayloadKey[] = [
   'reaction', 'condition', 'product', 'procedure', 'verification',
-  'reagent', 'precipitate', 'colorChange', 'apparatusPart', 'graphPoint',
-  'part', 'term', 'control', 'difference', 'discourseKeywords', 'skeleton', 'scoringPoints', 'modelAnswer', 'charLimit', 'bioField', 'bioChapter', 'bioTheme',
+  'reagent', 'precipitate', 'colorChange', 'apparatusPart', 'graphPoint', 'structureKind', 'isomerKind',
+  'part', 'term', 'control', 'difference', 'discourseKeywords', 'skeleton', 'scoringPoints', 'modelAnswer', 'charLimit', 'bioField', 'bioChapter', 'bioTheme', 'pathwayArrow',
   'law', 'applicability', 'breakdownScene', 'whiteDiagramType', 'dimensionCheck', 'figure',
-  'chart', 'axis', 'axisTrap',
+  'chart', 'axis', 'axisTrap', 'earthChartType',
 ];
 
 const GENERIC_LABELS: Record<SubjectPayloadKey, string> = {
   reaction: '反応', condition: '条件', product: '生成物', procedure: '手順', verification: '検算',
-  reagent: '試薬', precipitate: '沈殿', colorChange: '色変化', apparatusPart: '装置の部位', graphPoint: '読み取り点',
+  reagent: '試薬', precipitate: '沈殿', colorChange: '色変化', apparatusPart: '装置の部位', graphPoint: '読み取り点', structureKind: '構造式の種類', isomerKind: '異性体の種類',
   part: '部位', term: '用語', control: '対照', difference: '対照との差', discourseKeywords: '論述キーワード', skeleton: '骨組み', scoringPoints: '採点観点', modelAnswer: '模範解答', charLimit: '字数',
   law: '法則', applicability: '適用条件', breakdownScene: '崩れる場面', whiteDiagramType: '白図の型', dimensionCheck: '単位・次元の検算', figure: '図',
-  chart: '図表', axis: '軸', axisTrap: '軸・凡例の罠',
+  chart: '図表', axis: '軸', axisTrap: '軸・凡例の罠', earthChartType: '図表の型', pathwayArrow: '代謝経路の矢印',
   bioField: '分野', bioChapter: '章', bioTheme: 'テーマ',
 };
 
@@ -111,8 +132,8 @@ export function sanitizeSubjectPayload(raw: unknown): SubjectPayload | undefined
   const payload: SubjectPayload = {};
   if (isScienceSubject(source.subject)) payload.subject = source.subject;
   for (const key of ALL_KEYS) {
-    if (key === 'bioField' && !isBioField(source[key])) continue;
-    if (key === 'whiteDiagramType' && !(WHITE_DIAGRAM_TYPES as readonly string[]).includes(source[key] as string)) continue;
+    const choices = SUBJECT_PAYLOAD_CHOICES[key];
+    if (choices && !choices.includes(source[key] as string)) continue;
     const value = source[key];
     if (typeof value === 'string' && value.trim()) {
       payload[key] = value.trim().slice(0, ['modelAnswer','skeleton','procedure','verification','breakdownScene','axisTrap','dimensionCheck'].includes(key) ? MAX_LONG_VALUE_LENGTH : MAX_VALUE_LENGTH);

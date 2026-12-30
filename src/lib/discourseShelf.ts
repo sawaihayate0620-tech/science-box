@@ -1,5 +1,6 @@
 import type { DiscourseSubmission, MathProblem, SmallUnit } from '../types';
-import { effectiveSmallUnitSubject, problemSubject, visibleSmallUnits } from './smallUnits';
+import { effectiveSmallUnitSubject, localDateKey, problemSubject, visibleSmallUnits } from './smallUnits';
+import { addDaysToKey, capDueAt, storedExamDate } from './examSchedule';
 
 /**
  * 生物の棚分け（理科版 v15）。
@@ -180,4 +181,73 @@ export function mergeDiscourseSubmissions(
     if (!cur || stamp >= curStamp) map.set(s.id, s);
   }
   return Array.from(map.values()).sort((x, y) => (x.submittedAt || '').localeCompare(y.submittedAt || ''));
+}
+
+/**
+ * 論述の期限（v23）。知識カードの仕分けとは別に、提出記録から引く。
+ * 未提出=作った日が期限。落とした語がある=2日後。落としなし=7日後
+ * （連続で落としなしなら14日後）。直前期は試験日までの残りで上限を切る。
+ * 旧データ（提出なし・期限なし）はそのまま今日の論述に出る。
+ */
+export function discourseDueAt(
+  unit: Pick<SmallUnit, 'createdAt' | 'updatedAt'>,
+  submissions: DiscourseSubmission[] | undefined,
+  now: Date = new Date(),
+  examDate: string | undefined = storedExamDate(),
+): string {
+  const visible = visibleDiscourseSubmissions(submissions);
+  const today = localDateKey(now);
+  if (!visible.length) {
+    const base = unit.createdAt && !Number.isNaN(Date.parse(unit.createdAt))
+      ? localDateKey(new Date(unit.createdAt)) : today;
+    return capDueAt(base, examDate, today);
+  }
+  const latest = visible[0];
+  const base = localDateKey(new Date(latest.submittedAt));
+  const missed = (latest.missedKeywords || []).length > 0;
+  let interval = missed ? 2 : 7;
+  if (!missed && visible.length > 1 && !(visible[1].missedKeywords || []).length) interval = 14;
+  return capDueAt(addDaysToKey(base, interval), examDate, today);
+}
+
+export interface TodayDiscourseEntry {
+  problemId: string;
+  problemTitle: string;
+  unit: SmallUnit;
+  dueAt: string;
+  /** 直近の提出で落とした語（次回その語だけ伏せる） */
+  missedKeywords: string[];
+  submissionCount: number;
+}
+
+/** 「今日やる論述」の並び。期限の古い順→落とした語の多い順。最大5件。 */
+export function selectTodayDiscourse(
+  problems: readonly Pick<MathProblem, 'id' | 'title' | 'smallUnits' | 'field' | 'subjectPayload' | 'discourseSubmissions'>[],
+  limit = 5,
+  now: Date = new Date(),
+  examDate: string | undefined = storedExamDate(),
+): TodayDiscourseEntry[] {
+  const today = localDateKey(now);
+  const entries: TodayDiscourseEntry[] = [];
+  for (const problem of problems) {
+    const { discourse } = splitBioShelves(problem);
+    for (const unit of discourse) {
+      const dueAt = discourseDueAt(unit, problem.discourseSubmissions, now, examDate);
+      if (dueAt > today) continue;
+      entries.push({
+        problemId: problem.id,
+        problemTitle: problem.title || '',
+        unit,
+        dueAt,
+        missedKeywords: latestMissedKeywords(problem.discourseSubmissions),
+        submissionCount: visibleDiscourseSubmissions(problem.discourseSubmissions).length,
+      });
+    }
+  }
+  entries.sort((a, b) =>
+    a.dueAt.localeCompare(b.dueAt)
+    || b.missedKeywords.length - a.missedKeywords.length
+    || (a.unit.createdAt || '').localeCompare(b.unit.createdAt || '')
+    || a.unit.id.localeCompare(b.unit.id));
+  return entries.slice(0, Math.max(0, limit));
 }
