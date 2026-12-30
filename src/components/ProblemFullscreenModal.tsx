@@ -454,6 +454,7 @@ export default function ProblemFullscreenModal({
                   strokes={problem.figureStrokes}
                   overlaySrc={problem.answerFigureFile?.data || undefined}
                   overlayAlt={problem.answerFigureFile?.name || '正解図'}
+                  foldTools
                   onChangeAnnotations={onChangeFigureAnnotations}
                   src={problem.problemFile.data}
                   alt={problem.problemFile.name || '原本写真'}

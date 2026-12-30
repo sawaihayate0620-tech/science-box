@@ -33,6 +33,12 @@ interface Props {
   /** volatile=書き捨てが初期状態（今日の仕分け）。残す時だけ保存ボタンで素材へ入れる */
   strokePersistence?: 'saved' | 'volatile';
   onOpenLightbox?: () => void;
+  /**
+   * 図の道具を補助として畳む（v29、計画順7）。問題画面では図そのものは
+   * 解く時に見えるまま、隠す・ピン・白図・正解図の操作だけ既定で畳む。
+   * 畳んでいる間も隠す場所のめくりとピンの表示はそのまま使える。
+   */
+  foldTools?: boolean;
 }
 
 type Mode = 'view' | 'mask' | 'pin' | 'pen';
@@ -48,6 +54,7 @@ const strokeHex = (c?: FigureStroke['color']) =>
 export default function FigureMaskImage({
   problemId, src, alt, masks: masksProp, pins: pinsProp, strokes: strokesProp,
   overlaySrc, overlayAlt, onChangeAnnotations, onOpenLightbox, strokePersistence = 'saved',
+  foldTools = false,
 }: Props) {
   const masks = visibleFigureMasks(masksProp);
   const pins = visibleFigurePins(pinsProp);
@@ -64,6 +71,7 @@ export default function FigureMaskImage({
   const [volatileStrokes, setVolatileStrokes] = useState<FigureStroke[]>([]);
   // ペンが図の近くにある間だけ touch-action を止める（指スクロールと両立させるため）
   const [penNear, setPenNear] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(!foldTools);
   const activePenRef = useRef<number | null>(null);
   const draftStrokeRef = useRef<{ x: number; y: number }[]>([]);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -89,8 +97,8 @@ export default function FigureMaskImage({
   useEffect(() => {
     setRevealed(new Set()); setMode('view'); setDraft(null); setSelectedPinId(null);
     setShowOverlay(false); setDraftStroke([]); draftStrokeRef.current = []; setVolatileStrokes([]);
-    activePenRef.current = null; setPenNear(false);
-  }, [problemId, src, overlaySrc]);
+    activePenRef.current = null; setPenNear(false); setToolsOpen(!foldTools);
+  }, [problemId, src, overlaySrc, foldTools]);
 
   const emit = (nextMasks: FigureMask[], nextPins: FigurePin[], nextStrokes: FigureStroke[] = strokesProp || []) =>
     onChangeAnnotations?.(problemId, nextMasks, nextPins, nextStrokes);
@@ -384,7 +392,7 @@ export default function FigureMaskImage({
         </div>
       )}
 
-      {mode === 'pin' && (
+      {toolsOpen && mode === 'pin' && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input value={pinLabel} onChange={(e) => setPinLabel(e.target.value)}
             placeholder="注目点（例: 折れ曲がり点）"
@@ -395,7 +403,17 @@ export default function FigureMaskImage({
         </div>
       )}
 
-      <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+      {foldTools && (
+        <div className="mt-3 flex items-center justify-center">
+          <button type="button" aria-expanded={toolsOpen} data-testid="figure-tools-toggle"
+            onClick={() => { if (toolsOpen) setMode('view'); setToolsOpen(!toolsOpen); }}
+            className={btnIdle}>
+            {toolsOpen ? '補助：図の道具を畳む' : '補助：図の道具を開く（隠す・ピン・白図・正解図）'}
+          </button>
+        </div>
+      )}
+      {toolsOpen && (
+      <div className="mt-3 flex items-center justify-center gap-2 flex-wrap" data-testid="figure-tools">
         <button type="button" onClick={() => setMode(mode === 'mask' ? 'view' : 'mask')}
           className={mode === 'mask' ? btnActive : btnIdle}>
           {mode === 'mask' ? '図の上をなぞって隠す場所を置く（×で消せる）' : '隠す場所を足す'}
@@ -450,6 +468,7 @@ export default function FigureMaskImage({
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -117,14 +117,18 @@ export const CATALOG_CUSTOM_FOLDERS_FOLDED_STORAGE_KEY = 'science_catalog_custom
 export const CATALOG_RECORD_FILTERS_STORAGE_KEY = 'science_catalog_record_filters';
 export const CATALOG_SUBJECT_SHELF_STORAGE_KEY = 'science_catalog_subject_shelf';
 
-/** 素材の棚（v14 大胆化）。科目は subjectPayload.subject → 分野タグから引く。 */
+/**
+ * 問題の棚（v14、v29で主役を問題に統一）。科目は絞り込みだけに使い、
+ * 物理・地学も化学・生物と同じく問題を解く形で、科目で主役を変えない。
+ * 科目は subjectPayload.subject → 分野タグから引く。
+ */
 export type SubjectShelf = 'all' | ScienceSubject | 'other';
 export const SUBJECT_SHELVES: { value: SubjectShelf; label: string; sub: string }[] = [
   { value: 'all', label: '全部', sub: 'すべての問題' },
-  { value: '化学', label: '化学', sub: '反応・計算・図' },
-  { value: '生物', label: '生物', sub: '図・用語・論述' },
-  { value: '物理', label: '物理', sub: '法則・図・作図' },
-  { value: '地学', label: '地学', sub: '図表・軸・用語' },
+  { value: '化学', label: '化学', sub: '問題・反応・計算' },
+  { value: '生物', label: '生物', sub: '問題・実験・論述' },
+  { value: '物理', label: '物理', sub: '問題・法則・作図' },
+  { value: '地学', label: '地学', sub: '問題・図表・軸' },
   { value: 'other', label: 'その他', sub: '科目未定' },
 ];
 

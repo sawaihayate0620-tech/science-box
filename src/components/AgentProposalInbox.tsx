@@ -286,7 +286,7 @@ export default function AgentProposalInbox({
                   やめれば何も起きません。
                 </p>
               )}
-              {p.status === 'error' && p.errorReason && (
+              {(p.status === 'error' || p.status === 'pending') && p.errorReason && (
                 <p className="mt-1 text-sm font-bold text-rose-700">{p.errorReason}</p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitStatus } from '../types';
 import {
-  SMALL_UNIT_KINDS, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit,
+  SMALL_UNIT_KINDS, canManuallyAddSmallUnit, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit,
   isPhysicsCalculationUnit, physicsCalculationBack, problemSubject, setReadingStartPin,
   setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
   effectiveRequiredPieces, sanitizeRequiredPieces, smallUnitDirectionStates, smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
@@ -100,6 +100,12 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
           </ol>
         </div>
       )}
+      {!canManuallyAddSmallUnit(subject) ? (
+        <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600" data-testid="small-unit-figure-only-note">
+          {subject}の小さい単位は手では作らない。解けなかった問題の図から切った候補を、候補箱で承認して作る。既にある単位の仕分けと直しはそのままできる。
+        </p>
+      ) : (
+      <>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="問い1行" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="答え1行" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
@@ -155,6 +161,8 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
           <SubjectPayloadInputs subject={subject} values={payloadValues} idPrefix="small-unit-payload"
             onChange={(key, value) => setPayloadValues((prev) => ({ ...prev, [key]: value }))} />
         </div>
+      )}
+      </>
       )}
       {units.length > 0 && (
         <ul className="mt-3 divide-y divide-slate-100">
