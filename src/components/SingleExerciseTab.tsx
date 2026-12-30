@@ -854,7 +854,7 @@ export default function SingleExerciseTab({
                   解く材料なので1問演習でも出す。隠す場所・ピンは付けず素の図だけ
                   （補助の道具で問題の図を伏せない）。正解図は出さない。 */}
               {problem.problemFile?.data && (
-                <figure className="rounded-2xl border border-slate-200 bg-white p-3" data-testid="single-problem-figure">
+                <figure id="single-problem-figure-anchor" className="rounded-2xl border border-slate-200 bg-white p-3" data-testid="single-problem-figure">
                   <img
                     src={problem.problemFile.data}
                     alt={problem.problemFile.name || problem.title || '問題の図'}
@@ -863,7 +863,13 @@ export default function SingleExerciseTab({
                   <figcaption className="mt-1 text-center text-[11px] font-bold text-slate-500">問題の図</figcaption>
                 </figure>
               )}
-              <SubjectSolvingFlow problem={problem} />
+              <SubjectSolvingFlow
+                problem={problem}
+                onOpenScratchpad={() => handwriting.openHandwriting('memo', problem, subjectOfProblem(problem) === '物理' ? '白図' : '計算用紙')}
+                onOpenDiscourse={() => handwriting.openHandwriting(session.mode === 'answer' ? 'answer' : 'memo', problem, '論述手書き')}
+                discourseLabel="論述を手書きで書く"
+                onScrollToFigure={() => document.getElementById('single-problem-figure-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              />
               <p className="text-[11px] font-bold text-slate-500">演習画面では問題文と問題の図だけを表示します。読み始め・解説・正解図は出しません。</p>
             </div>
 

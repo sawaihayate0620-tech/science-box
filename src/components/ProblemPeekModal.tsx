@@ -4,6 +4,7 @@ import type { MathProblem } from '../types';
 import { RenderMarkdown } from '../lib/math';
 import { extractEffectiveProblemText } from '../lib/problemUtils';
 import { parseProblemFields } from '../lib/tagUtils';
+import SubjectSolvingFlow from './SubjectSolvingFlow';
 
 interface ProblemPeekModalProps {
   problem: MathProblem | null;
@@ -99,6 +100,9 @@ export default function ProblemPeekModal({
               <figcaption className="mt-1 text-center text-[11px] font-bold text-slate-500">問題の図</figcaption>
             </figure>
           )}
+          <div className="mt-3">
+            <SubjectSolvingFlow problem={problem} />
+          </div>
         </div>
 
         <div className="flex items-center gap-2 px-4 py-3 border-t border-slate-100 flex-wrap">

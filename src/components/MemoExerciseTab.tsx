@@ -51,6 +51,7 @@ import { useExerciseHandwriting } from './ExerciseHandwriting';
 import ProblemReorderModal from './ProblemReorderModal';
 import ReservationBox from './ReservationBox';
 import FoldBar from './FoldBar';
+import SubjectSolvingFlow from './SubjectSolvingFlow';
 import type { ExerciseReservationItem } from '../lib/exerciseReservations';
 import { RenderMarkdown } from '../lib/math';
 import { parseProblemFields } from '../lib/tagUtils';
@@ -2653,7 +2654,7 @@ export default function MemoExerciseTab({
                         <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-2xs space-y-1.5">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
                             <ImageIcon className="w-4 h-4 text-indigo-600" />
-                            <span>添付図・画像:</span>
+                            <span>問題の図:</span>
                           </div>
                           <div className="flex justify-center p-2 bg-slate-50 rounded-xl overflow-hidden">
                             <img
@@ -2662,12 +2663,13 @@ export default function MemoExerciseTab({
                                   ? problem.problemFile.data
                                   : `data:${problem.problemFile.mimeType || 'image/png'};base64,${problem.problemFile.data}`
                               }
-                              alt={`${problem.title} 添付図・画像`}
+                              alt={`${problem.title} 問題の図`}
                               className="max-h-[500px] w-auto object-contain rounded-lg shadow-sm"
                             />
                           </div>
                         </div>
                       )}
+                      <SubjectSolvingFlow problem={problem} />
                     </div>
                   ) : (
                     /* Pre-confirmation Default Excerpt View */

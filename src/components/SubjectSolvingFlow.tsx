@@ -13,11 +13,13 @@ export default function SubjectSolvingFlow({
   onOpenScratchpad,
   onOpenDiscourse,
   onScrollToFigure,
+  discourseLabel = '論述を書いて提出する',
 }: {
   problem: MathProblem;
   onOpenScratchpad?: () => void;
   onOpenDiscourse?: () => void;
   onScrollToFigure?: () => void;
+  discourseLabel?: string;
 }) {
   const flow = subjectSolvingFlow(problem);
   if (!flow) return null;
@@ -37,20 +39,20 @@ export default function SubjectSolvingFlow({
         <span className="ml-auto flex flex-wrap gap-1.5">
           {(flow.subject === '化学' || flow.subject === '物理') && onOpenScratchpad && (
             <button type="button" onClick={onOpenScratchpad} data-testid="subject-flow-scratchpad"
-              className="min-h-[36px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 cursor-pointer active:scale-95">
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 cursor-pointer active:scale-95">
               {flow.subject === '化学' ? '計算用紙を開く' : '白図用の計算用紙を開く'}
             </button>
           )}
           {flow.subject === '生物' && onOpenDiscourse && (
             <button type="button" onClick={onOpenDiscourse} data-testid="subject-flow-discourse"
-              className="min-h-[36px] rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-extrabold text-teal-800 cursor-pointer active:scale-95">
-              論述を書いて提出する
+              className="min-h-[44px] rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-extrabold text-teal-800 cursor-pointer active:scale-95">
+              {discourseLabel}
             </button>
           )}
-          {(flow.subject === '物理' || flow.subject === '地学') && flow.hasFigure && onScrollToFigure && (
+          {flow.hasFigure && onScrollToFigure && (
             <button type="button" onClick={onScrollToFigure} data-testid="subject-flow-figure"
-              className="min-h-[36px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 cursor-pointer active:scale-95">
-              {flow.subject === '物理' ? '問題の図で白図を描く' : '図表の読み始めを見る'}
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 cursor-pointer active:scale-95">
+              {{ '化学': '装置図・グラフを見る', '生物': '実験図・経路図を見る', '物理': '問題の図で白図を描く', '地学': '図表の読み始めを見る' }[flow.subject]}
             </button>
           )}
         </span>
