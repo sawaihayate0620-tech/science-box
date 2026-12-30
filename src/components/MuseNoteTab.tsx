@@ -3137,7 +3137,7 @@ export const MuseNoteTab: React.FC<MuseNoteTabProps> = ({
                         onChange={(e) =>
                           setRecDraft(recDraft.map((x, j) => (j === i ? { ...x, displayTitle: e.target.value } : x)))
                         }
-                        placeholder="テーマ：どういう問題か一言で（例：対称式を見抜く数列）"
+                        placeholder="テーマ：どういう問題か一言で（例：過不足を見抜く反応計算）"
                         className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[16px] sm:text-xs text-slate-700"
                         data-testid={`muse-patrol-rec-theme-${r.problemId}`}
                       />

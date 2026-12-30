@@ -162,7 +162,7 @@ export function ThemeManageModal({
                   }
                 }}
                 className="flex-1 text-xs font-bold px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                placeholder="例: 共役複素数、軌跡・図形、方程式..."
+                placeholder="例: 限界試薬、対照実験、保存量..."
               />
               <button
                 type="button"

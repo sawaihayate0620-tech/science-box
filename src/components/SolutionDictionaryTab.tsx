@@ -113,15 +113,12 @@ export function getSolutionThemeTags(theme?: SolutionTheme | null): string[] {
 const CORE_CATEGORIES = [
   'すべて',
   '全般',
-  '微積分',
-  '確率',
-  '整数',
-  '数列',
-  '極限',
-  'ベクトル',
-  '不等式・証明',
-  '二次曲線',
-  '複素数平面',
+  '化学',
+  '生物',
+  '物理',
+  '地学',
+  '実験・考察',
+  '図表・グラフ',
   'その他'
 ];
 
@@ -1471,7 +1468,7 @@ export default memo(function SolutionDictionaryTab({
                         type="text"
                         value={editingDraft.title || editingDraft.themeTitle || ''}
                         onChange={(e) => handleUpdateDraft({ title: e.target.value, themeTitle: e.target.value })}
-                        placeholder="例: 積分方程式の3大解法パターン、微分可能であることを示す"
+                        placeholder="例: 物質量計算の型、対照実験で言える範囲の切り分け"
                         className="w-full text-sm font-black text-slate-900 p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                       />
                     </div>
@@ -1643,7 +1640,7 @@ export default memo(function SolutionDictionaryTab({
                           { label: 'Σ', code: '$\\sum_{k=1}^{n}$' },
                           { label: '∫', code: '$\\int_{a}^{b} f(x)\\,dx$' },
                           { label: 'lim', code: '$\\lim_{x \\to \\infty}$' },
-                          { label: 'ベクトル', code: '$\\vec{v}$' },
+                          { label: '物質量', code: '$n = \\frac{m}{M}$' },
                           { label: '数式行', code: '\n$$\n\\begin{aligned}\n  f(x) &= ...\n\\end{aligned}\n$$\n' },
                         ].map((s) => (
                           <button
@@ -1680,7 +1677,7 @@ export default memo(function SolutionDictionaryTab({
                               value={slotOverview}
                               onChange={(e) => setSlotOverview(e.target.value)}
                               rows={3}
-                              placeholder="例: $f(x) = x^2 + \int_{0}^{1} f(t)\,dt$ のように積分区間に変数を含まない定数型方程式"
+                              placeholder="例: 反応式の係数比から、限界試薬の物質量に比例して生成物が決まる形"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
@@ -1693,7 +1690,7 @@ export default memo(function SolutionDictionaryTab({
                               value={slotAlgorithm}
                               onChange={(e) => setSlotAlgorithm(e.target.value)}
                               rows={5}
-                              placeholder="例: 1. 定積分部分を $k = \int_{0}^{1} f(t)\,dt$ とおく&#10;2. 元の式に代入して $f(x) = x^2 + k$ と表す&#10;3. これを $k$ の定義式に代入して $k$ についての方程式を解く"
+                              placeholder="例: 1. 反応式を書いて係数を確認する&#10;2. 与えられた量を物質量に直す&#10;3. 過不足を判定して限界試薬から生成量を求める"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
@@ -1706,7 +1703,7 @@ export default memo(function SolutionDictionaryTab({
                               value={slotBranches}
                               onChange={(e) => setSlotBranches(e.target.value)}
                               rows={2}
-                              placeholder="例: 区間に $x$ を含む変数型なら両辺を $x$ で微分し、下端を代入して初期値を求める"
+                              placeholder="例: 対照群と実験群で変えた条件が1つだけかを確認する"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
@@ -1719,7 +1716,7 @@ export default memo(function SolutionDictionaryTab({
                               value={slotTraps}
                               onChange={(e) => setSlotTraps(e.target.value)}
                               rows={2}
-                              placeholder="例: 積分変数は $t$ であり、$x$ は積分の外に出さなければならない点に注意"
+                              placeholder="例: 単位と有効数字を最後に揃える点に注意"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>

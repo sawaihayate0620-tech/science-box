@@ -40,15 +40,14 @@ const PICKER_INITIAL_DISPLAY_COUNT = 15;
 const PICKER_PAGE_INCREMENT = 15;
 
 const DEFAULT_CATEGORIES = [
-  '微積分',
-  '確率',
-  '整数',
-  '数列',
-  '極限',
-  'ベクトル',
-  '二次曲線',
-  '複素数平面',
+  '化学',
+  '生物',
+  '物理',
+  '地学',
+  '実験・考察',
+  '図表・グラフ',
   '全般',
+  'その他',
 ];
 
 export interface IndexedPickerProblem {

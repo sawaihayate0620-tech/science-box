@@ -2885,7 +2885,7 @@ export default memo(function ProblemCatalogTab({
                           handleAddTag();
                         }
                       }}
-                      placeholder="新タグ (例: 空間図形)"
+                      placeholder="新タグ (例: 化学・反応と計算)"
                       className="flex-1 text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                     />
                     <button
@@ -3232,7 +3232,7 @@ export default memo(function ProblemCatalogTab({
                   required
                   value={folderFormName}
                   onChange={(e) => setFolderFormName(e.target.value)}
-                  placeholder="例: 北大理系 過去問演習、微積分 特訓など"
+                  placeholder="例: 北大理科 過去問演習、化学 特訓など"
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>

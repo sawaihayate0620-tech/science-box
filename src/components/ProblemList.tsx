@@ -119,7 +119,7 @@ export type SearchScope = 'all' | 'problem' | 'explanation' | 'memo';
 
 export type SortOrder = 'newest' | 'oldest' | 'university' | 'weak' | 'memo';
 
-const SORT_ORDER_STORAGE_KEY = 'science_math_sort_order';
+const SORT_ORDER_STORAGE_KEY = 'science_sort_order';
 export const PROBLEMLIST_SEARCH_STORAGE_KEY = 'science_problemlist_search';
 export const PROBLEMLIST_SCOPE_STORAGE_KEY = 'science_problemlist_scope';
 export const PROBLEMLIST_FIELD_STORAGE_KEY = 'science_problemlist_field';
@@ -1893,7 +1893,7 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
                     handleAddTag();
                   }
                 }}
-                placeholder="新タグ (例: 空間図形)"
+                placeholder="新タグ (例: 化学・反応と計算)"
                 className="flex-1 text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
               />
               <button

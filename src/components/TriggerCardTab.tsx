@@ -55,37 +55,35 @@ export const TRIGGER_CARD_CAT_STORAGE_KEY = 'science_trigger_card_category';
 export const TRIGGER_CARD_SEARCH_STORAGE_KEY = 'science_trigger_card_search';
 
 const DEFAULT_PROBLEM_TAGS = [
-  '確率',
-  '微積分',
-  '整数',
-  '数列',
-  '極限',
-  '極限・微積分',
-  'ベクトル',
-  '二次曲線',
-  '複素数平面',
-  'その他'
+  '化学',
+  '生物',
+  '物理',
+  '地学',
+  '実験・考察',
+  '図表・グラフ',
+  '全般',
+  'その他',
 ];
 
 const QUICK_TRIGGER_CHIPS = [
-  '2変数が動く最大・最小',
-  '正の実数条件＋逆数の和',
-  '否定命題（〜でない）',
-  '積の項が混在する整数方程式',
-  '試行をn回繰り返す確率',
-  'すべての実数xで成立',
-  '一般項が求まらない極限',
-  '点Pが直線上にある'
+  '「完全に反応した」と書いてある',
+  '質量と体積が混在する計算',
+  '対照実験の結果が示された',
+  '図の部位と名称を問われた',
+  '衝突の前後だけを問われた',
+  '法則の適用条件が曖昧',
+  '図表の軸・凡例が複雑',
+  '単位と有効数字の指定がある'
 ];
 
 const QUICK_ACTION_CHIPS = [
-  'まず1文字固定（予選決勝法）',
-  '相加・相乗平均の大小関係を疑え',
-  '迷わず「背理法」で矛盾を突け',
-  '(式)(式) = (整数) に因数分解',
-  '状態遷移図を描いて確率漸化式',
-  '最小値 ≧ 0 の問題へすり替えろ',
-  'はさみうちの原理を狙え'
+  'まず物質量に直して表に置け',
+  '過不足と限界試薬を判定せよ',
+  '対照との差から言える範囲を切り分けよ',
+  '図に部位名と用語を書き込め',
+  '保存量が使える条件を確認せよ',
+  '図に力・速度・座標軸を書け',
+  '図表は題・軸・凡例・単位の順に読め'
 ];
 
 export default memo(function TriggerCardTab({
@@ -190,7 +188,7 @@ export default memo(function TriggerCardTab({
   // Edit / Create Card Modal State
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingCard, setEditingCard] = useState<TriggerCard | null>(null);
-  const [formTags, setFormTags] = useState<string[]>(['微積分']);
+  const [formTags, setFormTags] = useState<string[]>(['化学']);
   const [formTrigger, setFormTrigger] = useState<string>('');
   const [formAction, setFormAction] = useState<string>('');
   const [formTrap, setFormTrap] = useState<string>('');
@@ -372,7 +370,7 @@ export default memo(function TriggerCardTab({
     setEditingCard(null);
     const initialTags = selectedCategory !== 'すべて' 
       ? [selectedCategory] 
-      : (availableTags.length > 0 ? [availableTags[0]] : ['微積分']);
+      : (availableTags.length > 0 ? [availableTags[0]] : ['化学']);
     setFormTags(initialTags);
     setFormTrigger('');
     setFormAction('');
@@ -1109,7 +1107,7 @@ export default memo(function TriggerCardTab({
                   {/* Quick-toggle Pills + Custom Tag Input */}
                   <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/60">
                     <span className="text-[11px] font-bold text-slate-500 mr-0.5">クイック選択:</span>
-                    {['微積分', '確率', '整数', '数列', '極限', 'ベクトル', '不等式・証明', '二次曲線', '複素数平面', '全般'].map((cat) => {
+                    {['化学', '生物', '物理', '地学', '実験・考察', '図表・グラフ', '全般'].map((cat) => {
                       const isSelected = formTags.includes(cat);
                       return (
                         <button
@@ -1252,7 +1250,7 @@ export default memo(function TriggerCardTab({
                           setFormTrigger(e.target.value);
                           if (formError) setFormError('');
                         }}
-                        placeholder="例: 2変数が動く最大・最小を見たら / $xy$ の項がある整数方程式なら"
+                        placeholder="例: 「完全に反応した」を見たら / 対照実験の結果が示されたら"
                         rows={2}
                         className="w-full bg-white border border-amber-200 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-sans leading-relaxed"
                       />
@@ -1260,14 +1258,14 @@ export default memo(function TriggerCardTab({
                       <div className="flex items-center gap-1 flex-wrap pt-0.5">
                         <span className="text-[10px] text-amber-900 font-extrabold">定型句:</span>
                         {[
-                          '「すべての実数」を見たら',
-                          '「最大・最小」で迷ったら',
-                          '「整数問題」で詰まったら',
-                          '「否定命題」の証明なら',
-                          '「動くものが2つ以上」あるとき',
-                          '「対称式・交代式」を見たら',
-                          '「等式が1つ」与えられたら',
-                          '「確率漸化式」を作るとき',
+                          '「完全に反応した」を見たら',
+                          '「過不足」で迷ったら',
+                          '「対照実験」で詰まったら',
+                          '「保存量」が使えるか迷ったら',
+                          '「図表の軸」が複雑なとき',
+                          '「単位・有効数字」の指定を見たら',
+                          '「図の部位」を問われたら',
+                          '「物質量の表」を作るとき',
                         ].map((chip, cIdx) => (
                           <button
                             key={cIdx}
@@ -1314,7 +1312,7 @@ export default memo(function TriggerCardTab({
                           '1文字固定法（予選決勝）でスライスせよ',
                           '文字を1つ消去して1変数関数に帰着せよ',
                           '実験（n=1,2,3）して規則性を炙り出せ',
-                          '背理法または対偶法で否定から攻めよ',
+                          '対照との差から言える範囲を切り分けよ',
                           '主客転倒（存在条件・逆手流）でD≧0を使え',
                           'グラフ・領域を図示して視覚化せよ',
                         ].map((chip, cIdx) => (

@@ -70,7 +70,7 @@ function playTimerCompleteChime() {
   } catch (_) {}
 }
 
-const QUIZ_SCRATCHPAD_STORAGE_PREFIX = 'math_quiz_scratchpad_';
+const QUIZ_SCRATCHPAD_STORAGE_PREFIX = 'science_quiz_scratchpad_';
 
 function getCachedScratchpad(problemId: string): { strokesData: string | null; imageData: string | null } | null {
   try {

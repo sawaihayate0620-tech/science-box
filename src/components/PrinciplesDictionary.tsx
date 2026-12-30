@@ -30,7 +30,7 @@ import { SearchInputBar } from './SearchInputBar';
 
 export type PrinciplesSortOrder = 'newest' | 'oldest' | 'university' | 'weak' | 'memo';
 
-const PRINCIPLES_SORT_STORAGE_KEY = 'science_math_principles_sort_order';
+const PRINCIPLES_SORT_STORAGE_KEY = 'science_principles_sort_order';
 export const PRINCIPLES_SEARCH_STORAGE_KEY = 'science_principles_search_term';
 export const PRINCIPLES_TAG_STORAGE_KEY = 'science_principles_tag';
 export const PRINCIPLES_TAGS_STORAGE_KEY = 'science_principles_tags';
@@ -517,7 +517,7 @@ export default memo(function PrinciplesDictionary({
             <SearchInputBar
               id="principles-search-input"
               value={appliedSearchTerm}
-              placeholder="定石・問題文・キーワードで検索（例: 対称性、相加相乗、漸化式、余事象）..."
+              placeholder="定石・問題文・キーワードで検索（例: 物質量、対照実験、保存量、図表の読み順）..."
               size="md"
               onSearch={handleExecuteSearch}
               onClear={handleClearSearch}

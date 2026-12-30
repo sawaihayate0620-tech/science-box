@@ -268,7 +268,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
             <button
               type="button"
               onClick={async () => {
-                if (await confirmDialog('初期サンプル例（「積分区間はヒントのかたまり」など）を再読み込みしますか？')) {
+                if (await confirmDialog('初期サンプル例を再読み込みしますか？')) {
                   resetToInitial();
                 }
               }}
@@ -346,7 +346,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder="例: 積分区間はヒントのかたまり / 階差数列は $n \ge 2$ の時から （$ ... $ で数式可）"
+                placeholder="例: 反応式の係数は物質量の比 / 図表は題・軸・凡例の順に読む （$ ... $ で数式可）"
                 className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-2.5 text-slate-900 font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -815,7 +815,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                   rows={6}
                   value={batchText}
                   onChange={(e) => setBatchText(e.target.value)}
-                  placeholder={`・積分区間はヒントのかたまり\n・積分区間はできるだけシンプルに\n・階差数列は n≧2の時から\n・対称性はまず x=0 や x=a で疑う`}
+                  placeholder={`・反応式の係数は物質量の比\n・単位と有効数字は最後に揃える\n・対照実験は変えた条件を1つに絞る\n・図表は題・軸・凡例・単位の順に読む`}
                   className="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>

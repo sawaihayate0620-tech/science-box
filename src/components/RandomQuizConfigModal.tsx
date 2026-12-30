@@ -506,7 +506,7 @@ export default function RandomQuizConfigModal({
                     handleStart();
                   }
                 }}
-                placeholder="例: 相加相乗、漸化式、東大、対称性、背理法..."
+                placeholder="例: 物質量、対照実験、保存量、北大、図表..."
                 className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-slate-50/70 font-sans"
               />
               {keyword && (
@@ -582,7 +582,7 @@ export default function RandomQuizConfigModal({
                           handleAddKeyword();
                         }
                       }}
-                      placeholder="新しい定石・キーワードを入力 (例: 空間図形)"
+                      placeholder="新しい定石・キーワードを入力 (例: 限界試薬)"
                       className="flex-1 text-xs px-2.5 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50"
                     />
                     <button

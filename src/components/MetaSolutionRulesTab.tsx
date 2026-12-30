@@ -365,7 +365,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
   const availableTags = useMemo(() => {
     const baseList = tags.length > 0
       ? tags
-      : ['確率', '微積分', '整数', '数列', '極限', '極限・微積分', 'ベクトル', '二次曲線', '複素数平面', 'その他'];
+      : ['化学', '生物', '物理', '地学', '全般', 'その他'];
 
     const extraTags = new Set<string>();
     allRuleItems.forEach((item) => {
