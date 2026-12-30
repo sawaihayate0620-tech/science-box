@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { MathProblem, ChatMessage, FilePayload, CrossProblemNote, ProblemFolder, MasteryStatus, ReviewState, DecisionRefinement, SimilarRefinement } from '../types';
+import { MathProblem, ChatMessage, FilePayload, CrossProblemNote, ProblemFolder, MasteryStatus, ReviewState, DecisionRefinement, SimilarRefinement, SmallUnit } from '../types';
 import { persistProblemsMaster, loadProblemsMaster } from '../lib/storage';
 import { notifySaveFailure, clearSaveFailure } from '../lib/saveNotice';
 import { stampProblemMarks, PROBLEM_MARK_FIELDS } from '../lib/problemMarks';
@@ -848,6 +848,18 @@ export function useProblems({
     });
   }, []);
 
+  const handleUpdateProblemSmallUnits = useCallback((id: string, smallUnits: SmallUnit[]) => {
+    setProblems((prevProblems) => {
+      if (!prevProblems.some((p) => p.id === id)) return prevProblems;
+      const now = new Date().toISOString();
+      const updated = prevProblems.map((p) => p.id === id ? { ...p, smallUnits, updatedAt: now } : p);
+      problemsRef.current = updated;
+      lastPersistedRef.current = updated;
+      persistProblemsWithNotice(updated);
+      return updated;
+    });
+  }, []);
+
   const handleCycleMasteryStatus = useCallback((id: string) => {
     setProblems((prevProblems) => {
       const target = prevProblems.find((p) => p.id === id);
@@ -1187,6 +1199,7 @@ export function useProblems({
     handleRemoveProblemFromReview,
     handleUpdateProblemDecision,
     handleUpdateProblemSimilar,
+    handleUpdateProblemSmallUnits,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
