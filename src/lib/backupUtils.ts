@@ -67,6 +67,10 @@ export function stripImagesFromProblem(problem: MathProblem): MathProblem {
     ...problem,
     problemFile: null,
     insightMemoFile: null,
+    // 正解図も画像として落とす。時刻も落として、取り込み合体で
+    // 「消した」扱いになって元の図を消さないようにする。
+    answerFigureFile: null,
+    answerFigureUpdatedAt: undefined,
     chatHistory: (problem.chatHistory || []).map((chat) => ({
       ...chat,
       attachedFile: null,

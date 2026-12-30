@@ -9,7 +9,7 @@ export interface SubjectPayloadFieldDef {
   label: string;
 }
 
-/** 科目ごとの任意項目は最小限（各3つ）。入力必須にはしない。 */
+/** 科目ごとの任意項目は最小限。入力必須にはしない。生物は実験単位の裏（対照との差・論述キーワード）を含む。 */
 export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldDef[]> = {
   '化学': [
     { key: 'reaction', label: '反応' },
@@ -20,6 +20,8 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'part', label: '部位' },
     { key: 'term', label: '用語' },
     { key: 'control', label: '対照' },
+    { key: 'difference', label: '対照との差' },
+    { key: 'discourseKeywords', label: '論述キーワード' },
   ],
   '物理': [
     { key: 'law', label: '法則' },
@@ -35,14 +37,14 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
 
 const ALL_KEYS: SubjectPayloadKey[] = [
   'reaction', 'condition', 'product',
-  'part', 'term', 'control',
+  'part', 'term', 'control', 'difference', 'discourseKeywords',
   'law', 'applicability', 'figure',
   'chart', 'axis',
 ];
 
 const GENERIC_LABELS: Record<SubjectPayloadKey, string> = {
   reaction: '反応', condition: '条件', product: '生成物',
-  part: '部位', term: '用語', control: '対照',
+  part: '部位', term: '用語', control: '対照', difference: '対照との差', discourseKeywords: '論述キーワード',
   law: '法則', applicability: '適用条件', figure: '図',
   chart: '図表', axis: '軸',
 };
