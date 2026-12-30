@@ -1682,6 +1682,7 @@ export default function App() {
     if (!problemsState.isInitialized || problems.length === 0) return;
     if (crossNotes.length === 0) return;
     const mistakeLatest = new Map<string, string>();
+    const mistakeDetail = new Map<string, string>();
     for (const r of selectedMistakesHook.records) {
       if (!r.problemId) continue;
       const at = r.updatedAt || r.createdAt;
@@ -1690,7 +1691,17 @@ export default function App() {
     for (const r of mistakeRecordsHook.records) {
       if (!r.problemId) continue;
       const at = r.createdAt;
-      if (at > (mistakeLatest.get(r.problemId) || '')) mistakeLatest.set(r.problemId, at);
+      if (at > (mistakeLatest.get(r.problemId) || '')) {
+        mistakeLatest.set(r.problemId, at);
+        // 巡回は問題・解説・ミス中心（v28）: 小問・場面・落とし方を材料に渡す
+        mistakeDetail.set(r.problemId, [
+          r.subquestionLabel && `小問${r.subquestionLabel}`,
+          r.scene && `場面：${r.scene}`,
+          r.droppingWay && `落とし方：${r.droppingWay}`,
+          r.chainBreak && `連鎖の切れた場所：${r.chainBreak}`,
+          r.whatWrong,
+        ].filter(Boolean).join('／'));
+      }
     }
     const generated = generateAgentTasks({
       notes: crossNotes,
@@ -1703,6 +1714,7 @@ export default function App() {
       mistakeProblems: Array.from(mistakeLatest.entries()).map(([problemId, at]) => ({
         problemId,
         at,
+        detail: mistakeDetail.get(problemId),
       })),
       ownReviewProblemIds,
       recommendationProblemIds: new Set(
@@ -2486,7 +2498,11 @@ export default function App() {
   // タブのバッジは、おすすめの件数を出す）。機械キューは使わない。
   const recommendationCount = musePatrolHook.doc?.recommendations.length ?? 0;
   // 小さい単位の件数（ホームには件数だけ。選出は復習タブと同じ純関数）
-  const smallUnitReviewCount = selectSmallUnitsForReview(problems).length;
+  const todayProblemIds = new Set<string>([
+    ...(musePatrolHook.doc?.recommendations || []).map((r) => r.problemId),
+    ...Array.from(ownReviewProblemIds),
+  ]);
+  const smallUnitReviewCount = selectSmallUnitsForReview(problems, 20, new Date(), { allowedProblemIds: todayProblemIds }).length;
 
   // 「前回の問題」: 問題解説タブで表示していた問題を端末内に覚えておき、
   // ホームから1タップで戻れるようにする（v59 で開いたら必ずホームになった
