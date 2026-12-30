@@ -4570,21 +4570,21 @@ export default function App() {
                     onClick={() => setVaultMode('memo')}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    メモの記録（{correctionRecords.filter((r) => r.kind === 'memo-exercise').length}件）
+                    設計図の記録（{correctionRecords.filter((r) => r.kind === 'memo-exercise').length}件）
                   </button>
                   <button
                     id="vault-mode-exam-btn"
                     onClick={() => setVaultMode('exam')}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'exam' ? 'bg-rose-700 text-white shadow' : 'text-slate-500 hover:text-rose-700'}`}
                   >
-                    本番の記録（{correctionRecords.filter((r) => r.kind === 'exam-set').length}件）
+                    本番セットの記録（{correctionRecords.filter((r) => r.kind === 'exam-set').length}件）
                   </button>
                   <button
                     id="vault-mode-single-btn"
                     onClick={() => { setVisitedVaultSingle(true); setVaultMode('single'); }}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
                   >
-                    単問の記録（{correctionRecords.filter((r) => r.kind === 'single').length}件）
+                    1問の記録（{correctionRecords.filter((r) => r.kind === 'single').length}件）
                   </button>
                 </div>
               </div>
@@ -4596,17 +4596,17 @@ export default function App() {
                     <div className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
                       <div className="flex items-center gap-2">
                         <Archive className="w-4 h-4 text-teal-600" />
-                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">メモの記録（添削履歴）</h2>
+                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">設計図の記録（添削履歴）</h2>
                         <span className="text-[11px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">
                           {correctionRecords.filter((r) => r.kind === 'memo-exercise').length}件
                         </span>
                       </div>
-                      <span className="text-[11px] text-slate-500">添削の取り込みは演習タブのメモ演習モードから行います</span>
+                      <span className="text-[11px] text-slate-500">添削の取り込みは理科演習の設計図演習から行います</span>
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'memo-exercise').length === 0 ? (
                         <p className="text-[11px] text-slate-500 leading-relaxed">
-                          まだ添削の保存がありません。演習タブのメモ演習モードでAI Studioの添削を受けて取り込むと、ここに保管されます。
+                          まだ添削の保存がありません。理科演習の設計図演習でAI Studioの添削を受けて取り込むと、ここに保管されます。
                         </p>
                       ) : (
                         <CorrectionHistoryList
@@ -4669,12 +4669,12 @@ export default function App() {
                           {correctionRecords.filter((r) => r.kind === 'exam-set').length}件
                         </span>
                       </div>
-                      <span className="text-[11px] text-slate-500">メモ評価・採点の取り込みは奥の演習から行います</span>
+                      <span className="text-[11px] text-slate-500">設計図の評価・採点の取り込みは理科演習から行います</span>
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'exam-set').length === 0 ? (
                         <p className="text-[11px] text-slate-500 leading-relaxed">
-                          まだ答案の記録がありません。奥の演習でAI Studioのメモ評価・採点を受けて取り込むと、ここに保管されます（メモの記録とは別です）。
+                          まだ答案の記録がありません。理科演習でAI Studioの評価・採点を受けて取り込むと、ここに保管されます（設計図の記録とは別です）。
                         </p>
                       ) : (
                         <CorrectionHistoryList
@@ -4736,17 +4736,17 @@ export default function App() {
                     <div className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
                       <div className="flex items-center gap-2">
                         <Archive className="w-4 h-4 text-violet-700" />
-                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">単問の記録（単問演習の添削・採点履歴）</h2>
+                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">1問の記録（添削・採点履歴）</h2>
                         <span className="text-[11px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">
                           {correctionRecords.filter((r) => r.kind === 'single').length}件
                         </span>
                       </div>
-                      <span className="text-[11px] text-slate-500">メモ評価・採点の取り込みは演習タブの単問演習モードから行います</span>
+                      <span className="text-[11px] text-slate-500">答案採点の取り込みは理科演習の1問演習から行います</span>
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'single').length === 0 ? (
                         <p className="text-[11px] text-slate-500 leading-relaxed" data-testid="single-vault-empty">
-                          まだ単問演習の記録がありません。演習タブの単問演習モードでメモ評価・答案採点を取り込むと、ここに保管されます（メモの記録・本番の記録とは別です）。
+                          まだ1問演習の記録がありません。理科演習の1問演習で答案採点を取り込むと、ここに保管されます（設計図・本番セットの記録とは別です）。
                         </p>
                       ) : (
                         <CorrectionHistoryList
@@ -4786,7 +4786,7 @@ export default function App() {
                       variant="single"
                       allowSingleKindSelect
                       onClose={() => setSingleVaultReimportRecord(null)}
-                      intakeLabel="単問記録の取り込み直し"
+                      intakeLabel="1問記録の取り込み直し"
                       photoLabel="写真"
                       intakeKind="mixed"
                       problemIds={singleVaultReimportRecord.problemIds}
@@ -5650,7 +5650,10 @@ export default function App() {
 
                 <SubjectPayloadView payload={activeProblem.subjectPayload} className="rounded-2xl border border-slate-200 bg-white p-4 empty:hidden" />
 
-                {/* 類題・メタ解法・経験則ノートのおすすめ（ローカル類似度、AI不使用） */}
+                {/* 類題・型メモのおすすめは補助として畳む */}
+                <details className="group" data-testid="problem-recommendations-fold">
+                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助：似た問題・型メモ</summary>
+                  <div className="mt-3">
                 <ProblemRecommendations
                   problem={activeProblem}
                   problems={problems}
@@ -5667,6 +5670,8 @@ export default function App() {
                     setActiveTab('crossNotes');
                   }}
                 />
+                  </div>
+                </details>
 
                 {/* 紐づいたノート・解法（v362）: 経験則ノートと解法インデックスの
                     相互リンク2枚を1つにまとめ、最初は1行に畳む。開くと切替ボタンで
@@ -5768,7 +5773,7 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="text-[11px] text-slate-500 bg-white/70 rounded-xl p-2.5 border border-dashed border-amber-200/60">
-                            💡 まだこの素材に紐付いた型メモはありません。「新規手動作成」を押すと、この素材を紐付けた状態で新しい型メモを記録できます。
+                            💡 まだこの問題に紐付いた型メモはありません。「新規手動作成」を押すと、この問題を紐付けた状態で新しい型メモを記録できます。
                           </div>
                         )}
                       </>
@@ -5804,7 +5809,7 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="text-[11px] text-slate-500 bg-white/70 rounded-xl p-2.5 border border-dashed border-amber-200/60">
-                            💡 まだこの素材に紐付いた手順メモはありません。「新規手順メモを登録」を押すと、この素材を紐付けた状態で新しい手順の型を記録できます。
+                            💡 まだこの問題に紐付いた手順メモはありません。「新規手順メモを登録」を押すと、この問題を紐付けた状態で新しい手順の型を記録できます。
                           </div>
                         )}
                       </>
@@ -5812,7 +5817,10 @@ export default function App() {
                   </div>
                 )}
 
-                {/* 3. External AI Q&A Log & Question Archive */}
+                {/* 外部AIとの質問履歴は補助として畳む */}
+                <details className="group" data-testid="problem-chat-fold">
+                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助：外部AIとの質問履歴</summary>
+                  <div className="mt-3">
                 <ChatSection
                   chatHistory={activeProblem.chatHistory || []}
                   problem={activeProblem}
@@ -5836,6 +5844,8 @@ export default function App() {
                     setLightboxTitle(title);
                   }}
                 />
+                  </div>
+                </details>
 
               </div>
             </div>
@@ -5847,7 +5857,7 @@ export default function App() {
                 <div>
                   <h3 className="text-base font-extrabold text-slate-800">問題が選択されていません</h3>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    検索ボタンから問題を選択するか、外部AIの解説JSONを取り込んでください。
+                    問題一覧から解く問題を選ぶか、外部AIの解説JSONを取り込んでください。
                   </p>
                 </div>
                 <div className="flex items-center justify-center gap-2 pt-2">
@@ -5862,6 +5872,14 @@ export default function App() {
                   >
                     <Bot className="w-4 h-4 text-cyan-300" />
                     <span>外部AI解説を取り込む</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('materials')}
+                    className="px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-extrabold shadow-sm inline-flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>問題一覧へ</span>
                   </button>
                   <button
                     type="button"
