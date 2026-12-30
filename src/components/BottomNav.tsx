@@ -1,7 +1,7 @@
 /** 下タブバー＋「その他」シート（v145で追加、v146で全画面化、v147で App.tsx から切り出し）。
  * タブの定義（5枠・グループ分け）は lib/tabOrder.ts に集約。
  * App からは activeTab / tabOrder / hiddenTabs / onTabChange、診断パネルを開く onOpenDiagnostics と、
- * v156 でヘッダーから移設したアクション類（外部AI取り込み・初手クイズ・ランダム出題・管理画面）を開く関数を受け取る。 */
+ * v156 でヘッダーから移設したアクション類（外部AI取り込み・奥：想起クイズ・奥：ランダム出題・管理画面）を開く関数を受け取る。 */
 import { useState } from 'react';
 import { Check, ChevronRight, X } from 'lucide-react';
 import { APP_VERSION } from '../lib/appVersion';
@@ -225,7 +225,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                       {syncView.alert && (
                         <span className="text-[11px] font-bold text-slate-500">{syncView.label}</span>
                       )}
-                      <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded-full font-mono">{syncSummary.problemsCount}問</span>
+                      <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded-full font-mono">{syncSummary.problemsCount}件</span>
                       <ChevronRight className="w-4 h-4 text-slate-300" />
                     </span>
                   </button>
@@ -255,7 +255,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                   >
                     <span className="flex items-center gap-2.5">
                       <PixelIcon name="flame" size={24} tile />
-                      初手クイズ
+                      奥：想起クイズ
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
                   </button>
@@ -270,7 +270,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                   >
                     <span className="flex items-center gap-2.5">
                       <PixelIcon name="dice" size={24} tile />
-                      ランダム出題
+                      奥：ランダム出題
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
                   </button>

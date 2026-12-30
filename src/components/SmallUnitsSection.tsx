@@ -1,14 +1,26 @@
 import React, { useState } from 'react';
-import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
-import { createSmallUnit, deleteSmallUnit, setSmallUnitStatus, setSmallUnitSubjectPayload, visibleSmallUnits } from '../lib/smallUnits';
+import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitStatus } from '../types';
+import {
+  SMALL_UNIT_KINDS, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, problemSubject,
+  setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
+  smallUnitKindDef, visibleSmallUnits,
+} from '../lib/smallUnits';
 import { SubjectPayloadInputs, SubjectPayloadView } from './SubjectPayloadFields';
-import { buildSubjectPayload, subjectFromFields, type SubjectPayloadKey } from '../lib/subjectPayload';
-import { parseProblemFields } from '../lib/tagUtils';
+import { buildSubjectPayload, type SubjectPayloadKey } from '../lib/subjectPayload';
 
 interface Props {
   problem: MathProblem;
   onChange: (problemId: string, units: SmallUnit[]) => void;
 }
+
+const DIRECTIONS: { value: SmallUnitDirection | undefined; label: string }[] = [
+  { value: undefined, label: '方向なし' },
+  { value: 'forward', label: '条件→生成物' },
+  { value: 'reverse', label: '生成物→条件' },
+  { value: 'both', label: '両方向' },
+];
+const directionLabel = (d?: SmallUnitDirection) =>
+  d === 'forward' ? '条件→生成物' : d === 'reverse' ? '生成物→条件' : d === 'both' ? '両方向' : '';
 
 const STATUS: { value: SmallUnitStatus; label: string }[] = [
   { value: 'ok', label: '分かった' },
@@ -20,16 +32,23 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
   const [prompt, setPrompt] = useState('');
   const [answer, setAnswer] = useState('');
   const [trap, setTrap] = useState('');
+  const [direction, setDirection] = useState<SmallUnitDirection | undefined>(undefined);
+  const [kind, setKind] = useState<SmallUnitKind | undefined>(undefined);
   const [payloadValues, setPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
   const [editingPayloadId, setEditingPayloadId] = useState<string | null>(null);
   const [editPayloadValues, setEditPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
   const units = visibleSmallUnits(problem.smallUnits);
-  const subject = subjectFromFields(parseProblemFields(problem.field));
+  const subject = problemSubject(problem);
 
   const add = () => {
     if (!prompt.trim()) return;
-    onChange(problem.id, [...(problem.smallUnits || []), createSmallUnit(problem.id, prompt, answer, trap, buildSubjectPayload(subject, payloadValues))]);
-    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({});
+    onChange(problem.id, [...(problem.smallUnits || []), createSmallUnit(
+      problem.id, prompt, answer, trap,
+      buildSubjectPayload(subject, payloadValues),
+      subject === '化学' ? direction : undefined,
+      { subject, kind },
+    )]);
+    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({}); setDirection(undefined); setKind(undefined);
   };
 
   return (
@@ -45,6 +64,32 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
         <button type="button" onClick={add} disabled={!prompt.trim()} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">足す</button>
       </div>
       {subject && (
+        <div className="mt-2 flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-bold text-slate-500">種類</span>
+          <button type="button" onClick={() => setKind(undefined)}
+            className={`rounded-full px-3 py-1 text-xs font-bold ${kind === undefined ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+            種類なし
+          </button>
+          {SMALL_UNIT_KINDS[subject].map((k) => (
+            <button key={k.value} type="button" onClick={() => setKind(k.value)}
+              className={`rounded-full px-3 py-1 text-xs font-bold ${kind === k.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              {k.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {subject === '化学' && (
+        <div className="mt-2 flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-bold text-slate-500">めくる方向</span>
+          {DIRECTIONS.map((d) => (
+            <button key={d.label} type="button" onClick={() => setDirection(d.value)}
+              className={`rounded-full px-3 py-1 text-xs font-bold ${direction === d.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              {d.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {subject && (
         <div className="mt-2">
           <SubjectPayloadInputs subject={subject} values={payloadValues} idPrefix="small-unit-payload"
             onChange={(key, value) => setPayloadValues((prev) => ({ ...prev, [key]: value }))} />
@@ -56,7 +101,16 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
             <li key={u.id} className="py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 text-sm">
-                  <p className="font-bold text-slate-800">{u.prompt}</p>
+                  <p className="font-bold text-slate-800">{u.prompt}
+                    {(effectiveSmallUnitSubject(u, subject) || smallUnitKindDef(u.kind)) && (
+                      <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600">
+                        {[effectiveSmallUnitSubject(u, subject), smallUnitKindDef(u.kind)?.label].filter(Boolean).join('・')}
+                      </span>
+                    )}
+                    {directionLabel(u.direction) && (
+                      <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">{directionLabel(u.direction)}</span>
+                    )}
+                  </p>
                   {u.answer && <p className="mt-0.5 text-slate-600">{u.answer}</p>}
                   {u.trap && <p className="mt-0.5 text-rose-600">{u.trap}</p>}
                   <SubjectPayloadView payload={u.subjectPayload} className="mt-1" />
@@ -71,6 +125,35 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   </button>
                 ))}
               </div>
+              {subject && (
+                <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-slate-500">種類</span>
+                  <button type="button"
+                    onClick={() => onChange(problem.id, setSmallUnitKind(problem.smallUnits, u.id, undefined, subject))}
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${u.kind === undefined ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    種類なし
+                  </button>
+                  {SMALL_UNIT_KINDS[subject].map((k) => (
+                    <button key={k.value} type="button"
+                      onClick={() => onChange(problem.id, setSmallUnitKind(problem.smallUnits, u.id, k.value, subject))}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${u.kind === k.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      {k.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {subject === '化学' && (
+                <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-slate-500">方向</span>
+                  {DIRECTIONS.map((d) => (
+                    <button key={d.label} type="button"
+                      onClick={() => onChange(problem.id, setSmallUnitDirection(problem.smallUnits, u.id, d.value))}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${u.direction === d.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {subject && (
                 editingPayloadId === u.id ? (
                   <div className="mt-2">

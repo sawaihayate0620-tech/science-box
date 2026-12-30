@@ -52,7 +52,9 @@ import {
   RefreshCcw,
   School
 } from 'lucide-react';
-import { MathProblem, ProblemFolder, MasteryStatus } from '../types';
+import { MathProblem, ProblemFolder, MasteryStatus, type ScienceSubject } from '../types';
+import { problemSubject } from '../lib/smallUnits';
+import { isScienceSubject } from '../lib/subjectPayload';
 import { getMasteryStatus, MasteryFilter } from '../lib/masteryUtils';
 import { getFolderColorConfig, FOLDER_COLORS } from '../lib/folderStorage';
 import { getProblemFolderIds, problemMatchesFolder } from '../lib/folderUtils';
@@ -114,6 +116,18 @@ export const CATALOG_SUBVIEW_STORAGE_KEY = 'science_catalog_subview_mode';
 export const CATALOG_FOLDERS_COLLAPSED_STORAGE_KEY = 'science_catalog_folders_collapsed';
 export const CATALOG_CUSTOM_FOLDERS_FOLDED_STORAGE_KEY = 'science_catalog_custom_folders_folded';
 export const CATALOG_RECORD_FILTERS_STORAGE_KEY = 'science_catalog_record_filters';
+export const CATALOG_SUBJECT_SHELF_STORAGE_KEY = 'science_catalog_subject_shelf';
+
+/** 素材の棚（v14 大胆化）。科目は subjectPayload.subject → 分野タグから引く。 */
+export type SubjectShelf = 'all' | ScienceSubject | 'other';
+export const SUBJECT_SHELVES: { value: SubjectShelf; label: string; sub: string }[] = [
+  { value: 'all', label: '全部', sub: 'すべての素材' },
+  { value: '化学', label: '化学', sub: '反応・計算・図' },
+  { value: '生物', label: '生物', sub: '図・用語・論述' },
+  { value: '物理', label: '物理', sub: '法則・図・作図' },
+  { value: '地学', label: '地学', sub: '図表・軸・用語' },
+  { value: 'other', label: 'その他', sub: '科目未定' },
+];
 
 interface ProblemCatalogTabProps {
   problems: MathProblem[];
@@ -531,9 +545,41 @@ export default memo(function ProblemCatalogTab({
     return [];
   });
 
+  // 科目ごとの棚。分野タグの絞り込みとは別に、科目そのもので分ける。
+  const [subjectShelf, setSubjectShelf] = useState<SubjectShelf>(() => {
+    try {
+      const saved = sessionStorage.getItem(CATALOG_SUBJECT_SHELF_STORAGE_KEY);
+      if (saved === 'other' || isScienceSubject(saved)) return saved;
+    } catch {}
+    return 'all';
+  });
+  const handleSetSubjectShelf = useCallback((shelf: SubjectShelf) => {
+    setSubjectShelf(shelf);
+    try {
+      if (shelf === 'all') sessionStorage.removeItem(CATALOG_SUBJECT_SHELF_STORAGE_KEY);
+      else sessionStorage.setItem(CATALOG_SUBJECT_SHELF_STORAGE_KEY, shelf);
+    } catch {}
+  }, []);
+  const subjectShelfCounts = useMemo(() => {
+    const counts: Record<SubjectShelf, number> = { all: problems.length, '化学': 0, '生物': 0, '物理': 0, '地学': 0, other: 0 };
+    for (const p of problems) {
+      const subject = problemSubject(p);
+      if (subject) counts[subject] += 1;
+      else counts.other += 1;
+    }
+    return counts;
+  }, [problems]);
+
   useEffect(() => {
-    if (initialFieldFilter?.field) setSelectedFields([initialFieldFilter.field]);
-  }, [initialFieldFilter]);
+    if (!initialFieldFilter?.field) return;
+    // 科目名で渡されたら棚を開く。それ以外は従来の分野タグ絞り込み。
+    if (isScienceSubject(initialFieldFilter.field)) {
+      handleSetSubjectShelf(initialFieldFilter.field);
+      setSelectedFields([]);
+    } else {
+      setSelectedFields([initialFieldFilter.field]);
+    }
+  }, [initialFieldFilter, handleSetSubjectShelf]);
 
   // Field match mode: 'all' (AND: すべて含む) | 'any' (OR: いずれか含む)
   const [fieldMatchMode, setFieldMatchMode] = useState<'all' | 'any'>(() => {
@@ -887,6 +933,12 @@ export default memo(function ProblemCatalogTab({
         if (!matchesFolder) return false;
       }
 
+      // 1b. 科目の棚
+      if (subjectShelf !== 'all') {
+        const subject = problemSubject(p);
+        if (subjectShelf === 'other' ? subject !== undefined : subject !== subjectShelf) return false;
+      }
+
       // 2. Field filter (AND / OR matching)
       if (selectedFields.length > 0) {
         const fields = parseProblemFields(p.field);
@@ -945,7 +997,7 @@ export default memo(function ProblemCatalogTab({
 
       return true;
     });
-  }, [problems, subviewMode, selectedFolderIds, selectedFields, fieldMatchMode, onlyWeak, onlyFavorite, filterMastery, recordFilters, recordFlagsByProblem, searchTokens, folderMap, searchScope, searchSupplementIds]);
+  }, [problems, subviewMode, selectedFolderIds, subjectShelf, selectedFields, fieldMatchMode, onlyWeak, onlyFavorite, filterMastery, recordFilters, recordFlagsByProblem, searchTokens, folderMap, searchScope, searchSupplementIds]);
 
   // 検索中の並び順用に、当たりの段を問題ごとに付ける（v245）。
   // 段付けは問題解説の左リスト（ProblemList）と同じ共通ロジック。
@@ -1066,6 +1118,7 @@ export default memo(function ProblemCatalogTab({
     searchScope,
     searchTokens.join(' '),
     selectedFolderIds.join(','),
+    subjectShelf,
     selectedFields.join(','),
     fieldMatchMode,
     filterMastery,
@@ -1899,6 +1952,13 @@ export default memo(function ProblemCatalogTab({
 
   // v265: 絞り込み中の条件を札で出す（タップで解除）
   const activeFilterChips: { key: string; label: string; clear: () => void }[] = [];
+  if (subjectShelf !== 'all') {
+    activeFilterChips.push({
+      key: 'subject-shelf',
+      label: `${SUBJECT_SHELVES.find((s) => s.value === subjectShelf)?.label || subjectShelf}の棚`,
+      clear: () => handleSetSubjectShelf('all'),
+    });
+  }
   selectedFields.forEach((f) => activeFilterChips.push({ key: `field-${f}`, label: f, clear: () => handleToggleField(f) }));
   recordFilters.forEach((k) => {
     const o = RECORD_FILTER_OPTIONS.find((x) => x.key === k);
@@ -1932,6 +1992,35 @@ export default memo(function ProblemCatalogTab({
           onMarkAppliedSeen={onMarkExplanationAppliedSeen}
         />
       )}
+      {/* 科目ごとの棚（v14 大胆化。素材一覧の前面） */}
+      <section aria-label="科目ごとの棚" data-testid="catalog-subject-shelves">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {SUBJECT_SHELVES.map((shelf) => {
+            const active = subjectShelf === shelf.value;
+            return (
+              <button
+                key={shelf.value}
+                type="button"
+                data-testid={`catalog-shelf-${shelf.value}`}
+                aria-pressed={active}
+                onClick={() => handleSetSubjectShelf(shelf.value)}
+                className={`rounded-2xl border px-3 py-3 text-left transition-all cursor-pointer active:scale-[0.98] ${
+                  active
+                    ? 'bg-teal-700 border-teal-700 text-white shadow-sm'
+                    : 'bg-teal-50 border-teal-200 text-slate-800 hover:border-teal-400'
+                }`}
+              >
+                <span className="block text-base font-black">{shelf.label}</span>
+                <span className={`block text-[11px] font-bold mt-0.5 ${active ? 'text-teal-100' : 'text-teal-800'}`}>{shelf.sub}</span>
+                <span className={`block text-[11px] font-extrabold mt-1.5 ${active ? 'text-white' : 'text-slate-500'}`}>
+                  素材 {subjectShelfCounts[shelf.value]}件
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Top Header Card */}
       <div className="bg-white rounded-3xl p-3 sm:p-4 border border-slate-200/90 shadow-2xs space-y-3">
         {/* View Mode Switcher Header: 🗂️ 問題一覧 vs 📝 気づきメモ一覧 */}
@@ -1974,7 +2063,7 @@ export default memo(function ProblemCatalogTab({
               className="px-2 sm:px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>問題を入れる</span>
+              <span>素材を入れる</span>
             </button>
           )}
         </div>
@@ -2256,10 +2345,10 @@ export default memo(function ProblemCatalogTab({
                             : `${activeFolder?.name || 'フォルダ'} の気づきメモ`
                           : `選択中フォルダの気づきメモ (${selectedFolderIds.length}個)`
                         : selectedFolderIds.length === 0
-                        ? 'すべての問題'
+                        ? (subjectShelf === 'all' ? 'すべての素材' : `${SUBJECT_SHELVES.find((s) => s.value === subjectShelf)?.label}の棚`)
                         : selectedFolderIds.length === 1
                         ? selectedFolderIds[0] === 'uncategorized'
-                          ? '未分類の問題'
+                          ? '未分類の素材'
                           : activeFolder?.name || 'フォルダ'
                         : `選択中のフォルダ (${selectedFolderIds.length}個)`}
                     </h3>
@@ -2277,8 +2366,8 @@ export default memo(function ProblemCatalogTab({
                           ? `${filteredProblems.length} 件のメモ`
                           : `${filteredProblems.length} / 全${totalMemoCount} 件のメモ`
                         : filteredProblems.length === problems.length
-                          ? `${filteredProblems.length} 問`
-                          : `${filteredProblems.length} / 全${problems.length} 問`}
+                          ? `${filteredProblems.length} 件`
+                          : `${filteredProblems.length} / 全${problems.length} 件`}
                     </span>
                   </div>
                   {activeFolder?.description ? (
@@ -2350,7 +2439,7 @@ export default memo(function ProblemCatalogTab({
                   placeholder={
                     subviewMode === 'memos'
                       ? '気づきメモ本文（計算ミス、反省点、鉄則）、問題文、大学名を検索 (Enterで確定)...'
-                      : '問題文、大学名、定石、突破口、メモを検索 (Enterで確定)...'
+                      : '素材、図、反応、部位、論述、大学名を検索 (Enterで確定)...'
                   }
                   size="lg"
                   containerClassName="w-full"

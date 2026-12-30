@@ -45,6 +45,7 @@ import { MathProblem, ChatMessage, CrossProblemNote, ProblemFolder, TriggerCard,
 import { normalizeProblemFolderIds } from '../lib/folderUtils';
 import { sanitizeSmallUnits } from '../lib/smallUnits';
 import { sanitizeSubjectPayload } from '../lib/subjectPayload';
+import { sanitizeAnswerFigureFile, sanitizeFigureMasks, sanitizeFigurePins } from '../lib/figureAnnotations';
 import { DEFAULT_BOTTOM_BAR_TABS, DEFAULT_HIDDEN_TABS, DEFAULT_TAB_ORDER, MAX_BOTTOM_BAR_TABS, PINNED_TAB_ID, TAB_LABELS } from '../lib/tabOrder';
 import { loadQuickKeywords, saveQuickKeywords, DEFAULT_QUICK_KEYWORDS } from '../lib/quizUtils';
 import { parseProblemFields, serializeProblemFields } from '../lib/tagUtils';
@@ -363,6 +364,10 @@ export function parseImportJsonString(text: string): BackupDataFormat {
       smallUnits: sanitizeSmallUnits(item.smallUnits, String(item.id || '')),
       subjectPayload: sanitizeSubjectPayload(item.subjectPayload),
       subjectPayloadUpdatedAt: item.subjectPayloadUpdatedAt ? String(item.subjectPayloadUpdatedAt) : undefined,
+      figureMasks: sanitizeFigureMasks(item.figureMasks),
+      figurePins: sanitizeFigurePins(item.figurePins),
+      answerFigureFile: sanitizeAnswerFigureFile(item.answerFigureFile),
+      answerFigureUpdatedAt: item.answerFigureUpdatedAt ? String(item.answerFigureUpdatedAt) : undefined,
       ...normalizeProblemFolderIds(item.folderIds, item.folderId),
     };
   });

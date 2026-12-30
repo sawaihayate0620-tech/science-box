@@ -29,7 +29,7 @@ interface InputsProps {
   idPrefix: string;
 }
 
-/** 科目の任意項目3つの入力。どれも空のままでよい。 */
+/** 科目の任意項目の入力。どれも空のままでよい。生物は対照との差・論述キーワードを含む。 */
 export function SubjectPayloadInputs({ subject, values, onChange, idPrefix }: InputsProps) {
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import PixelIcon from './PixelIcon';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
-import { selectSmallUnitsForReview, setSmallUnitStatus } from '../lib/smallUnits';
+import {
+  effectiveSmallUnitSubject, problemSubject, selectSmallUnitsForReview, setSmallUnitStatus,
+  smallUnitKindDef, smallUnitQuestion,
+} from '../lib/smallUnits';
 import { SubjectPayloadView } from './SubjectPayloadFields';
 import type { MistakeRecord } from '../lib/mistakeRecords';
 import type { SelectedMistake } from '../lib/selectedMistakes';
@@ -333,7 +336,7 @@ export default function ReviewTab({
               view === 'today' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
             }`}
           >
-            今日
+            今日の仕分け
           </button>
           <button
             type="button"
@@ -381,16 +384,21 @@ export default function ReviewTab({
         ) : (
           <>
             {/* ヘッダー（v364: 説明文は削除、見出しだけ） */}
-            <h2 className="flex items-center gap-2 font-extrabold text-slate-900 text-base px-1">
-              <PixelIcon name="review" size={28} tile />
-              今日
-            </h2>
+            <div className="px-1">
+              <h2 className="flex items-center gap-2 font-black text-slate-900 text-xl">
+                <PixelIcon name="today" size={32} tile />
+                今日の仕分け
+              </h2>
+              <p className="mt-1 text-xs font-bold text-slate-500">
+                図・反応・部位・軸をめくって、分かった／曖昧／無理に分ける
+              </p>
+            </div>
 
-            {/* 小さい単位（0件の時は節ごと出さない。仕分け直後の取り消しだけ残す） */}
-            {(smallUnitReviewEntries.length > 0 || lastSortedUnit) && (
+            {/* 小さい単位（今日の仕分けの主役。0件でも節を出して空の形を見せる） */}
+            {(true) && (
               <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-small-units">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-extrabold text-slate-900 text-sm">小さい単位</h3>
+                  <h3 className="font-black text-slate-900 text-base">小さい単位を仕分ける</h3>
                   {smallUnitReviewEntries.length > 0 && (
                     <span className="text-[10px] font-bold text-slate-500">
                       {smallUnitReviewEntries.length}件
@@ -415,16 +423,33 @@ export default function ReviewTab({
                   </div>
                 )}
                 <div className="space-y-2.5">
-                  {smallUnitReviewEntries.map(({ problemId, unit }) => {
+                  {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
+                    <p className="text-sm font-bold text-slate-500 leading-relaxed" data-testid="review-small-units-empty">
+                      仕分ける小さい単位はまだない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
+                    </p>
+                  )}
+                  {smallUnitReviewEntries.map(({ problemId, unit, direction }) => {
                     const parent = problemById.get(problemId);
-                    const revealed = revealedUnitIds.has(unit.id);
+                    const entryKey = direction ? `${unit.id}:${direction}` : unit.id;
+                    const revealed = revealedUnitIds.has(entryKey);
+                    // 化学の双方向: reverse は生成物（答え）を見せて条件（問い）をめくる
+                    const shownPrompt = direction === 'reverse' ? (unit.answer || unit.prompt) : unit.prompt;
+                    const shownAnswer = direction === 'reverse' ? unit.prompt : unit.answer;
+                    const directionLabel = direction === 'forward' ? '条件→生成物' : direction === 'reverse' ? '生成物→条件' : '';
+                    const parentSubject = problemSubject(parent);
+                    const unitSubject = effectiveSmallUnitSubject(unit, parentSubject);
+                    const kindLabel = smallUnitKindDef(unit.kind)?.label;
+                    const subjectKindLabel = unitSubject
+                      ? (kindLabel ? `${unitSubject}・${kindLabel}` : unitSubject)
+                      : '';
+                    const question = smallUnitQuestion(unit, direction, parentSubject);
                     const statusLabel =
                       unit.status === 'impossible' ? '無理' : unit.status === 'vague' ? '曖昧' : '未確認';
                     return (
                       <div
-                        key={unit.id}
+                        key={entryKey}
                         className="rounded-xl border border-slate-200 px-3.5 py-3"
-                        data-testid={`review-small-unit-${unit.id}`}
+                        data-testid={`review-small-unit-${entryKey}`}
                       >
                         <button
                           type="button"
@@ -432,8 +457,8 @@ export default function ReviewTab({
                           onClick={() =>
                             setRevealedUnitIds((prev) => {
                               const next = new Set(prev);
-                              if (next.has(unit.id)) next.delete(unit.id);
-                              else next.add(unit.id);
+                              if (next.has(entryKey)) next.delete(entryKey);
+                              else next.add(entryKey);
                               return next;
                             })
                           }
@@ -441,7 +466,18 @@ export default function ReviewTab({
                         >
                           <span className="flex items-start gap-2">
                             <span className="min-w-0 flex-1 font-extrabold text-sm leading-relaxed text-slate-800">
-                              {unit.prompt}
+                              {question && (
+                                <span className="mb-0.5 block text-xs font-black text-teal-700" data-testid="review-small-unit-question">
+                                  {question}
+                                </span>
+                              )}
+                              {shownPrompt}
+                              {subjectKindLabel && (
+                                <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600">{subjectKindLabel}</span>
+                              )}
+                              {directionLabel && (
+                                <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">{directionLabel}</span>
+                              )}
                             </span>
                             <span className="shrink-0 text-[10px] font-black text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
                               {statusLabel}
@@ -455,14 +491,14 @@ export default function ReviewTab({
                         </button>
                         {revealed && (
                           <div className="mt-2 space-y-1">
-                            {unit.answer && (
-                              <p className="text-sm leading-relaxed text-slate-700">{unit.answer}</p>
+                            {shownAnswer && (
+                              <p className="text-sm leading-relaxed text-slate-700">{shownAnswer}</p>
                             )}
                             {unit.trap && (
                               <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
                             )}
                             <SubjectPayloadView payload={unit.subjectPayload} />
-                            {!unit.answer && !unit.trap && (
+                            {!shownAnswer && !unit.trap && (
                               <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
                             )}
                             <div className="flex gap-2 flex-wrap pt-1.5">
@@ -477,7 +513,7 @@ export default function ReviewTab({
                                   key={st.value}
                                   type="button"
                                   disabled={!onUpdateProblemSmallUnits}
-                                  onClick={() => sortSmallUnit(problemId, unit.id, unit.prompt, st.value)}
+                                  onClick={() => sortSmallUnit(problemId, unit.id, shownPrompt, st.value)}
                                   className={`rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
                                     unit.status === st.value
                                       ? 'bg-slate-800 text-white'
@@ -497,7 +533,7 @@ export default function ReviewTab({
                             className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
                             data-testid={`review-small-unit-open-parent-${unit.id}`}
                           >
-                            親問題を開く{parent?.title ? `：${parent.title}` : ''}
+                            素材を開く{parent?.title ? `：${parent.title}` : ''}
                           </button>
                         </div>
                       </div>
@@ -574,7 +610,7 @@ export default function ReviewTab({
             {/* 巡回のおすすめ */}
             <div className="bg-white rounded-xl border border-teal-200 shadow-2xs p-4 space-y-3" data-testid="review-recommendations">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-extrabold text-slate-900 text-sm">次のおすすめ</h3>
+                <h3 className="font-extrabold text-slate-900 text-sm">巡回のおすすめ素材</h3>
                 {recDateLabel && (
                   <span className="text-[10px] font-bold text-slate-500">{recDateLabel} の巡回で選出</span>
                 )}
@@ -583,8 +619,8 @@ export default function ReviewTab({
                     className="text-[10px] font-black text-emerald-600"
                     data-testid="review-recommendations-progress"
                   >
-                    {recommendations.length}問中{recommendationDoneMap.size}問やった・残り
-                    {recommendations.length - recommendationDoneMap.size}問
+                    {recommendations.length}件中{recommendationDoneMap.size}件やった・残り
+                    {recommendations.length - recommendationDoneMap.size}件
                   </span>
                 )}
               </div>
@@ -797,13 +833,13 @@ export default function ReviewTab({
             <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-2">
               <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-sm">
                 <PixelIcon name="examSet" size={24} />
-                詰まった問題は「ミス記録」へ
+                詰まった素材は「ミス記録」へ
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                解けなかった問題は、ここには並びません。演習で詰まった時にその場で書くか、
-                問題を開いて「ミス記録を書く」から残したメモが、ミス記録側に並びます
+                解けなかった素材は、ここには並びません。素材で詰まった時にその場で書くか、
+                素材を開いて「ミス記録を書く」から残したメモが、ミス記録側に並びます
                 {stuckProblemCount > 0 && (
-                  <>（現在 <strong className="text-slate-900">{stuckProblemCount} 問</strong>）</>
+                  <>（現在 <strong className="text-slate-900">{stuckProblemCount} 件</strong>）</>
                 )}
                 。
               </p>
