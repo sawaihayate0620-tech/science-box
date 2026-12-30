@@ -14,6 +14,9 @@ export function isBioField(value: unknown): value is BioField {
 
 export type SubjectPayloadKey = Exclude<keyof SubjectPayload, 'subject'>;
 
+/** 物理の白図の型。波・回路・力学で描くものが違うため分ける（v22）。 */
+export const WHITE_DIAGRAM_TYPES = ['波', '回路', '力学'] as const;
+
 export interface SubjectPayloadFieldDef {
   key: SubjectPayloadKey;
   label: string;
@@ -27,6 +30,11 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'product', label: '生成物' },
     { key: 'procedure', label: '手順' },
     { key: 'verification', label: '検算' },
+    { key: 'reagent', label: '試薬' },
+    { key: 'precipitate', label: '沈殿' },
+    { key: 'colorChange', label: '色変化' },
+    { key: 'apparatusPart', label: '装置の部位' },
+    { key: 'graphPoint', label: '読み取り点' },
   ],
   '生物': [
     { key: 'part', label: '部位' },
@@ -46,6 +54,9 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'law', label: '法則' },
     { key: 'applicability', label: '適用条件' },
     { key: 'breakdownScene', label: '崩れる場面' },
+    { key: 'whiteDiagramType', label: '白図の型' },
+    { key: 'procedure', label: '手順' },
+    { key: 'dimensionCheck', label: '単位・次元の検算' },
     { key: 'figure', label: '図' },
   ],
   '地学': [
@@ -58,15 +69,17 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
 
 const ALL_KEYS: SubjectPayloadKey[] = [
   'reaction', 'condition', 'product', 'procedure', 'verification',
+  'reagent', 'precipitate', 'colorChange', 'apparatusPart', 'graphPoint',
   'part', 'term', 'control', 'difference', 'discourseKeywords', 'skeleton', 'scoringPoints', 'modelAnswer', 'charLimit', 'bioField', 'bioChapter', 'bioTheme',
-  'law', 'applicability', 'breakdownScene', 'figure',
+  'law', 'applicability', 'breakdownScene', 'whiteDiagramType', 'dimensionCheck', 'figure',
   'chart', 'axis', 'axisTrap',
 ];
 
 const GENERIC_LABELS: Record<SubjectPayloadKey, string> = {
   reaction: '反応', condition: '条件', product: '生成物', procedure: '手順', verification: '検算',
+  reagent: '試薬', precipitate: '沈殿', colorChange: '色変化', apparatusPart: '装置の部位', graphPoint: '読み取り点',
   part: '部位', term: '用語', control: '対照', difference: '対照との差', discourseKeywords: '論述キーワード', skeleton: '骨組み', scoringPoints: '採点観点', modelAnswer: '模範解答', charLimit: '字数',
-  law: '法則', applicability: '適用条件', breakdownScene: '崩れる場面', figure: '図',
+  law: '法則', applicability: '適用条件', breakdownScene: '崩れる場面', whiteDiagramType: '白図の型', dimensionCheck: '単位・次元の検算', figure: '図',
   chart: '図表', axis: '軸', axisTrap: '軸・凡例の罠',
   bioField: '分野', bioChapter: '章', bioTheme: 'テーマ',
 };
@@ -99,9 +112,10 @@ export function sanitizeSubjectPayload(raw: unknown): SubjectPayload | undefined
   if (isScienceSubject(source.subject)) payload.subject = source.subject;
   for (const key of ALL_KEYS) {
     if (key === 'bioField' && !isBioField(source[key])) continue;
+    if (key === 'whiteDiagramType' && !(WHITE_DIAGRAM_TYPES as readonly string[]).includes(source[key] as string)) continue;
     const value = source[key];
     if (typeof value === 'string' && value.trim()) {
-      payload[key] = value.trim().slice(0, ['modelAnswer','skeleton','procedure','verification','breakdownScene','axisTrap'].includes(key) ? MAX_LONG_VALUE_LENGTH : MAX_VALUE_LENGTH);
+      payload[key] = value.trim().slice(0, ['modelAnswer','skeleton','procedure','verification','breakdownScene','axisTrap','dimensionCheck'].includes(key) ? MAX_LONG_VALUE_LENGTH : MAX_VALUE_LENGTH);
     }
   }
   return hasSubjectPayloadValues(payload) ? payload : undefined;

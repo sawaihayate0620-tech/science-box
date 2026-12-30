@@ -325,6 +325,18 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
       unitSubject === '化学' && unitKind === 'calculation' &&
       (!asString(r.unitTrap).trim() || !unitSubjectPayload?.procedure?.trim() || !unitSubjectPayload?.verification?.trim())
     ) return null;
+    // 物理計算候補は手順・単位と次元の検算・落とし方が揃わないと受け付けない（v22）
+    if (
+      status !== 'applied' && status !== 'rejected' &&
+      unitSubject === '物理' && unitKind === 'physics-calculation' &&
+      (!asString(r.unitTrap).trim() || !unitSubjectPayload?.procedure?.trim() || !unitSubjectPayload?.dimensionCheck?.trim())
+    ) return null;
+    // 生物の実験候補は対照（対照そのものか対照との差）が無いと候補箱に出す前に止める（v22）
+    if (
+      status !== 'applied' && status !== 'rejected' &&
+      unitSubject === '生物' && unitKind === 'experiment' &&
+      !unitSubjectPayload?.control?.trim() && !unitSubjectPayload?.difference?.trim()
+    ) return null;
     return {
       ...base,
       problemId,

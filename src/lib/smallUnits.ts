@@ -1,5 +1,5 @@
 import type {
-  MathProblem, ReadingStartPin, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
+  MathProblem, ReadingStartPin, ReadingStartPinHistoryEntry, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
   SmallUnitStatus, SubjectPayload,
 } from '../types';
 import { isScienceSubject, sanitizeSubjectPayload, subjectFromFields } from './subjectPayload';
@@ -16,6 +16,9 @@ export const SMALL_UNIT_KINDS: Record<ScienceSubject, SmallUnitKindDef[]> = {
   '化学': [
     { value: 'reaction', label: '反応', question: 'この条件で何ができる？' },
     { value: 'calculation', label: '計算', question: '量・単位・限界はどこで決まる？' },
+    { value: 'separation', label: '系統分離', question: 'この試薬で何が沈む？色はどう変わる？' },
+    { value: 'apparatus', label: '装置図', question: '隠れた部位の名前と役割は？' },
+    { value: 'graph-reading', label: 'グラフ読み取り', question: '終点・半中和点はどこ？近似は使える？' },
   ],
   '生物': [
     { value: 'part', label: '部位', question: 'この部位はどこで、働きは？' },
@@ -25,6 +28,7 @@ export const SMALL_UNIT_KINDS: Record<ScienceSubject, SmallUnitKindDef[]> = {
   '物理': [
     { value: 'modeling', label: 'モデル化', question: '最初に何を置き、どの向きに取る？' },
     { value: 'law-condition', label: '法則条件', question: 'この法則が使える条件は？崩れるのはいつ？' },
+    { value: 'physics-calculation', label: '計算', question: '手順は？単位と次元は合う？' },
   ],
   '地学': [
     { value: 'reading-start', label: '読み始め', question: 'どこから読む？' },
@@ -86,7 +90,18 @@ export function smallUnitQuestion(
 ): string {
   const subject = effectiveSmallUnitSubject(unit, parentSubject);
   if (!subject) return '';
+  if (subject === '化学' && unit.kind === 'separation') {
+    return direction === 'reverse'
+      ? 'この沈殿・色にするには、どの試薬を加える？'
+      : 'この試薬で何が沈む？色はどう変わる？';
+  }
   if (subject === '化学' && direction === 'reverse') return 'これを作るには何を加える？';
+  if (subject === '物理' && unit.subjectPayload?.whiteDiagramType) {
+    const t = unit.subjectPayload.whiteDiagramType;
+    if (t === '波') return '白図に波形・節腹・向きを描ける？';
+    if (t === '回路') return '白図に電流の向きと電位の落差を描ける？';
+    if (t === '力学') return '白図に力と軸を落とさず描ける？';
+  }
   const kind = sanitizeSmallUnitKind(unit.kind, subject);
   if (kind) return smallUnitKindDef(kind)?.question || '';
   switch (subject) {
@@ -106,6 +121,71 @@ export function sanitizeReadingStartPin(raw: unknown): ReadingStartPin | undefin
   return { x: r.x, y: r.y };
 }
 
+export function sanitizeReadingStartPinHistory(raw: unknown): ReadingStartPinHistoryEntry[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const out: ReadingStartPinHistoryEntry[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const pin = sanitizeReadingStartPin(item);
+    const at = (item as Record<string, unknown>).at;
+    if (!pin || typeof at !== 'string' || Number.isNaN(Date.parse(at))) continue;
+    const key = `${at}|${pin.x}|${pin.y}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...pin, at });
+  }
+  out.sort((a, b) => a.at.localeCompare(b.at));
+  return out.length ? out.slice(-50) : undefined;
+}
+
+/** 読み始めピンを置く・移す。移した跡は履歴に積み、前の位置を消さない。 */
+export function setReadingStartPin(
+  units: SmallUnit[] | undefined,
+  id: string,
+  pin: ReadingStartPin,
+  now: Date = new Date(),
+): SmallUnit[] {
+  const clean = sanitizeReadingStartPin(pin);
+  if (!clean) return units || [];
+  const at = now.toISOString();
+  return (units || []).map((u) => {
+    if (u.id !== id) return u;
+    const history = sanitizeReadingStartPinHistory([
+      ...(u.readingStartPinHistory || []),
+      // 履歴が無い旧単位は、今のピンを最初の1件として残してから移す
+      ...(u.readingStartPin && !(u.readingStartPinHistory || []).length
+        ? [{ ...u.readingStartPin, at: u.updatedAt || u.createdAt || at }] : []),
+      { ...clean, at },
+    ]);
+    return { ...u, readingStartPin: clean, ...(history ? { readingStartPinHistory: history } : {}), updatedAt: at };
+  });
+}
+
+/**
+ * 同じ軸の罠を2回以上踏んだ地学単位（曖昧・無理の仕分けが2回以上）。
+ * 罠の文言でまとめ、候補箱に「罠だけの単位」を出す対象にする。
+ */
+export function repeatedAxisTraps(
+  problems: readonly Pick<MathProblem, 'id' | 'smallUnits'>[],
+): { problemId: string; trap: string; count: number }[] {
+  const groups = new Map<string, { problemId: string; trap: string; count: number }>();
+  for (const problem of problems) {
+    for (const unit of visibleSmallUnits(problem.smallUnits)) {
+      if (unit.kind !== 'axis-trap' && unit.kind !== 'reading-start') continue;
+      const trap = (unit.subjectPayload?.axisTrap?.trim() || unit.trap?.trim() || '');
+      if (!trap) continue;
+      const stepped = (sanitizeSmallUnitReviewHistory(unit.reviewHistory) || [])
+        .filter((e) => e.status !== 'ok').length;
+      if (!stepped) continue;
+      const key = `${problem.id}|${trap.replace(/\s+/g, ' ').toLowerCase()}`;
+      const cur = groups.get(key);
+      groups.set(key, { problemId: problem.id, trap: cur?.trap || trap, count: (cur?.count || 0) + stepped });
+    }
+  }
+  return Array.from(groups.values()).filter((g) => g.count >= 2);
+}
+
 export function isChemistryCalculationUnit(
   unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload'>,
   parentSubject?: ScienceSubject,
@@ -121,6 +201,40 @@ export function chemistryCalculationBack(
   const verification = unit.subjectPayload?.verification?.trim() || '';
   const trap = unit.trap?.trim() || '';
   return procedure && verification && trap ? { procedure, verification, trap } : null;
+}
+
+/** 物理計算の裏（手順・単位と次元の検算・落とし方）。検算が空なら今日に出さない。 */
+export function isPhysicsCalculationUnit(
+  unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload'>,
+  parentSubject?: ScienceSubject,
+): boolean {
+  return effectiveSmallUnitSubject(unit, parentSubject) === '物理' && unit.kind === 'physics-calculation';
+}
+
+export function physicsCalculationBack(
+  unit: Pick<SmallUnit, 'trap' | 'subjectPayload'>,
+): { procedure: string; dimensionCheck: string; trap: string } | null {
+  const procedure = unit.subjectPayload?.procedure?.trim() || '';
+  const dimensionCheck = unit.subjectPayload?.dimensionCheck?.trim() || '';
+  const trap = unit.trap?.trim() || '';
+  return procedure && dimensionCheck && trap ? { procedure, dimensionCheck, trap } : null;
+}
+
+export function isPhysicsCalculationReady(
+  unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload' | 'trap'>,
+  parentSubject?: ScienceSubject,
+): boolean {
+  return !isPhysicsCalculationUnit(unit, parentSubject) || !!physicsCalculationBack(unit);
+}
+
+/** 系統分離の分岐が双方向にめくれる形か（試薬と沈殿・色変化の両側がある）。 */
+export function separationBranch(
+  unit: Pick<SmallUnit, 'subjectPayload'>,
+): { reagent: string; outcome: string } | null {
+  const reagent = unit.subjectPayload?.reagent?.trim() || '';
+  const outcome = [unit.subjectPayload?.precipitate?.trim(), unit.subjectPayload?.colorChange?.trim()]
+    .filter(Boolean).join('・');
+  return reagent && outcome ? { reagent, outcome } : null;
 }
 
 export function isChemistryCalculationReady(
@@ -311,7 +425,12 @@ export function createSmallUnit(
     ...(kind ? { kind } : {}),
     ...(direction ? { direction } : {}),
     ...(sanitizeSubjectPayload(subjectPayload) ? { subjectPayload: sanitizeSubjectPayload(subjectPayload) } : {}),
-    ...(sanitizeReadingStartPin(meta?.readingStartPin) ? { readingStartPin: sanitizeReadingStartPin(meta?.readingStartPin) } : {}),
+    ...(sanitizeReadingStartPin(meta?.readingStartPin)
+      ? {
+          readingStartPin: sanitizeReadingStartPin(meta?.readingStartPin),
+          readingStartPinHistory: [{ ...sanitizeReadingStartPin(meta?.readingStartPin)!, at: now }],
+        }
+      : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -451,12 +570,16 @@ export function mergeSmallUnits(a: SmallUnit[] | undefined, b: SmallUnit[] | und
     const history = Array.from(historyById.values())
       .sort((x, y) => x.at.localeCompare(y.at) || x.id.localeCompare(y.id));
     const latest = history[history.length - 1];
-    const { reviewHistory: _h, reviewHistoryDeletedIds: _d, dueAt: _due, ...rest } = base;
+    const pinHistory = sanitizeReadingStartPinHistory([
+      ...(cur.readingStartPinHistory || []), ...(u.readingStartPinHistory || []),
+    ]);
+    const { reviewHistory: _h, reviewHistoryDeletedIds: _d, dueAt: _due, readingStartPinHistory: _p, ...rest } = base;
     map.set(u.id, {
       ...rest,
       ...(base.deletedAt ? {} : latest ? { status: latest.status, dueAt: latest.dueAt } : {}),
       ...(history.length ? { reviewHistory: history } : {}),
       ...(deletedIds ? { reviewHistoryDeletedIds: deletedIds } : {}),
+      ...(pinHistory ? { readingStartPinHistory: pinHistory } : {}),
     });
   }
   return Array.from(map.values()).sort((x, y) => (x.createdAt || '').localeCompare(y.createdAt || ''));
@@ -488,6 +611,8 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       ...(['forward','reverse','both'].includes(u.direction as string) ? { direction: u.direction } : {}),
       ...(payload ? { subjectPayload: payload } : {}),
       ...(sanitizeReadingStartPin(u.readingStartPin) ? { readingStartPin: sanitizeReadingStartPin(u.readingStartPin) } : {}),
+      ...(sanitizeReadingStartPinHistory(u.readingStartPinHistory)
+        ? { readingStartPinHistory: sanitizeReadingStartPinHistory(u.readingStartPinHistory) } : {}),
       ...(reviewHistory?.length ? { reviewHistory } : {}),
       ...(reviewHistoryDeletedIds ? { reviewHistoryDeletedIds } : {}),
       ...(latestReview ? { dueAt: latestReview.dueAt }
@@ -535,6 +660,8 @@ export function selectSmallUnitsForReview(
       if (unit.kind === 'discourse') continue;
       // 化学計算は裏3段（手順・検算・落とし方）が空なら今日の仕分けに出さない
       if (!isChemistryCalculationReady(unit, parentSubject)) continue;
+      // 物理計算は単位・次元の検算が裏に無いと今日の仕分けに出さない
+      if (!isPhysicsCalculationReady(unit, parentSubject)) continue;
       const directions: ('forward' | 'reverse' | undefined)[] =
         unit.direction === 'both' ? ['forward', 'reverse']
         : unit.direction === 'forward' || unit.direction === 'reverse' ? [unit.direction]

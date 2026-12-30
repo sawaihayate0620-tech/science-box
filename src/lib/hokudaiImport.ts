@@ -185,7 +185,10 @@ const PAYLOAD_LABELS: Record<string, keyof SubjectPayload> = {
   '対照との差': 'difference', '論述キーワード': 'discourseKeywords',
   '骨組み': 'skeleton', '採点観点': 'scoringPoints', '模範解答': 'modelAnswer',
   '字数': 'charLimit', '分野': 'bioField', '章': 'bioChapter', 'テーマ': 'bioTheme',
+  '試薬': 'reagent', '沈殿': 'precipitate', '色変化': 'colorChange',
+  '装置の部位': 'apparatusPart', '読み取り点': 'graphPoint',
   '法則': 'law', '適用条件': 'applicability', '崩れる場面': 'breakdownScene',
+  '白図の型': 'whiteDiagramType', '単位・次元の検算': 'dimensionCheck', '次元の検算': 'dimensionCheck',
   '図': 'figure', '図表': 'chart', '軸': 'axis', '軸・凡例の罠': 'axisTrap', '軸の罠': 'axisTrap',
 };
 
@@ -524,6 +527,19 @@ export function planHokudaiImport(
         // 化学計算は裏3段（手順・検算・落とし方）が揃わないと候補箱へ入れない（既存の約束）
         unitStatus = 'invalid';
         unitReasons.push('化学計算は手順・検算・落とし方の3段が揃わないため候補に入れない');
+      } else if (
+        draft.subject === '物理' && kind === 'physics-calculation' &&
+        (!unitDraft.trap.trim() || !subjectPayload?.procedure?.trim() || !subjectPayload?.dimensionCheck?.trim())
+      ) {
+        unitStatus = 'invalid';
+        unitReasons.push('物理計算は手順・単位と次元の検算・落とし方が揃わないため候補に入れない');
+      } else if (
+        draft.subject === '生物' && kind === 'experiment' &&
+        !subjectPayload?.control?.trim() && !subjectPayload?.difference?.trim()
+      ) {
+        // 対照が無い実験候補は候補箱に出す前に止める（v22）
+        unitStatus = 'invalid';
+        unitReasons.push('対照が無い実験候補のため候補に入れない（対照か対照との差を入れる）');
       } else if (rejectedFingerprints.has(fingerprint)) {
         unitStatus = 'rejected';
         unitReasons.push('前に却下した候補と同じため再取り込みしない');

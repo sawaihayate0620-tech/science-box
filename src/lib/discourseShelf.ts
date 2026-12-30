@@ -51,13 +51,18 @@ export function createDiscourseSubmission(
   answerText: string,
   missedKeywords: string[],
   now: string = new Date().toISOString(),
+  options?: { resubmissionOf?: string; maskedKeywords?: string[] },
 ): DiscourseSubmission {
   const missed = missedKeywords.map((k) => k.trim()).filter(Boolean).slice(0, 12);
+  const masked = (options?.maskedKeywords || []).map((k) => k.trim()).filter(Boolean).slice(0, 12);
   return {
     id: `disc_${Date.parse(now).toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
     answerText: answerText.trim(),
     submittedAt: now,
     ...(missed.length ? { missedKeywords: missed } : {}),
+    // 再提出は前の答案を消さず、新しい提出として積む（v22）
+    ...(options?.resubmissionOf ? { resubmissionOf: options.resubmissionOf } : {}),
+    ...(masked.length ? { maskedKeywords: masked } : {}),
     updatedAt: now,
   };
 }
@@ -141,11 +146,16 @@ export function sanitizeDiscourseSubmissions(raw: unknown): DiscourseSubmission[
     const missed = Array.isArray(r.missedKeywords)
       ? r.missedKeywords.filter((k): k is string => typeof k === 'string' && !!k.trim()).map((k) => k.trim()).slice(0, 12)
       : [];
+    const masked = Array.isArray(r.maskedKeywords)
+      ? r.maskedKeywords.filter((k): k is string => typeof k === 'string' && !!k.trim()).map((k) => k.trim()).slice(0, 12)
+      : [];
     out.push({
       id,
       answerText,
       submittedAt,
       ...(missed.length ? { missedKeywords: missed } : {}),
+      ...(typeof r.resubmissionOf === 'string' && r.resubmissionOf ? { resubmissionOf: r.resubmissionOf } : {}),
+      ...(masked.length ? { maskedKeywords: masked } : {}),
       ...(typeof r.aiFeedback === 'string' && r.aiFeedback.trim() ? { aiFeedback: r.aiFeedback } : {}),
       ...(typeof r.feedbackAt === 'string' ? { feedbackAt: r.feedbackAt } : {}),
       ...(typeof r.updatedAt === 'string' ? { updatedAt: r.updatedAt } : {}),
