@@ -687,7 +687,7 @@ export default function ReviewTab({
                               <button
                                 type="button"
                                 onClick={() => setPeekProblemId(it.problemId)}
-                                className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                                className="min-h-[44px] py-1 text-xs font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
                                 data-testid={`review-own-open-${it.id}`}
                               >
                                 {it.reason

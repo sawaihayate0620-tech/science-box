@@ -92,9 +92,9 @@ export default function NextActionDialog({
   const inClass =
     'px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-700 text-xs font-extrabold';
   const addBtnClass =
-    'px-3.5 py-2 rounded-lg text-white text-xs font-extrabold cursor-pointer active:scale-95 transition-all';
+    'min-h-[44px] px-4 py-2.5 rounded-xl text-white text-sm font-extrabold cursor-pointer active:scale-95 transition-all';
   const removeBtnClass =
-    'px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-500 hover:text-rose-600 hover:border-rose-300 text-xs font-extrabold cursor-pointer active:scale-95';
+    'min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-500 hover:text-rose-600 hover:border-rose-300 text-sm font-extrabold cursor-pointer active:scale-95';
 
   return (
     <div
@@ -166,18 +166,18 @@ export default function NextActionDialog({
             )}
           </div>
 
-          {/* 実戦演習に回す */}
+          {/* 本番セットに回す */}
           <div className="rounded-xl border border-slate-200 px-3.5 py-3 space-y-2">
             <div className="flex items-center gap-1.5 font-extrabold text-sm text-slate-800">
               <Swords className="w-4 h-4 text-rose-600" />
-              実戦演習に回す
+              本番セットに回す
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
               本番セットの予約ボックスに入ります。本番セットのタブで「セットに入れる」を押した時だけ、セットに入ります。
             </p>
             {inExamBox ? (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={inClass} data-testid="next-action-exam-in">実戦演習の予約ボックスに入ってる</span>
+                <span className={inClass} data-testid="next-action-exam-in">本番セットの予約ボックスに入ってる</span>
                 <button type="button" onClick={onRemoveExam} className={removeBtnClass} data-testid="next-action-exam-remove">
                   外す
                 </button>
@@ -189,7 +189,7 @@ export default function NextActionDialog({
                 className={`${addBtnClass} bg-rose-600 hover:bg-rose-700`}
                 data-testid="next-action-exam-add"
               >
-                実戦演習の予約ボックスに入れる
+                本番セットの予約ボックスに入れる
               </button>
             )}
           </div>
@@ -275,7 +275,7 @@ export default function NextActionDialog({
                       type="button"
                       data-testid={`next-action-mastery-${st}`}
                       onClick={() => onSetMasteryStatus(st)}
-                      className={`px-3 py-2 rounded-lg border text-xs font-extrabold cursor-pointer active:scale-95 transition-all flex items-center gap-1.5 ${
+                      className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer active:scale-95 transition-all flex items-center gap-1.5 ${
                         isCurrent ? cfg.activePillClass : cfg.inactivePillClass
                       }`}
                       title={cfg.description}
@@ -297,7 +297,7 @@ export default function NextActionDialog({
             data-testid="next-action-open-problem"
           >
             <BookOpen className="w-4 h-4" />
-            問題・解説を開く
+            開いて解く
           </button>
 
           {/* そのままにしておく */}

@@ -1992,8 +1992,27 @@ export default memo(function ProblemCatalogTab({
     const label = searchScope === 'problem' ? '対象: 問題文' : searchScope === 'explanation' ? '対象: 解説・読み始め' : '対象: 気づきメモ';
     activeFilterChips.push({ key: 'scope', label, clear: () => handleScopeChange('all') });
   }
+  // 絞り込みを全部外す（v46）。科目の棚・生物分類・記録・習得状況・検索対象も含める。
+  // 以前は空表示のリセットが検索・分野・フォルダ・苦手・お気に入りだけで、
+  // ホームから科目（例：物理0問）を開くと戻るボタン自体が出なかった。
+  const hasAnyCatalogFilter = Boolean(
+    appliedSearchTerm || selectedFields.length > 0 || selectedFolderIds.length > 0 ||
+    onlyWeak || onlyFavorite || subjectShelf !== 'all' || bioFieldFilter || bioChapterFilter ||
+    bioThemeFilter || recordFilters.length > 0 || filterMastery !== 'all' || searchScope !== 'all'
+  );
   const clearAllFilters = () => {
-    activeFilterChips.forEach((c) => c.clear());
+    handleClearSearch();
+    handleSetSubjectShelf('all');
+    setBioFieldFilter('');
+    setBioChapterFilter('');
+    setBioThemeFilter('');
+    setSelectedFields([]);
+    setSelectedFolderIds([]);
+    setOnlyWeak(false);
+    setOnlyFavorite(false);
+    recordFilters.forEach((k) => handleToggleRecordFilter(k));
+    handleSelectMasteryFilter('all');
+    handleScopeChange('all');
   };
 
   return (
@@ -2655,7 +2674,7 @@ export default memo(function ProblemCatalogTab({
                       key={chip.key}
                       type="button"
                       onClick={chip.clear}
-                      className="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold flex items-center gap-1 cursor-pointer hover:bg-blue-100 active:scale-95"
+                      className="min-h-[44px] px-3 py-2 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold flex items-center gap-1 cursor-pointer hover:bg-blue-100 active:scale-95"
                       title="この条件を解除"
                     >
                       <span>{chip.label}</span>
@@ -2665,7 +2684,7 @@ export default memo(function ProblemCatalogTab({
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="px-2 py-1 text-slate-500 font-bold underline cursor-pointer hover:text-slate-800"
+                    className="min-h-[44px] px-3 py-2 text-slate-600 font-extrabold underline cursor-pointer hover:text-slate-800"
                   >
                     すべて解除
                   </button>
@@ -3304,7 +3323,7 @@ export default memo(function ProblemCatalogTab({
                     ? '検索ワードを変更するか、フォルダや分野のフィルターを解除してお試しください。'
                     : problems.length === 0
                     ? '同期やAPIキーの設定は要りません。問題はこの端末に保存されます。問題を解く→解説を読む→ミスを残す、の順で使います。図と小さい単位は、その補助です。'
-                    : 'このフォルダには問題が登録されていません。問題のフォルダ分けを行うか、新しい問題を登録してください。'}
+                    : '今の絞り込みでは問題がありません。絞り込みを全部外すか、新しい問題を登録してください。'}
                 </p>
 
                 {subviewMode === 'problems' && problems.length === 0 ? (
@@ -3330,19 +3349,14 @@ export default memo(function ProblemCatalogTab({
                   >
                     🗂️ 問題一覧を表示する
                   </button>
-                ) : (appliedSearchTerm || selectedFields.length > 0 || selectedFolderIds.length > 0 || onlyWeak || onlyFavorite) ? (
+                ) : hasAnyCatalogFilter ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      handleClearSearch();
-                      setSelectedFields([]);
-                      setSelectedFolderIds([]);
-                      setOnlyWeak(false);
-                      setOnlyFavorite(false);
-                    }}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer transition-all"
+                    data-testid="catalog-empty-reset-filters"
+                    onClick={clearAllFilters}
+                    className="min-h-[44px] px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold rounded-xl cursor-pointer transition-all"
                   >
-                    フィルターをリセット
+                    絞り込みを全部外して問題一覧へ
                   </button>
                 ) : null}
               </div>

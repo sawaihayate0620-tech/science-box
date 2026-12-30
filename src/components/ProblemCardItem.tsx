@@ -592,12 +592,12 @@ function ProblemCardItemInternal({
                 onNextAction(prob.id);
               }}
               onPointerDown={(e) => e.stopPropagation()}
-              className={`px-2 py-1.5 rounded-lg border text-[10px] font-extrabold flex items-center gap-1 transition-all active:scale-95 cursor-pointer touch-manipulation shadow-2xs ${
+              className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1 transition-all active:scale-95 cursor-pointer touch-manipulation shadow-2xs ${
                 nextActionRegistered
                   ? 'bg-indigo-50 border-indigo-300 text-indigo-700 hover:bg-indigo-100'
                   : 'bg-white hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-500 hover:text-indigo-700'
               }`}
-              title="この問題を次にどうするか決める（メモ・本番の予約ボックス／復習ボックス／そのまま）"
+              title="この問題を次にどうするか決める（設計図・本番セット・1問の予約ボックス／復習ボックス／そのまま）"
             >
               <ListPlus className="w-3.5 h-3.5" />
               <NextActionLabel problemId={prob.id} />
@@ -615,7 +615,7 @@ function ProblemCardItemInternal({
                 setIsMenuOpen(!isMenuOpen);
               }}
               onPointerDown={(e) => e.stopPropagation()}
-              className="min-w-[36px] min-h-[36px] p-2 rounded-xl border border-slate-200/90 bg-white text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-all active:scale-95 cursor-pointer touch-manipulation flex items-center justify-center shadow-2xs"
+              className="min-w-[44px] min-h-[44px] p-2 rounded-xl border border-slate-200/90 bg-white text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-all active:scale-95 cursor-pointer touch-manipulation flex items-center justify-center shadow-2xs"
               title="その他の操作"
               aria-label="その他の操作メニューを開く"
             >
@@ -830,9 +830,20 @@ function ProblemCardItemInternal({
           {/* 習得状況バッジは上のバッジ列に一本化したため、ここには置かない（v161） */}
         </div>
         
-        {!(prob.analysisResult || prob.breakthroughPoint) && (
-          <span className="italic">解説作成中</span>
-        )}
+        <span className="flex items-center gap-2">
+          {!(prob.analysisResult || prob.breakthroughPoint) && (
+            <span className="italic">解説なし</span>
+          )}
+          {/* カード全体も押せるが、解く入口だと分かる形を明示する（v46） */}
+          <button
+            type="button"
+            data-testid={`problem-card-open-${prob.id}`}
+            onClick={(e) => { e.stopPropagation(); onSelect(prob.id); }}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+          >
+            開いて解く
+          </button>
+        </span>
       </div>
     </div>
   );

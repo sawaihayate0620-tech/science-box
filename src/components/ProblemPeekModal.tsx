@@ -8,7 +8,7 @@ import { parseProblemFields } from '../lib/tagUtils';
 interface ProblemPeekModalProps {
   problem: MathProblem | null;
   onClose: () => void;
-  /** 「解説を開く」: 問題の詳細（解説）画面へ移動する */
+  /** 「開いて解く」: 問題の詳細（問題文→図→解説）画面へ移動する */
   onOpenProblem: (id: string) => void;
   /** 「ミス記録を書く」（任意） */
   onWriteStuckMemo?: (problem: MathProblem) => void;
@@ -71,7 +71,7 @@ export default function ProblemPeekModal({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 p-1.5 text-slate-500 hover:text-slate-600 cursor-pointer"
+            className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-600 cursor-pointer"
             aria-label="閉じる"
           >
             <X className="w-5 h-5" />
@@ -86,6 +86,19 @@ export default function ProblemPeekModal({
           ) : (
             <p className="text-xs text-slate-500">問題文が登録されていません。</p>
           )}
+          {/* 問題の図（v46）: 今日のおすすめ・復習から開いても、物理の図・地学の図表・
+              生物の実験図・化学の装置/グラフが無いと解けない。素の図だけ出し、
+              隠す場所・ピン・正解図は出さない（図は問題の一部、道具は補助）。 */}
+          {problem.problemFile?.data && (
+            <figure className="mt-3 rounded-2xl border border-slate-200 bg-white p-3" data-testid="problem-peek-figure">
+              <img
+                src={problem.problemFile.data}
+                alt={problem.problemFile.name || problem.title || '問題の図'}
+                className="mx-auto max-h-[60vh] w-auto max-w-full rounded-lg object-contain"
+              />
+              <figcaption className="mt-1 text-center text-[11px] font-bold text-slate-500">問題の図</figcaption>
+            </figure>
+          )}
         </div>
 
         <div className="flex items-center gap-2 px-4 py-3 border-t border-slate-100 flex-wrap">
@@ -96,9 +109,9 @@ export default function ProblemPeekModal({
               onOpenProblem(problem.id);
               onClose();
             }}
-            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+            className="min-h-[44px] flex-1 min-w-[140px] justify-center px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
           >
-            解説を開く <ArrowRight className="w-3.5 h-3.5" />
+            開いて解く <ArrowRight className="w-3.5 h-3.5" />
           </button>
           {onWriteStuckMemo && (
             <button
@@ -108,7 +121,7 @@ export default function ProblemPeekModal({
                 onWriteStuckMemo(problem);
                 onClose();
               }}
-              className="px-3.5 py-2 bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-300 rounded-lg text-xs font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+              className="min-h-[44px] flex-1 min-w-[140px] justify-center px-4 py-2.5 bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-300 rounded-xl text-sm font-extrabold flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
             >
               <Crosshair className="w-3.5 h-3.5" /> ミス記録を書く
             </button>
@@ -116,7 +129,7 @@ export default function ProblemPeekModal({
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto px-3 py-2 text-slate-500 hover:text-slate-700 text-xs font-extrabold cursor-pointer"
+            className="min-h-[44px] ml-auto px-3 py-2 text-slate-500 hover:text-slate-700 text-sm font-extrabold cursor-pointer"
           >
             閉じる
           </button>

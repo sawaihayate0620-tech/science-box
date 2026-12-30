@@ -61,7 +61,7 @@ export function RecommendationCard({
           <button
             type="button"
             onClick={() => onOpen(r.problemId)}
-            className={`text-sm font-black ${titleClass} underline decoration-dotted underline-offset-2 cursor-pointer text-left`}
+            className={`min-h-[44px] py-1 text-sm font-black ${titleClass} underline decoration-dotted underline-offset-2 cursor-pointer text-left`}
             data-testid={`${testidPrefix}-open-${r.problemId}`}
           >
             {titleFor(r.problemId)}
@@ -93,7 +93,7 @@ export function RecommendationCard({
             <button
               type="button"
               onClick={() => onNextAction(r.problemId)}
-              className="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-[11px] font-black cursor-pointer active:scale-95"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-xs font-black cursor-pointer active:scale-95"
               data-testid={`${testidPrefix}-next-action-${r.problemId}`}
             >
               <NextActionLabel problemId={r.problemId} />
@@ -105,7 +105,7 @@ export function RecommendationCard({
             )}
             {actionState?.exam && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700">
-                実戦演習の予約ボックス
+                本番セットの予約ボックス
               </span>
             )}
             {actionState?.single && (
@@ -129,7 +129,7 @@ export function RecommendationCard({
                   <button
                     type="button"
                     onClick={() => onOpen(rel.problemId)}
-                    className="text-[11px] font-extrabold text-slate-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                    className="min-h-[44px] py-1 text-xs font-extrabold text-slate-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
                     data-testid={`${testidPrefix}-related-open-${r.problemId}-${rel.problemId}`}
                   >
                     {titleFor(rel.problemId)}

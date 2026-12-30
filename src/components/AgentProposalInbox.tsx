@@ -202,7 +202,7 @@ export default function AgentProposalInbox({
                   type="button"
                   data-testid="agent-proposal-approve-all"
                   onClick={() => onApproveMany(approvable.map((p) => p.id))}
-                  className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
                 >
                   全部まとめて承認（{approvable.length}件）
                 </button>
@@ -214,7 +214,7 @@ export default function AgentProposalInbox({
                       type="button"
                       data-testid={`agent-proposal-approve-kind-${kind}`}
                       onClick={() => onApproveMany(ids)}
-                      className="px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
+                      className="min-h-[44px] px-4 py-2.5 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
                     >
                       {AGENT_PROPOSAL_KIND_LABELS[kind as keyof typeof AGENT_PROPOSAL_KIND_LABELS]}だけ（{ids.length}件）
                     </button>
@@ -373,12 +373,12 @@ export default function AgentProposalInbox({
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {([['←', -0.02, 0], ['→', 0.02, 0], ['↑', 0, -0.02], ['↓', 0, 0.02]] as const).map(([label, dx, dy]) => (
                       <button key={label} type="button" onClick={() => nudgeRect(p, dx, dy)}
-                        className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
+                        className="min-w-[44px] min-h-[44px] px-3 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
                     ))}
                     <button type="button" onClick={() => nudgeRect(p, 0, 0, 0.02, 0.02)}
-                      className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">広げる</button>
+                      className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">広げる</button>
                     <button type="button" onClick={() => nudgeRect(p, 0, 0, -0.02, -0.02)}
-                      className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">狭める</button>
+                      className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">狭める</button>
                   </div>
                 </details>
               )}
@@ -392,7 +392,7 @@ export default function AgentProposalInbox({
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {([['←', -0.02, 0], ['→', 0.02, 0], ['↑', 0, -0.02], ['↓', 0, 0.02]] as const).map(([label, dx, dy]) => (
                       <button key={label} type="button" onClick={() => nudgePin(p, dx, dy)}
-                        className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
+                        className="min-w-[44px] min-h-[44px] px-3 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
                     ))}
                   </div>
                 </details>
@@ -435,7 +435,7 @@ export default function AgentProposalInbox({
                       type="button"
                       data-testid={`conflict-restore-${c.id}`}
                       onClick={() => onRestoreConflict?.(c.id)}
-                      className="px-4 py-2 rounded-full bg-slate-700 text-white text-sm font-extrabold shadow-2xs hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
+                      className="min-h-[44px] px-4 py-2.5 rounded-full bg-slate-700 text-white text-sm font-extrabold shadow-2xs hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
                     >
                       この編集に戻す
                     </button>
@@ -444,7 +444,7 @@ export default function AgentProposalInbox({
                       type="button"
                       data-testid={`conflict-discard-${c.id}`}
                       onClick={() => onDiscardConflict?.(c.id)}
-                      className="px-4 py-2 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+                      className="min-h-[44px] px-4 py-2.5 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
                     >
                       捨てる
                     </button>
