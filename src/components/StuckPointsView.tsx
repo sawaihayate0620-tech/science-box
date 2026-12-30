@@ -544,7 +544,7 @@ export default function StuckPointsView({
             <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 px-3 py-2.5 space-y-2">
               <p className="text-xs font-extrabold text-amber-800">まだ君のミス記録なし</p>
               {onWriteStuckMemo && (
-                <button type="button" data-stuck-add={p.id} onClick={() => onWriteStuckMemo(p, 'manual')} className="px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95">ミス記録を書く</button>
+                <button type="button" data-stuck-add={p.id} onClick={() => onWriteStuckMemo(p, 'manual')} className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95">ミス記録を書く</button>
               )}
             </div>
           )}
@@ -921,14 +921,17 @@ export default function StuckPointsView({
               ['own', `君の記録あり ${recordCounts.own}問`],
               ['muse', `Museの記録あり ${recordCounts.muse}問`],
             ] as [MistakeRecordListFilter, string][]).map(([key, label]) => (
-              <button key={key} type="button" role="tab" aria-selected={recordFilter === key} data-testid={`mistake-record-filter-${key}`} onClick={() => setRecordFilter(key)} className={`px-2.5 py-1.5 rounded-full border text-[11px] font-extrabold cursor-pointer active:scale-95 ${recordFilter === key ? 'bg-slate-800 border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'}`}>{label}</button>
+              <button key={key} type="button" role="tab" aria-selected={recordFilter === key} data-testid={`mistake-record-filter-${key}`} onClick={() => setRecordFilter(key)} className={`min-h-[44px] px-3 py-1.5 rounded-full border text-[11px] font-extrabold cursor-pointer active:scale-95 ${recordFilter === key ? 'bg-slate-800 border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50'}`}>{label}</button>
             ))}
           </div>
           <div className="divide-y divide-slate-100">
             {filteredIntegrated.map(renderShelfRow)}
           </div>
           {filteredIntegrated.length === 0 && (
-            <p className="text-[11px] text-slate-500 px-1 py-2">絞り込み条件に合う問題がありません。</p>
+            <div className="px-1 py-2 space-y-2" data-testid="mistake-record-filter-empty">
+              <p className="text-[11px] text-slate-500">絞り込み条件に合う問題がありません。</p>
+              <button type="button" onClick={() => setRecordFilter('all')} className="min-h-[44px] px-4 py-2 rounded-full bg-white border border-slate-300 text-xs font-extrabold text-slate-700 cursor-pointer active:scale-95">絞り込みを外して全部見る</button>
+            </div>
           )}
         </div>
       )}

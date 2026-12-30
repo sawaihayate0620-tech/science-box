@@ -128,9 +128,12 @@ export default function AgentProposalInbox({
   const [rectDrafts, setRectDrafts] = useState<Record<string, ProposalFigureRect>>({});
   const [pinDrafts, setPinDrafts] = useState<Record<string, ProposalFigurePoint>>({});
   if (!open) return null;
-  const waiting = proposals.filter(
-    (p) => p.status === 'pending' || p.status === 'duplicate' || p.status === 'error'
-  );
+  // 取り込めない（error）提案は判断できる提案の後ろへ回す（v48）。
+  // 先頭で詰まると、承認・却下できる候補の判断が止まるため。
+  const waiting = proposals
+    .filter((p) => p.status === 'pending' || p.status === 'duplicate' || p.status === 'error')
+    .sort((a, b) => Number(a.status === 'error') - Number(b.status === 'error'));
+  const errorCount = waiting.filter((p) => p.status === 'error').length;
   // まとめて承認の対象は承認待ち＋重複確認待ち（エラーは除く）。
   // 重複した解説は「既存を上書き」として承認される。
   const approvable = waiting.filter((p) => p.status === 'pending' || p.status === 'duplicate');
@@ -172,7 +175,7 @@ export default function AgentProposalInbox({
         <div className="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center gap-2 z-10">
           <Inbox className="w-5 h-5 text-amber-600" />
           <h3 className="flex-1 text-base font-extrabold text-slate-800">
-            候補箱（承認待ち {waiting.length}件）
+            候補箱（承認待ち {waiting.length - errorCount}件{errorCount > 0 ? `・取り込めない ${errorCount}件は後ろ` : ''}）
           </h3>
           {!embedded && (
           <button
@@ -180,7 +183,7 @@ export default function AgentProposalInbox({
             aria-label="閉じる"
             data-testid="agent-proposal-close"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] grid place-items-center rounded-full hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5 text-slate-500" />
           </button>

@@ -430,22 +430,22 @@ export default function ReviewTab({
             role="tab"
             aria-selected={view === 'today'}
             onClick={() => setView('today')}
-            className={`flex-1 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
+            className={`flex-1 min-h-[44px] py-2 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
               view === 'today' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
             }`}
           >
-            今日のおすすめ問題
+            今日のおすすめ問題（残り{Math.max(0, recommendations.length - recommendationDoneMap.size) + Math.max(0, ownReviewItems.length - ownReviewDoneMap.size)}件）
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={view === 'stuck'}
             onClick={() => setView('stuck')}
-            className={`flex-1 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
+            className={`flex-1 min-h-[44px] py-2 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
               view === 'stuck' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
             }`}
           >
-            ミス記録
+            ミス記録（{(mistakeRecords?.length ?? 0) + (stuckMemos?.length ?? 0)}件）
           </button>
         </div>
 
