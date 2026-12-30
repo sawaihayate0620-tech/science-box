@@ -10,7 +10,7 @@ const problem = (patch: Partial<MathProblem> = {}): MathProblem => ({
 } as unknown as MathProblem);
 
 describe('science stage 40 subject solving flow', () => {
-  it('版番号は42', () => expect(APP_VERSION).toBe(42));
+  it('版番号は43', () => expect(APP_VERSION).toBe(43));
 
   it('四科目とも解く順があり、答えや採点観点を含まない', () => {
     expect(SUBJECT_SOLVING_STEPS['化学'].join('')).toContain('物質量');
@@ -58,13 +58,13 @@ describe('science stage 40 subject solving flow', () => {
     expect(comp).toContain('図表の読み始めを見る');
   });
 
-  it('単問演習でも問題の図と解く順が出て、正解図は出ない', () => {
+  it('1問演習でも問題の図と解く順が出て、正解図は出ない', () => {
     const tab = source('src/components/SingleExerciseTab.tsx');
     expect(tab).toContain('data-testid="single-problem-figure"');
     expect(tab).toContain('problem.problemFile?.data');
     expect(tab).toContain('<SubjectSolvingFlow problem={problem} />');
     expect(tab).not.toContain('answerFigureFile');
-    expect(tab).toContain('突破口・解説・正解図は出しません');
+    expect(tab).toContain('読み始め・解説・正解図は出しません');
     // 図は問題文の直後、手書きボタンより前
     expect(tab.indexOf('single-problem-figure')).toBeLessThan(tab.indexOf('single-open-memo-handwriting'));
   });

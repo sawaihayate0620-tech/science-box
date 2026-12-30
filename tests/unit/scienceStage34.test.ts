@@ -24,7 +24,7 @@ const problem = (partial: Partial<MathProblem> = {}): MathProblem => ({
 });
 
 describe('v34 答案写真・解き直し提案・卒業・直前圧縮', () => {
-  it('版番号は42', () => expect(APP_VERSION).toBe(42));
+  it('版番号は43', () => expect(APP_VERSION).toBe(43));
 
   it('答案写真のピンは問題の図のピンと混ざらない', () => {
     const pins = [
