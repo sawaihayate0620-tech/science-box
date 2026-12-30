@@ -467,7 +467,7 @@ export default function StuckPointsView({
                   if (ok) onDeleteStuckMemo(m.id);
                 })();
               }}
-              className="px-2 py-0.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+              className="min-h-[44px] px-2 py-0.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
               title="このメモを削除する"
             >
               <Trash2 className="w-3 h-3" /> 削除
@@ -490,14 +490,14 @@ export default function StuckPointsView({
                   onUpdateStuckMemoText?.(m.id, stuckMemoDraft);
                   setEditingStuckMemoId(null);
                 }}
-                className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                className="min-h-[44px] px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
               >
                 保存する
               </button>
               <button
                 type="button"
                 onClick={() => setEditingStuckMemoId(null)}
-                className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
               >
                 キャンセル
               </button>
@@ -514,7 +514,7 @@ export default function StuckPointsView({
                   setEditingStuckMemoId(m.id);
                   setStuckMemoDraft(m.text);
                 }}
-                className="shrink-0 px-2 py-0.5 bg-white hover:bg-amber-50 text-slate-500 hover:text-amber-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+                className="min-h-[44px] shrink-0 px-2 py-0.5 bg-white hover:bg-amber-50 text-slate-500 hover:text-amber-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
                 title="メモを編集する"
               >
                 <Pencil className="w-3 h-3" /> 編集
@@ -575,7 +575,7 @@ export default function StuckPointsView({
                         if (ok) onDeleteSelectedMistake(r.id);
                       })();
                     }}
-                    className="px-2 py-0.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+                    className="min-h-[44px] px-2 py-0.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
                     title="このミス記録を削除する"
                   >
                     <Trash2 className="w-3 h-3" /> 削除
@@ -600,7 +600,7 @@ export default function StuckPointsView({
                         onUpdateSelectedMistakeQuote?.(r.id, shelfQuoteDraft);
                         setEditingShelfQuoteId(null);
                       }}
-                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                     >
                       引用を保存する
                     </button>
@@ -608,7 +608,7 @@ export default function StuckPointsView({
                       type="button"
                       data-testid={`shelf-mistake-quote-cancel-${r.id}`}
                       onClick={() => setEditingShelfQuoteId(null)}
-                      className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                     >
                       キャンセル
                     </button>
@@ -630,7 +630,7 @@ export default function StuckPointsView({
                         setEditingShelfQuoteId(r.id);
                         setShelfQuoteDraft(r.quoteText || '');
                       }}
-                      className="mt-1.5 px-2 py-0.5 bg-white hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+                      className="min-h-[44px] mt-1.5 px-2 py-0.5 bg-white hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
                       title="引用文を修正する"
                     >
                       <Pencil className="w-3 h-3" /> 引用を編集
@@ -655,14 +655,14 @@ export default function StuckPointsView({
                         onUpdateSelectedMistakeComment?.(r.id, shelfCommentDraft);
                         setEditingShelfCommentId(null);
                       }}
-                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                     >
                       保存する
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingShelfCommentId(null)}
-                      className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                     >
                       キャンセル
                     </button>
@@ -688,7 +688,7 @@ export default function StuckPointsView({
                         setEditingShelfCommentId(r.id);
                         setShelfCommentDraft(r.comment || '');
                       }}
-                      className="shrink-0 px-2 py-0.5 bg-white hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+                      className="min-h-[44px] shrink-0 px-2 py-0.5 bg-white hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
                       title="コメントを編集する"
                     >
                       <Pencil className="w-3 h-3" /> コメントを編集
@@ -710,7 +710,7 @@ export default function StuckPointsView({
         ))}
         {entry.memos.map((m) => renderMemoCard(m))}
           {entry.ownCount > 0 && onWriteStuckMemo && (
-            <button type="button" data-stuck-add={p.id} onClick={() => onWriteStuckMemo(p, 'manual')} className="px-2.5 py-1.5 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95">ミス記録を追加する</button>
+            <button type="button" data-stuck-add={p.id} onClick={() => onWriteStuckMemo(p, 'manual')} className="min-h-[44px] px-2.5 py-1.5 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95">ミス記録を追加する</button>
           )}
         </section>
         <div>
@@ -720,7 +720,7 @@ export default function StuckPointsView({
               type="button"
               data-shelf-open-explanation={p.id}
               onClick={() => onOpenProblem(p.id)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
+              className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
             >
               解説を開く <ArrowRight className="w-3 h-3" />
             </button>
@@ -755,7 +755,7 @@ export default function StuckPointsView({
                       type="button"
                       data-testid={`shelf-pnote-anchor-${n.id}`}
                       onClick={() => onOpenExplanationAnchor(p.id, n)}
-                      className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 bg-teal-700 hover:bg-teal-800 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
+                      className="min-h-[44px] mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 bg-teal-700 hover:bg-teal-800 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
                     >
                       解説の該当箇所へ <ArrowRight className="w-3 h-3" />
                     </button>
@@ -805,7 +805,7 @@ export default function StuckPointsView({
                 }
               }}
               disabled={ownReviewProblemIds?.has(p.id)}
-              className="px-2.5 py-1.5 bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95 disabled:opacity-60 disabled:cursor-default"
+              className="min-h-[44px] px-2.5 py-1.5 bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95 disabled:opacity-60 disabled:cursor-default"
             >
               {ownReviewProblemIds?.has(p.id) ? '復習リストに入ってる' : '復習に入れる'}
             </button>
@@ -837,7 +837,7 @@ export default function StuckPointsView({
             type="button"
             data-shelf-toggle={p.id}
             onClick={() => toggleShelfExpanded(p.id)}
-            className="flex-1 min-w-0 text-left cursor-pointer"
+            className="min-h-[44px] flex-1 min-w-0 text-left cursor-pointer"
           >
             <div className="flex items-start gap-1.5">
               <div className="flex-1 min-w-0">
@@ -981,7 +981,7 @@ export default function StuckPointsView({
           <select
             value={filterUniversity}
             onChange={(e) => setFilterUniversity(e.target.value)}
-            className="text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white cursor-pointer"
+            className="min-h-[44px] text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white cursor-pointer"
           >
             <option value="">大学・出典：すべて</option>
             {shelfUniversities.map((u) => (
@@ -997,7 +997,7 @@ export default function StuckPointsView({
                     key={f}
                     type="button"
                     onClick={() => toggleField(f)}
-                    className={`text-[10px] font-extrabold px-2 py-1 rounded-full border cursor-pointer active:scale-95 ${
+                    className={`min-h-[44px] text-[10px] font-extrabold px-2 py-1 rounded-full border cursor-pointer active:scale-95 ${
                       active
                         ? 'bg-blue-600 text-white border-blue-600'
                         : 'bg-white text-slate-500 border-slate-200 hover:bg-blue-50'
@@ -1018,7 +1018,7 @@ export default function StuckPointsView({
             type="button"
             onClick={handleCopyExport}
             disabled={exportData.problemCount === 0}
-            className="inline-flex items-center gap-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
           >
             {exportCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {exportCopied ? 'コピーしました' : '指示文＋材料をコピー'}
@@ -1027,7 +1027,7 @@ export default function StuckPointsView({
             type="button"
             onClick={() => setShowPreview((v) => !v)}
             disabled={exportData.problemCount === 0}
-            className="inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-600 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-600 border border-slate-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
           >
             {showPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             プレビュー
@@ -1067,7 +1067,7 @@ export default function StuckPointsView({
             data-feedback-import-button=""
             onClick={handleImportFeedback}
             disabled={!feedbackText.trim() || !onImportFeedback}
-            className="inline-flex items-center gap-1 px-3 py-2 bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
           >
             <FileInput className="w-4 h-4" /> フィードバックを取り込む
           </button>
@@ -1090,7 +1090,7 @@ export default function StuckPointsView({
                 type="button"
                 data-feedback-import-analysis-only=""
                 onClick={handleImportAnalysisOnly}
-                className="px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                className="min-h-[44px] px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
               >
                 分析テキストだけ保存する（パターンは空になり、判定は無効化されます）
               </button>
@@ -1110,7 +1110,7 @@ export default function StuckPointsView({
                 <button
                   type="button"
                   onClick={() => setShowAnalysis((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-[10px] font-extrabold cursor-pointer active:scale-95"
+                  className="min-h-[44px] inline-flex items-center gap-1 px-2 py-1 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-[10px] font-extrabold cursor-pointer active:scale-95"
                 >
                   {showAnalysis ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                   分析テキストを{showAnalysis ? '閉じる' : '読む'}
@@ -1148,7 +1148,7 @@ export default function StuckPointsView({
                               if (ok) onDeletePattern(pt.id);
                             })();
                           }}
-                          className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-1 text-[10px] font-extrabold rounded cursor-pointer text-slate-500 hover:text-rose-500"
+                          className="min-h-[44px] shrink-0 inline-flex items-center gap-0.5 px-1.5 py-1 text-[10px] font-extrabold rounded cursor-pointer text-slate-500 hover:text-rose-500"
                           title="このパターンを削除する（判定は無効化されます）"
                         >
                           <Trash2 className="w-3 h-3" /> 削除
@@ -1197,7 +1197,7 @@ export default function StuckPointsView({
                 data-judge-university=""
                 value={judgeUniversity}
                 onChange={(e) => setJudgeUniversity(e.target.value)}
-                className="text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white cursor-pointer"
+                className="min-h-[44px] text-[11px] font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white cursor-pointer"
               >
                 <option value="">大学・出典：すべて</option>
                 {judgeUniversities.map((u) => (
@@ -1213,7 +1213,7 @@ export default function StuckPointsView({
                         key={f}
                         type="button"
                         onClick={() => toggleJudgeField(f)}
-                        className={`text-[10px] font-extrabold px-2 py-1 rounded-full border cursor-pointer active:scale-95 ${
+                        className={`min-h-[44px] text-[10px] font-extrabold px-2 py-1 rounded-full border cursor-pointer active:scale-95 ${
                           active
                             ? 'bg-rose-600 text-white border-rose-600'
                             : 'bg-white text-slate-500 border-slate-200 hover:bg-rose-50'
@@ -1236,7 +1236,7 @@ export default function StuckPointsView({
                   data-judge-run=""
                   onClick={runJudgment}
                   disabled={!onSaveMistakeJudgment || judgeTargets.length === 0}
-                  className="inline-flex items-center gap-1 px-3 py-2 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+                  className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
                 >
                   <Play className="w-4 h-4" />
                   {judgeScopeProblems.length - judgeTargets.length > 0 ? '続きを判定する' : '判定する'}
@@ -1246,7 +1246,7 @@ export default function StuckPointsView({
                   type="button"
                   data-judge-stop=""
                   onClick={stopJudgment}
-                  className="inline-flex items-center gap-1 px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+                  className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
                 >
                   <Square className="w-4 h-4" /> 止める
                 </button>
@@ -1308,7 +1308,7 @@ export default function StuckPointsView({
                             type="button"
                             data-risky-write-stuck={p.id}
                             onClick={() => onWriteStuckMemo(p, 'manual')}
-                            className="shrink-0 px-2 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
+                            className="min-h-[44px] shrink-0 px-2 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
                           >
                             ミス記録を書く
                           </button>
@@ -1316,7 +1316,7 @@ export default function StuckPointsView({
                         <button
                           type="button"
                           onClick={() => onOpenProblem(p.id)}
-                          className="shrink-0 inline-flex items-center gap-0.5 px-2 py-1.5 bg-blue-600 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
+                          className="min-h-[44px] shrink-0 inline-flex items-center gap-0.5 px-2 py-1.5 bg-blue-600 text-white rounded-md text-[10px] font-extrabold cursor-pointer active:scale-95"
                         >
                           開く <ArrowRight className="w-3 h-3" />
                         </button>
@@ -1344,7 +1344,7 @@ export default function StuckPointsView({
           <button
             type="button"
             onClick={handleCopyInstruction}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
           >
             {instructionCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {instructionCopied ? 'コピーしました' : '指示文をコピー'}
@@ -1363,7 +1363,7 @@ export default function StuckPointsView({
             type="button"
             onClick={handleImport}
             disabled={!importText.trim() || !onAddMistakeRecords}
-            className="inline-flex items-center gap-1 px-3 py-2 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
           >
             <ClipboardList className="w-4 h-4" /> 取り込む
           </button>

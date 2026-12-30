@@ -151,7 +151,7 @@ function TopicRecommendationItem({
       {hasNote && onOpenTopicNote ? (
         <button
           type="button"
-          className="font-bold text-slate-900 text-sm underline decoration-slate-300 underline-offset-2 text-left"
+          className="min-h-[44px] font-bold text-slate-900 text-sm underline decoration-slate-300 underline-offset-2 text-left cursor-pointer"
           onClick={() => onOpenTopicNote(topic.name)}
         >
           {topic.name}
@@ -168,7 +168,7 @@ function TopicRecommendationItem({
             <button
               key={p.problemId}
               type="button"
-              className="text-[11px] font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-1"
+              className="min-h-[44px] text-[11px] font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-1 cursor-pointer"
               onClick={() => onPeekProblem(p.problemId)}
             >
               {problemTitleFor(p)}
@@ -665,14 +665,14 @@ export default function ReviewTab({
                                   onUpdateOwnReviewReason?.(it.id, ownReasonDraft);
                                   setEditingOwnId(null);
                                 }}
-                                className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-[11px] font-black cursor-pointer active:scale-95"
+                                className="min-h-[44px] px-3 py-1.5 rounded-lg bg-teal-600 text-white text-[11px] font-black cursor-pointer active:scale-95"
                               >
                                 保存する
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditingOwnId(null)}
-                                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
+                                className="min-h-[44px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
                               >
                                 やめる
                               </button>
@@ -708,7 +708,7 @@ export default function ReviewTab({
                                 <button
                                   type="button"
                                   onClick={() => onRequestNextAction({ id: it.problemId })}
-                                  className="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-[11px] font-black cursor-pointer active:scale-95"
+                                  className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-[11px] font-black cursor-pointer active:scale-95"
                                   data-testid={`review-own-next-action-${it.id}`}
                                 >
                                   <NextActionLabel problemId={it.problemId} />
@@ -720,7 +720,7 @@ export default function ReviewTab({
                                   setEditingOwnId(it.id);
                                   setOwnReasonDraft(it.reason);
                                 }}
-                                className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
+                                className="min-h-[44px] px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
                               >
                                 理由を直す
                               </button>
@@ -737,7 +737,7 @@ export default function ReviewTab({
                         data-testid="review-own-completed-toggle"
                         aria-expanded={showCompletedOwn}
                         onClick={() => setShowCompletedOwn((v) => !v)}
-                        className="text-[11px] font-extrabold text-slate-500 cursor-pointer flex items-center gap-1.5 px-1 py-1"
+                        className="min-h-[44px] text-[11px] font-extrabold text-slate-500 cursor-pointer flex items-center gap-1.5 px-1 py-1"
                       >
                         完了 {ownReviewCompletedItems.length}件
                         <span className="font-bold text-teal-600">{showCompletedOwn ? '隠す' : '見る'}</span>
@@ -760,7 +760,7 @@ export default function ReviewTab({
                                   <button
                                     type="button"
                                     onClick={() => setPeekProblemId(it.problemId)}
-                                    className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                                    className="min-h-[44px] text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
                                     data-testid={`review-own-completed-open-${it.id}`}
                                   >
                                     {it.reason ? `${prob?.title || it.problemId}（タップで問題文を開く）` : 'タップで問題文を開く'}
@@ -773,7 +773,7 @@ export default function ReviewTab({
                                   <button
                                     type="button"
                                     onClick={() => onReopenOwnReviewItem?.(it.id)}
-                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
+                                    className="min-h-[44px] px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
                                     data-testid={`review-own-reopen-${it.id}`}
                                   >
                                     未完了に戻す
@@ -799,20 +799,20 @@ export default function ReviewTab({
                 {redoProposals.map(({ problem, reason }) => (
                   <div key={problem.id} className="space-y-1" data-testid={`review-whole-redo-${problem.id}`}>
                     <button type="button" onClick={() => onOpenProblem(problem.id)}
-                      className="font-bold text-slate-900 text-sm text-left underline decoration-slate-300 underline-offset-2">
+                      className="min-h-[44px] font-bold text-slate-900 text-sm text-left underline decoration-slate-300 underline-offset-2 cursor-pointer">
                       {problem.title || '無題の問題'}
                     </button>
                     <p className="text-xs text-slate-600">{reason}</p>
                     <div className="flex gap-2">
                       <button type="button"
                         onClick={() => onAddOwnReviewDirect(problem, `全体を解き直す: ${reason}`)}
-                        className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-black cursor-pointer active:scale-95"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-black cursor-pointer active:scale-95"
                         data-testid={`review-whole-redo-approve-${problem.id}`}>
                         承認して復習リストへ
                       </button>
                       <button type="button"
                         onClick={() => setDismissedRedoIds((prev) => new Set(prev).add(problem.id))}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95">
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95">
                         今回は出さない
                       </button>
                     </div>
@@ -824,7 +824,7 @@ export default function ReviewTab({
             {/* 卒業承認と直前圧縮（v34）: どちらも畳んで置き、開いた時だけ判断する */}
             {(graduation.length > 0 || compressionSheet) && (
               <details className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4" data-testid="review-graduation-compression">
-                <summary className="cursor-pointer text-sm font-extrabold text-slate-700">
+                <summary className="flex min-h-[44px] items-center cursor-pointer text-sm font-extrabold text-slate-700">
                   補助：卒業承認{graduation.length ? `（${graduation.length}件）` : ''}・直前圧縮
                 </summary>
                 <div className="mt-3 space-y-4">
@@ -838,13 +838,13 @@ export default function ReviewTab({
                           <div className="flex gap-2">
                             <button type="button" disabled={!onUpdateProblemSmallUnits}
                               onClick={() => onUpdateProblemSmallUnits?.(problem.id, setSmallUnitStatus(problem.smallUnits, unit.id, 'ok'))}
-                              className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40"
                               data-testid={`review-graduation-approve-${unit.id}`}>
                               卒業させる
                             </button>
                             <button type="button"
                               onClick={() => setDismissedGraduationIds((prev) => new Set(prev).add(unit.id))}
-                              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95">
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95">
                               まだ回す
                             </button>
                           </div>
@@ -861,7 +861,7 @@ export default function ReviewTab({
                             try { await navigator.clipboard.writeText(compressionSheet); setCompressionCopied(true); }
                             catch { setCompressionCopied(false); }
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-black cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-black cursor-pointer active:scale-95"
                           data-testid="review-final-compression-copy">
                           {compressionCopied ? 'コピーした' : 'コピーする'}
                         </button>
@@ -904,7 +904,7 @@ export default function ReviewTab({
                     <button
                       type="button"
                       data-testid="review-topic-history-toggle"
-                      className="w-full text-xs font-bold text-slate-600 border border-slate-200 rounded-lg px-3 py-2 bg-slate-50"
+                      className="min-h-[44px] w-full text-xs font-bold text-slate-600 border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 cursor-pointer"
                       onClick={() => setShowTopicHistory((v) => !v)}
                     >
                       {showTopicHistory ? '過去のトピックを閉じる' : '過去のトピックを開く'}
@@ -940,7 +940,7 @@ export default function ReviewTab({
             {/* 補助：小さい単位の仕分け（問題と解説の補助。0件でも節を出す） */}
             {(true) && (
               <details className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4" data-testid="review-small-units">
-                <summary className="cursor-pointer font-black text-slate-900 text-base">補助：小さい単位を仕分ける{smallUnitReviewEntries.length ? `（${smallUnitReviewEntries.length}件）` : ''}</summary>
+                <summary className="flex min-h-[44px] items-center cursor-pointer font-black text-slate-900 text-base">補助：小さい単位を仕分ける{smallUnitReviewEntries.length ? `（${smallUnitReviewEntries.length}件）` : ''}</summary>
                 <div className="mt-3 space-y-3">
                 <div className="flex items-center gap-2 flex-wrap">
                   {smallUnitReviewEntries.length > 0 && (
@@ -960,7 +960,7 @@ export default function ReviewTab({
                     <button
                       type="button"
                       onClick={undoSortSmallUnit}
-                      className="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
+                      className="min-h-[44px] shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
                     >
                       取り消す（直前の仕分けに戻す）
                     </button>
@@ -978,7 +978,7 @@ export default function ReviewTab({
                           )}
                           <button type="button" data-testid="review-guidance-open-parent"
                             onClick={() => onOpenProblem(lastSortedUnit.problemId)}
-                            className="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer active:scale-95">
+                            className="min-h-[44px] shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer active:scale-95">
                             {prev ? '直前の設問・元の問題の図へ戻る' : '元の問題の図へ戻る'}
                           </button>
                         </>
@@ -995,13 +995,13 @@ export default function ReviewTab({
                       <div className="mt-3 flex flex-wrap gap-2">
                         {onOpenProblemIntake && (
                           <button type="button" onClick={onOpenProblemIntake} data-testid="review-empty-add-material"
-                            className="rounded-full bg-teal-600 px-4 py-2 text-xs font-black text-white cursor-pointer active:scale-95">
+                            className="min-h-[44px] rounded-full bg-teal-600 px-4 py-2 text-xs font-black text-white cursor-pointer active:scale-95">
                             問題を追加する
                           </button>
                         )}
                         {onOpenHokudaiImport && (
                           <button type="button" onClick={onOpenHokudaiImport} data-testid="review-empty-hokudai-import"
-                            className="rounded-full bg-white border border-teal-300 px-4 py-2 text-xs font-black text-teal-700 cursor-pointer active:scale-95">
+                            className="min-h-[44px] rounded-full bg-white border border-teal-300 px-4 py-2 text-xs font-black text-teal-700 cursor-pointer active:scale-95">
                             北大過去問を取り込む
                           </button>
                         )}
@@ -1069,7 +1069,7 @@ export default function ReviewTab({
                               return next;
                             })
                           }
-                          className="w-full text-left cursor-pointer"
+                          className="min-h-[44px] w-full text-left cursor-pointer"
                         >
                           <span className="flex items-start gap-2">
                             <span className="min-w-0 flex-1 font-extrabold text-sm leading-relaxed text-slate-800">
@@ -1155,7 +1155,7 @@ export default function ReviewTab({
                                   if (next.has(entryKey)) next.delete(entryKey); else next.add(entryKey);
                                   return next;
                                 })}
-                                className="relative block w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer"
+                                className="min-h-[44px] relative block w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer"
                               >
                                 <img src={parent.problemFile.data} alt={parent.problemFile.name || '元の問題の図'}
                                   className="block max-h-64 w-full object-contain" />
@@ -1250,7 +1250,7 @@ export default function ReviewTab({
                                         const cur = prev[entryKey] || [];
                                         return { ...prev, [entryKey]: missed ? cur.filter((x) => x !== piece) : [...cur, piece] };
                                       })}
-                                      className={`rounded-full px-3 py-1 text-xs font-black cursor-pointer active:scale-95 ${missed ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                                      className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-black cursor-pointer active:scale-95 ${missed ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                       {missed ? '抜けた：' : ''}{piece}
                                     </button>
                                   );
@@ -1264,7 +1264,7 @@ export default function ReviewTab({
                               <div className="pt-1.5">
                                 <button type="button" data-testid="review-guidance-previous-toggle"
                                   onClick={() => setPreviousShownByEntry((prev) => ({ ...prev, [entryKey]: !prev[entryKey] }))}
-                                  className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-black text-indigo-800 cursor-pointer active:scale-95">
+                                  className="min-h-[44px] rounded-full bg-indigo-100 px-3 py-1 text-xs font-black text-indigo-800 cursor-pointer active:scale-95">
                                   {previousStep ? `直前の設問 ${previousStep.step.label} を見る` : '元の問題の図へ戻る'}
                                 </button>
                                 {previousShownByEntry[entryKey] && previousStep?.unit && (
@@ -1275,7 +1275,7 @@ export default function ReviewTab({
                                 )}
                                 {previousShownByEntry[entryKey] && !previousStep && (
                                   <button type="button" onClick={() => onOpenProblem(problemId)}
-                                    className="ml-2 text-xs font-black text-teal-700 underline cursor-pointer">問題の図を開く</button>
+                                    className="min-h-[44px] ml-2 text-xs font-black text-teal-700 underline cursor-pointer">問題の図を開く</button>
                                 )}
                               </div>
                             )}
@@ -1292,7 +1292,7 @@ export default function ReviewTab({
                                   type="button"
                                   disabled={!onUpdateProblemSmallUnits}
                                   onClick={() => sortSmallUnit(problemId, unit.id, shownPrompt, st.value, direction, entryKey)}
-                                  className={`rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
+                                  className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
                                     currentStatus === st.value
                                       ? 'bg-slate-800 text-white'
                                       : 'bg-slate-100 text-slate-700'
@@ -1308,7 +1308,7 @@ export default function ReviewTab({
                           <button
                             type="button"
                             onClick={() => onOpenProblem(problemId)}
-                            className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                            className="min-h-[44px] text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
                             data-testid={`review-small-unit-open-parent-${unit.id}`}
                           >
                             問題を開く{parent?.title ? `：${parent.title}` : ''}
@@ -1324,7 +1324,7 @@ export default function ReviewTab({
 
             {/* 今日やる論述（生物。知識カードの仕分けとは別枠、期限の古い順） */}
             <details className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4" data-testid="review-today-discourse">
-              <summary className="cursor-pointer font-black text-slate-900 text-base">補助：今日やる論述{todayDiscourse.length ? `（${todayDiscourse.length}件）` : ''}</summary>
+              <summary className="flex min-h-[44px] items-center cursor-pointer font-black text-slate-900 text-base">補助：今日やる論述{todayDiscourse.length ? `（${todayDiscourse.length}件）` : ''}</summary>
               <div className="mt-3 space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-bold text-slate-500">おすすめと復習リストの問題だけ最大5件・知識カードの仕分け上限には入らない</span>
@@ -1347,7 +1347,7 @@ export default function ReviewTab({
                         </p>
                       )}
                       <button type="button" onClick={() => onOpenProblem(entry.problemId)}
-                        className="mt-1.5 text-[11px] font-black text-teal-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left">
+                        className="min-h-[44px] mt-1.5 text-[11px] font-black text-teal-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left">
                         論述棚を開く{entry.problemTitle ? `：${entry.problemTitle}` : ''}
                       </button>
                     </div>
@@ -1374,7 +1374,7 @@ export default function ReviewTab({
               <button
                 type="button"
                 onClick={() => setView('stuck')}
-                className="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+                className="min-h-[44px] px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
               >
                 ミス記録を見る
               </button>

@@ -311,7 +311,7 @@ export default function AgentProposalInbox({
                 </p>
               )}
               <details className="mt-2" open data-testid={`agent-proposal-preview-${p.id}`}>
-                <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
+                <summary className="flex min-h-[44px] items-center text-sm font-extrabold text-indigo-700 cursor-pointer">
                   中身（承認前に確認）
                 </summary>
                 <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
@@ -425,7 +425,7 @@ export default function AgentProposalInbox({
                     競合した日時: {new Date(c.created_at).toLocaleString('ja-JP')}
                   </p>
                   <details className="mt-2">
-                    <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
+                    <summary className="flex min-h-[44px] items-center text-sm font-extrabold text-indigo-700 cursor-pointer">
                       中身を見る
                     </summary>
                     <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">

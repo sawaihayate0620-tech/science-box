@@ -44,7 +44,7 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
         data-testid="mistake-record-toggle"
         aria-expanded={false}
         onClick={() => setIsOpen(true)}
-        className="w-full flex items-center gap-2 py-2.5 px-1 text-left cursor-pointer"
+        className="min-h-[44px] w-full flex items-center gap-2 py-2.5 px-1 text-left cursor-pointer"
         title="本番ミス記録を開く"
       >
         <ChevronRight className="w-4 h-4 text-rose-500 shrink-0" />
@@ -139,7 +139,7 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
               data-testid="mistake-record-close"
               aria-expanded={true}
               onClick={() => setIsOpen(false)}
-              className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white text-slate-600 border border-slate-300 flex items-center gap-0.5 cursor-pointer"
+              className="min-h-[44px] px-2 py-0.5 rounded-full text-[10px] font-black bg-white text-slate-600 border border-slate-300 flex items-center gap-0.5 cursor-pointer"
               title="この本番ミス記録を畳む"
             >
               <ChevronUp className="w-3 h-3" /> 閉じる
@@ -169,7 +169,7 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
                   if (ok) onDelete(record.id);
                 })();
               }}
-              className="px-2 py-1 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+              className="min-h-[44px] px-2 py-1 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
               title="このミス記録を削除する"
             >
               <Trash2 className="w-3 h-3" /> 削除
