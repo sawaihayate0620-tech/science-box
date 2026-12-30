@@ -274,3 +274,22 @@ export function bioClassificationValues(
   }
   return Array.from(values).sort((a, b) => a.localeCompare(b, 'ja'));
 }
+
+/** 科目ごとの答案確認とミスの合図。共通の必須欄にはせず、任意の書き出しだけに使う（v30）。 */
+export const SUBJECT_ANSWER_CHECKS: Record<ScienceSubject, string> = {
+  '化学': '反応・係数・物質量・単位と有効数字を確認する',
+  '生物': '対照との差・変数・因果を含むキーワードを確認する',
+  '物理': '図・法則の適用条件・向き・単位と次元を確認する',
+  '地学': '読み始め・軸と凡例・単位と順序の根拠を確認する',
+};
+export const SUBJECT_MISTAKE_HINTS: Record<ScienceSubject, string[]> = {
+  '化学': ['小問：', '反応／係数：', '物質量／単位：', '条件の見落とし：'],
+  '生物': ['小問：', '対照との差：', '変えた条件／そろえた条件／測ったもの：', '落としたキーワード：'],
+  '物理': ['小問：', '図／向き：', '法則の適用条件：', '立式／単位・次元：'],
+  '地学': ['小問：', '読み始め：', '軸・凡例の罠：', '順序の根拠：'],
+};
+export function subjectOfProblem(problem: Pick<MathProblem, 'field' | 'subjectPayload'> | undefined): ScienceSubject | undefined {
+  if (!problem) return undefined;
+  if (isScienceSubject(problem.subjectPayload?.subject)) return problem.subjectPayload.subject;
+  return subjectFromFields(problem.field ? problem.field.split(/[、,]/) : undefined);
+}
