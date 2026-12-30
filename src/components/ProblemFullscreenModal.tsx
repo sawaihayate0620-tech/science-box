@@ -22,6 +22,7 @@ import {
 import { MathProblem } from '../types';
 import { extractEffectiveProblemText } from '../lib/problemUtils';
 import { RenderMarkdown } from '../lib/math';
+import FigureMaskImage from './FigureMaskImage';
 
 interface ProblemFullscreenModalProps {
   isOpen: boolean;
@@ -444,18 +445,19 @@ export default function ProblemFullscreenModal({
                 )}
               </div>
               <div className="flex justify-center bg-slate-950/5 rounded-2xl p-4 border border-slate-200">
-                <img
+                <FigureMaskImage
+                  problemId={problem.id}
                   src={problem.problemFile.data}
                   alt={problem.problemFile.name || '原本写真'}
-                  className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-md cursor-pointer hover:opacity-95 transition-opacity"
-                  onClick={() =>
-                    onOpenLightbox &&
-                    onOpenLightbox(
-                      problem.problemFile!.data,
-                      problem.problemFile!.name || problem.title || '原本写真'
-                    )
+                  onOpenLightbox={
+                    onOpenLightbox
+                      ? () =>
+                          onOpenLightbox(
+                            problem.problemFile!.data,
+                            problem.problemFile!.name || problem.title || '原本写真'
+                          )
+                      : undefined
                   }
-                  title="タップして別ウインドウでさらに拡大"
                 />
               </div>
             </div>
