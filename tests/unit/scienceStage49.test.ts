@@ -6,7 +6,7 @@ import { composeIfThenMarkdown, extractIfThenFromText } from '../../src/lib/prin
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 49 old math wording', () => {
-  it('版番号は50', () => expect(APP_VERSION).toBe(52));
+  it('版番号は50', () => expect(APP_VERSION).toBe(53));
 
   it('合図カードの新しい見出しで書き、旧見出しも読める', () => {
     const md = composeIfThenMarkdown({ trigger: '対照との差を見たら', action: '変数を分ける', pitfall: '結論を先に書かない' });

@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 52 notes, data and settings', () => {
-  it('版番号は52', () => expect(APP_VERSION).toBe(52));
+  it('版番号は53', () => expect(APP_VERSION).toBe(53));
 
   it('ノート切り替えは44px以上', () => {
     const hub = source('src/components/NotesHubSwitcher.tsx');
