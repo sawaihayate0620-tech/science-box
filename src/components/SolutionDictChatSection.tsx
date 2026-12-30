@@ -306,7 +306,7 @@ export function SolutionDictChatSection({
                 <span>外部AI（ChatGPT / Claude / Gemini）へ質問プロンプトを作成</span>
               </label>
 
-              {/* Mode Switcher: 定石テンプレート vs 自由入力（手入力＋解法辞典のみ） */}
+              {/* Mode Switcher: 定石テンプレート vs 自由入力（手入力＋手順メモのみ） */}
               <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-bold">
                 <button
                   type="button"
@@ -330,7 +330,7 @@ export function SolutionDictChatSection({
                   }`}
                 >
                   <Edit2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>✍️ 自由入力（手入力＋解法辞典のみ）</span>
+                  <span>✍️ 自由入力（手入力＋手順メモのみ）</span>
                 </button>
               </div>
 
@@ -432,10 +432,10 @@ export function SolutionDictChatSection({
                 <div className="p-2.5 bg-emerald-50/60 rounded-lg border border-emerald-200/70 text-[11px] text-emerald-950 space-y-1">
                   <div className="font-extrabold flex items-center gap-1 text-emerald-900">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>手入力プロンプト ＋ この解法辞典エントリー本文だけをシンプルに送信</span>
+                    <span>手入力プロンプト ＋ この手順メモ本文だけをシンプルに送信</span>
                   </div>
                   <p className="text-[10px] text-emerald-800 font-sans leading-relaxed">
-                    余計な関連問題リストや定型フォーマットは除外され、<strong>「あなたの自由な手入力プロンプト」</strong>と<strong>「この解法辞典のテーマ名・手順本文」</strong>だけが外部AIに送られます。
+                    余計な関連問題リストや定型フォーマットは除外され、<strong>「あなたの自由な手入力プロンプト」</strong>と<strong>「この手順メモのテーマ名・手順本文」</strong>だけが外部AIに送られます。
                   </p>
                 </div>
 
@@ -484,7 +484,7 @@ export function SolutionDictChatSection({
                 {/* Free Prompt Copy Action */}
                 <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
                   <p className="text-[10px] text-slate-500 font-sans">
-                    💡 手入力プロンプト ＋ 解法辞典本文のみ（＋数式KaTeX表示ルール）がコピーされます。
+                    💡 手入力プロンプト ＋ 手順メモ本文のみ（＋数式KaTeX表示ルール）がコピーされます。
                   </p>
                   <button
                     type="button"

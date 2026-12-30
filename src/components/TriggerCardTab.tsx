@@ -1187,7 +1187,7 @@ export default memo(function TriggerCardTab({
                         if (formError) setFormError('');
                       }}
                       rows={8}
-                      placeholder={`【AIやメモからコピーしたMarkdownをそのまま貼り付けられます】\n\n### 🎯 トリガー（もし〜なら）\n「完全に反応した」を見たら\n\n### 💎 初手・鉄則（まず〜せよ）\n過不足を物質量の表で比べ、限界試薬を決めろ\n\n### ⚠️ 悪手・落とし穴（任意）\n過剰な試薬と有効数字を落とすな`}
+                      placeholder={`【AIやメモからコピーしたMarkdownをそのまま貼り付けられます】\n\n### 🎯 トリガー（もし〜なら）\n「完全に反応した」を見たら\n\n### 💎 読み始め・手順（まず〜せよ）\n過不足を物質量の表で比べ、限界試薬を決めろ\n\n### ⚠️ 悪手・落とし穴（任意）\n過剰な試薬と有効数字を落とすな`}
                       className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all leading-relaxed custom-scrollbar resize-y"
                     />
 
@@ -1288,7 +1288,7 @@ export default memo(function TriggerCardTab({
                       />
                       {/* Quick Chips for Action */}
                       <div className="flex items-center gap-1 flex-wrap pt-0.5">
-                        <span className="text-[10px] text-blue-900 font-extrabold">鉄則定型句:</span>
+                        <span className="text-[10px] text-blue-900 font-extrabold">手順の定型句:</span>
                         {[
                           '反応式の係数と物質量の表を先に置け',
                           '過不足を判定して限界試薬から追え',

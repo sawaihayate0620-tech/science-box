@@ -102,7 +102,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
     setIsEditingMemo(false);
   }, [item.insightMemo]);
 
-  // "他でも使える大原則・鉄則" is collapsed by default as requested; one-tap to expand
+  // "他でも使える手順" is collapsed by default as requested; one-tap to expand
   const [isPrinciplesExpanded, setIsPrinciplesExpanded] = useState(false);
 
   // Sync if parent triggers bulk expand/collapse
@@ -254,18 +254,18 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
         )}
       </div>
 
-      {/* 2. Collapsible Principle, Breakthrough & Insight Memo: 各問題ごとに原則・突破口・メモを一括折りたたみ */}
+      {/* 2. Collapsible Principle, Breakthrough & Insight Memo: 各問題ごとに手順・読み始め・メモを一括折りたたみ */}
       <div className="space-y-2">
         <button
           type="button"
           id={`principle-toggle-btn-${item.problemId}`}
           onClick={() => setIsPrinciplesExpanded((prev) => !prev)}
-          className={`w-full flex items-center justify-between p-2.5 sm:p-3 rounded-xl transition-all cursor-pointer text-left select-none active:scale-[0.99] border ${
+          className={`w-full min-h-[44px] flex items-center justify-between p-2.5 sm:p-3 rounded-xl transition-all cursor-pointer text-left select-none active:scale-[0.99] border ${
             isPrinciplesExpanded
               ? 'bg-blue-50/90 border-blue-200 text-blue-950 shadow-2xs'
               : 'bg-slate-50/80 hover:bg-blue-50/60 border-slate-200/90 hover:border-blue-200 text-slate-800'
           }`}
-          title={isPrinciplesExpanded ? 'タップして原則・突破口・メモを折りたたむ' : 'タップして原則・突破口・メモを表示する'}
+          title={isPrinciplesExpanded ? 'タップして手順・読み始め・メモを折りたたむ' : 'タップして手順・読み始め・メモを表示する'}
           aria-expanded={isPrinciplesExpanded}
         >
           <div className="flex items-center space-x-2 min-w-0">
@@ -276,7 +276,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
             </div>
             <div className="flex items-center gap-1.5 flex-wrap min-w-0">
               <span className="font-extrabold text-xs sm:text-sm text-slate-900 tracking-tight">
-                原則・突破口・メモ
+                手順・読み始め・メモ
               </span>
               <span className={`text-[10px] sm:text-[10.5px] font-bold px-2 py-0.5 rounded-full transition-all shrink-0 ${
                 isPrinciplesExpanded
@@ -287,9 +287,9 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
               </span>
               {!isPrinciplesExpanded && (
                 <div className="hidden sm:flex items-center gap-1 text-[10px] text-slate-500">
-                  <span className="bg-slate-200/60 text-slate-600 px-1.5 py-0.2 rounded font-medium">大原則</span>
+                  <span className="bg-slate-200/60 text-slate-600 px-1.5 py-0.2 rounded font-medium">手順</span>
                   {item.breakthroughText && item.breakthroughText !== item.principlesText && (
-                    <span className="bg-amber-100/70 text-amber-700 px-1.5 py-0.2 rounded font-medium">突破口</span>
+                    <span className="bg-amber-100/70 text-amber-700 px-1.5 py-0.2 rounded font-medium">読み始め</span>
                   )}
                   {item.insightMemo && (
                     <span className="bg-emerald-100/70 text-emerald-700 px-1.5 py-0.2 rounded font-medium">気づきメモ</span>
@@ -313,12 +313,12 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
 
         {isPrinciplesExpanded && (
           <div className="space-y-3 pt-1 animate-in fade-in slide-in-from-top-1 duration-150">
-            {/* 2-A. 他でも使える大原則・鉄則 */}
+            {/* 2-A. 他でも使える手順 */}
             <div className="space-y-1.5">
               <div className="flex items-center space-x-1.5 text-blue-700">
                 <Sparkles className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
                 <h5 className="font-extrabold text-[11px] sm:text-xs text-blue-900 tracking-tight">
-                  他でも使える大原則・鉄則
+                  他でも使える手順
                 </h5>
               </div>
               <div className="bg-gradient-to-r from-blue-50/60 to-slate-50/40 border border-blue-200/60 p-3 sm:p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed text-slate-800 shadow-2xs">
@@ -326,13 +326,13 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
               </div>
             </div>
 
-            {/* 2-B. 突破口・着眼点 */}
+            {/* 2-B. 読み始め・着眼点 */}
             {item.breakthroughText && item.breakthroughText !== item.principlesText && (
               <div className="space-y-1.5">
                 <div className="flex items-center space-x-1.5 text-amber-800">
                   <Lightbulb className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
                   <h5 className="font-bold text-[11px] sm:text-xs text-amber-950">
-                    突破口・着眼点
+                    読み始め・着眼点
                   </h5>
                 </div>
                 <div className="bg-amber-50/70 border border-amber-200/60 p-2.5 sm:p-3 rounded-xl text-xs text-slate-800 leading-relaxed">

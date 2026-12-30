@@ -1309,7 +1309,7 @@ export default memo(function CrossNoteTab({
             {/* Quick Search with Search Button (Fully Isolated from Parent Re-renders) */}
             <SearchInputBar
               value={searchQuery}
-              placeholder="経験則のタイトル、トリガー、鉄則で検索 (Enterで確定)..."
+              placeholder="経験則のタイトル、合図、手順で検索 (Enterで確定)..."
               size="md"
               onSearch={handleExecuteSearch}
               onClear={handleClearSearch}

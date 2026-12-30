@@ -198,7 +198,7 @@ export const MetaRuleCardItem = memo(function MetaRuleCardItem({
                     )}
                     {onSaveToSolutionDict && (
                       <button type="button" role="menuitem" data-testid="meta-rule-save-solution-dict" onClick={() => { setSaveMenuOpen(false); onSaveToSolutionDict(item); }} className="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold text-orange-900 hover:bg-orange-50 flex items-center gap-2 cursor-pointer text-left">
-                        <span className="flex-1">解法辞典に保存</span>
+                        <span className="flex-1">手順メモに保存</span>
                         {isSavedSolutionDict && <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />}
                       </button>
                     )}
@@ -229,7 +229,7 @@ export const MetaRuleCardItem = memo(function MetaRuleCardItem({
               className="text-xs font-bold text-amber-800 hover:text-amber-950 flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 rounded-xl hover:bg-amber-50/80 transition-colors"
             >
               <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
-              <PixelIcon name="crossNotes" size={16} /><span>初手・本番戦略の一歩を見る</span>
+              <PixelIcon name="crossNotes" size={16} /><span>読み始め・本番の順を見る</span>
               {isExpandedStrat ? (
                 <ChevronUp className="w-3.5 h-3.5 text-slate-500" />
               ) : (
@@ -265,7 +265,7 @@ export const MetaRuleCardItem = memo(function MetaRuleCardItem({
                 <div className="bg-amber-50/70 rounded-xl p-3 sm:p-3.5 border border-amber-200/80 space-y-1.5 shadow-2xs">
                   <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-950 border-b border-amber-200/60 pb-1">
                     <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
-                    <PixelIcon name="crossNotes" size={16} /><span>初手戦略の準備・初手の一歩</span>
+                    <PixelIcon name="crossNotes" size={16} /><span>読み始めの準備・最初の一歩</span>
                   </div>
                   <div className="meta-rule-body text-xs sm:text-sm text-amber-950 leading-relaxed font-sans max-w-full break-words">
                     <RenderMarkdown text={item.strategyAndBreakthrough} />

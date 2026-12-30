@@ -4,7 +4,7 @@
  *
  * 問題詳細画面のおすすめブロック（AI不使用・ローカル類似度計算）
  * - 類題検索（見た目＝問題文 / 解法＝突破口・戦略、モード切替、重複警告つき）
- * - この素材に効きそうな読み方の型（同タグ＋トリガー一致、理由つき）
+ * - この問題に効きそうな読み方の型（同タグ＋トリガー一致、理由つき）
  * - 関係する型メモ（タグ・キーワード一致、理由つき）
  */
 
@@ -781,7 +781,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
                   {similarRefinement?.judgedAt
                     ? `精査日時: ${new Date(similarRefinement.judgedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} ／ `
                     : ''}
-                  AI判定は問題文と突破口だけから、解法の骨格と「何を問われているか」の2軸で計算しています。最終判断は自分で。
+                  AI判定は問題文と読み始めだけから、解法の骨格と「何を問われているか」の2軸で計算しています。最終判断は自分で。
                 </p>
               </div>
             ) : (
@@ -790,7 +790,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
                   <p className="text-xs text-slate-500 py-2">
                     {mode === 'surface'
                       ? '問題文が似ている問題は見つかりませんでした。'
-                      : '突破口・解法が登録されている問題の中に、似ているものは見つかりませんでした。'}
+                      : '読み始め・手順が登録されている問題の中に、似ているものは見つかりませんでした。'}
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -800,7 +800,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
 
                 {mode === 'solution' && similarRefinement && !similarRefinementValid && (
                   <p className="text-[11px] text-slate-500 mt-3">
-                    問題文・突破口が変更されたため、前回のAI精査結果は無効になっています。再精査は上部の「類題をAIで精査」から。
+                    問題文・読み始めが変更されたため、前回のAI精査結果は無効になっています。再精査は上部の「類題をAIで精査」から。
                   </p>
                 )}
               </>
@@ -812,7 +812,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <h5 className="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                 <Lightbulb className="w-4 h-4 text-amber-500" />
-                この素材に効きそうな読み方の型
+                この問題に効きそうな読み方の型
                 <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">
                   {refinementValid ? `AI精査 ${refinedItems.length}件` : `${metaRules.length}件`}
                 </span>

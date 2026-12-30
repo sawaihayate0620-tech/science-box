@@ -87,7 +87,7 @@ interface StuckPointsViewProps {
   onUpdateSelectedMistakeComment?: (id: string, comment: string) => void;
   /** 選択式ミス記録の引用文の修正（v365） */
   onUpdateSelectedMistakeQuote?: (id: string, quoteText: string) => void;
-  /** 実戦ミス記録（取り込み・削除ハンドラとセットで渡す） */
+  /** 本番ミス記録（取り込み・削除ハンドラとセットで渡す） */
   mistakeRecords?: MistakeRecord[];
   onAddMistakeRecords?: (records: MistakeRecord[]) => void;
   onDeleteMistakeRecord?: (id: string) => void;
@@ -127,9 +127,9 @@ interface ImportSummary {
 
 /**
  * 「ミス記録」画面。
- * アプリは詰まりの判定・採点をしない。ここは「ミス記録・実戦ミスが
+ * アプリは詰まりの判定・採点をしない。ここは「ミス記録・本番ミスが
  * ある問題」の棚と、外部AIに分析させる材料の書き出し置き場。
- * v45 の実戦ミス記録の取り込み・一覧はこの画面に残す。
+ * v45 の本番ミス記録の取り込み・一覧はこの画面に残す。
  */
 export default function StuckPointsView({
   problems,
@@ -880,7 +880,7 @@ export default function StuckPointsView({
                     <span data-testid={`own-mistake-none-badge-${p.id}`} className="text-[10px] font-extrabold bg-amber-600 text-white px-1.5 py-0.1 rounded">まだ君のミス記録なし</span>
                   )}
                   {b.importedCount > 0 && (
-                    <span className="text-[10px] font-extrabold bg-rose-600 text-white px-1.5 py-0.1 rounded">うち実戦ミス {b.importedCount} 件</span>
+                    <span className="text-[10px] font-extrabold bg-rose-600 text-white px-1.5 py-0.1 rounded">うち本番ミス {b.importedCount} 件</span>
                   )}
                   {entry.museCount > 0 && (
                     <span data-testid={`muse-mistake-badge-${p.id}`} className="text-[10px] font-extrabold bg-teal-700 text-white px-1.5 py-0.1 rounded">Museのミス記録 {entry.museCount} 件</span>
@@ -944,14 +944,14 @@ export default function StuckPointsView({
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
           ここは<strong className="text-slate-900">君のミス記録と、Museのミス記録</strong>を分けて見る棚です（現在 <strong className="text-slate-900">{integratedAll.length} 件</strong>）。
-          君が解説から選んだ記録・実戦ミス記録・自分の言葉で書いた記録と、Museが独自の視点で書いた記録が、混ざらない形で問題ごとに並びます。
+          君が解説から選んだ記録・本番ミス記録・自分の言葉で書いた記録と、Museが独自の視点で書いた記録が、混ざらない形で問題ごとに並びます。
           Museの記録だけがある問題には、一覧で<strong className="text-slate-900">「まだ君のミス記録なし」</strong>と出ます。
           行をタップすると、君の記録とMuseの記録が別枠で開きます。コメントの編集や記録の削除もここでできます。
           アプリは詰まり具合の判定や点数付けをしません。分析は、下の作業箱から書き出して外部AIに渡して行います。
         </p>
         {integratedAll.length === 0 && (
           <p className="text-[11px] text-slate-500">
-            まだ記録のある問題がありません。問題の解説でテキストを選んで「ミス記録にする」か、実戦ミス記録を取り込むか、演習や問題から「ミス記録を書く」と、ここに並びます。Museが記録を書いた問題も、ここに並びます。
+            まだ記録のある問題がありません。問題の解説でテキストを選んで「ミス記録にする」か、本番ミス記録を取り込むか、演習や問題から「ミス記録を書く」と、ここに並びます。Museが記録を書いた問題も、ここに並びます。
           </p>
         )}
       </div>
@@ -960,7 +960,7 @@ export default function StuckPointsView({
       <div className="space-y-2.5">
         <FoldBar
           label="外部AIとのやり取り（作業箱）"
-          summary="材料の書き出し・分析フィードバックの取り込み・ミスりそう判定・実戦ミス記録の取り込み"
+          summary="材料の書き出し・分析フィードバックの取り込み・ミスりそう判定・本番ミス記録の取り込み"
           open={workOpen}
           onToggle={() => setWorkOpen((v) => !v)}
           testid="mistake-work-fold"
@@ -974,7 +974,7 @@ export default function StuckPointsView({
           外部AI分析の材料を書き出す
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
-          対象の問題について、問題文・選んだ段落（＋自分のコメント）・質問した内容・実戦ミス記録をまとめ、
+          対象の問題について、問題文・選んだ段落（＋自分のコメント）・質問した内容・本番ミス記録をまとめ、
           「何を・どういう状況や条件で間違えるか」の分析指示とセットでコピーできます。外部AIに貼って使ってください。
         </p>
         <div className="flex items-center gap-2 flex-wrap">
@@ -1330,11 +1330,11 @@ export default function StuckPointsView({
         )}
       </div>
 
-      {/* 実戦ミス記録の取り込み */}
+      {/* 本番ミス記録の取り込み */}
       <div className="bg-white rounded-xl border border-rose-200 shadow-2xs p-4 space-y-2.5">
         <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-sm">
           <Crosshair className="w-4.5 h-4.5 text-rose-600" />
-          実戦ミス記録の取り込み
+          本番ミス記録の取り込み
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
           模試・過去問で間違えた問題の振り返りをした AI に「指示文」を渡すと、会話の最後に決まった形式でミス記録を出してくれます。
@@ -1395,12 +1395,12 @@ export default function StuckPointsView({
         )}
       </div>
 
-      {/* 実戦ミス記録の一覧 */}
+      {/* 本番ミス記録の一覧 */}
       {mistakeRecords.length > 0 && (
         <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-3">
           <div className="flex items-center gap-1.5 px-1 pb-1 flex-wrap">
             <ClipboardList className="w-3.5 h-3.5 text-rose-600" />
-            <span className="text-[11px] font-extrabold text-slate-500">実戦ミス記録（{mistakeRecords.length} 件・新しい順）</span>
+            <span className="text-[11px] font-extrabold text-slate-500">本番ミス記録（{mistakeRecords.length} 件・新しい順）</span>
             {kindCounts.map(([kind, count]) => (
               <span key={kind} className="text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-100 px-1.5 py-0.1 rounded">
                 {MISTAKE_KIND_LABELS[kind]} {count}

@@ -88,7 +88,7 @@ export const NoteProblemRecommendations = memo(function NoteProblemRecommendatio
                   ? 'bg-indigo-50 border-indigo-300 text-indigo-700 hover:bg-indigo-100'
                   : 'bg-white hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-500 hover:text-indigo-700'
               }`}
-              title="この問題を次にどうするか決める（メモ演習・実戦演習の予約ボックス／復習ボックス／そのまま）"
+              title="この問題を次にどうするか決める（設計図演習・本番セットの予約ボックス／復習ボックス／そのまま）"
             >
               <ListPlus className="w-3.5 h-3.5" />
               <span><NextActionLabel problemId={p.id} /></span>
@@ -139,7 +139,7 @@ export const NoteProblemRecommendations = memo(function NoteProblemRecommendatio
             </h6>
             {recs.proven.length === 0 ? (
               <p className="text-[11px] text-slate-500">
-                突破口の内容がこのノートと一致する問題はまだ見つかりませんでした。
+                読み始めの内容がこのノートと一致する問題はまだ見つかりませんでした。
               </p>
             ) : (
               <div className="space-y-1.5">
@@ -160,7 +160,7 @@ export const NoteProblemRecommendations = memo(function NoteProblemRecommendatio
               練習セット（未挑戦・要復習から選定）
             </h6>
             <p className="text-[10px] text-slate-500 mb-1.5">
-              選定は問題文と分野タグだけに基づきます。突破口などのネタバレ情報は表示していません。
+              選定は問題文と分野タグだけに基づきます。読み始めなどのネタバレ情報は表示していません。
             </p>
             {recs.practice.length === 0 ? (
               <p className="text-[11px] text-slate-500">
