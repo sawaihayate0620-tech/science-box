@@ -44,7 +44,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
 
   // New Memo Form State
   const [inputText, setInputText] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('数学・微積分');
+  const [selectedCategory, setSelectedCategory] = useState('化学・反応と計算');
   const [customCategory, setCustomCategory] = useState('');
   const [priority, setPriority] = useState<'high' | 'normal'>('high');
 
@@ -94,7 +94,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
       if (m.category) set.add(m.category);
     });
     // Add default options if not present
-    ['数学・微積分', '数学・数列', '数学・図形/関数', '数学・確率', '共通・心構え'].forEach((c) => set.add(c));
+    ['化学・反応と計算', '生物・図と用語', '物理・法則と図', '地学・図表と用語', '共通・心構え'].forEach((c) => set.add(c));
     return Array.from(set);
   }, [memos]);
 
@@ -802,7 +802,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                   type="text"
                   value={batchCategory}
                   onChange={(e) => setBatchCategory(e.target.value)}
-                  placeholder="例: 数学・微積分"
+                  placeholder="例: 化学・反応と計算"
                   className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-800"
                 />
               </div>

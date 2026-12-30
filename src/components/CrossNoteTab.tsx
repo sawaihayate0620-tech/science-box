@@ -1277,7 +1277,7 @@ export default memo(function CrossNoteTab({
                 type="button"
                 onClick={() => setIsFieldModalOpen(true)}
                 className="px-2.5 py-1.5 rounded-lg font-bold shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 transition-all flex items-center gap-1 cursor-pointer text-xs ml-auto"
-                title="分野（数学ⅠA、数学ⅡBC、数学Ⅲなど）を追加・編集・整理"
+                title="分野（化学、生物、物理、地学など）を追加・編集・整理"
               >
                 <Folder className="w-3.5 h-3.5 text-blue-600" />
                 <span>⚙️ 分野管理</span>

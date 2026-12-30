@@ -551,7 +551,7 @@ export default function SingleExerciseTab({
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="font-bold text-slate-700">数学分野・タグ</span>
+                <span className="font-bold text-slate-700">理科分野・タグ</span>
                 <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-white">
                   <button type="button" onClick={() => updateFilter({ tagMatchMode: 'all' })} className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${filter.tagMatchMode === 'all' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>AND</button>
                   <button type="button" onClick={() => updateFilter({ tagMatchMode: 'any' })} className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${filter.tagMatchMode === 'any' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>OR</button>

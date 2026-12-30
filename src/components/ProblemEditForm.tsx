@@ -98,7 +98,7 @@ export default function ProblemEditForm({
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
             <Layers className="w-3.5 h-3.5 text-slate-500" />
-            <span>数学の分野・テーマ</span>
+            <span>理科の分野・テーマ</span>
           </label>
           <MultiSelectTagPicker
             selectedTags={fields}

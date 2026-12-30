@@ -1441,7 +1441,7 @@ export default function MemoExerciseTab({
               <div className="flex items-center justify-between mb-1.5">
                 <label className="font-bold text-slate-700 flex items-center gap-1">
                   <Tag className="w-3.5 h-3.5 text-blue-600" />
-                  <span>数学分野・タグ</span>
+                  <span>理科分野・タグ</span>
                 </label>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] text-slate-500 font-bold">マッチ方式:</span>

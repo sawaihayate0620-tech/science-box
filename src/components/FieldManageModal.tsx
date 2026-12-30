@@ -137,7 +137,7 @@ export function FieldManageModal({
 
   // デフォルトに戻す
   const handleResetToDefaults = async () => {
-    if (await confirmDialog('分野一覧をデフォルト設定（数学ⅠA, 数学ⅡBC, 数学Ⅲ, 全般, その他）にリセットしますか？')) {
+    if (await confirmDialog('分野一覧をデフォルト設定（化学, 生物, 物理, 地学, 全般, その他）にリセットしますか？')) {
       setLocalFields([...DEFAULT_CROSSNOTE_FIELDS]);
       setFieldRenames({});
     }
@@ -164,7 +164,7 @@ export function FieldManageModal({
                 <span>分野（大分類）の管理</span>
               </h2>
               <p className="text-xs text-blue-200/80">
-                まとめノートを整理する大きな分類（数学ⅠA、数学ⅡBC、数学Ⅲなど）
+                まとめノートを整理する大きな分類（化学、生物、物理、地学など）
               </p>
             </div>
           </div>
@@ -192,7 +192,7 @@ export function FieldManageModal({
                   handleAddField();
                 }
               }}
-              placeholder="新しい分野名（例: 数学C、大学教養、総合演習）"
+              placeholder="新しい分野名（例: 化学・有機、生物・遺伝、総合演習）"
               className="flex-1 text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-slate-900"
             />
             <button
