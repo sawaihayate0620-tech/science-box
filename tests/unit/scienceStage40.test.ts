@@ -10,7 +10,7 @@ const problem = (patch: Partial<MathProblem> = {}): MathProblem => ({
 } as unknown as MathProblem);
 
 describe('science stage 40 subject solving flow', () => {
-  it('版番号は47', () => expect(APP_VERSION).toBe(47));
+  it('版番号は48', () => expect(APP_VERSION).toBe(48));
 
   it('四科目とも解く順があり、答えや採点観点を含まない', () => {
     expect(SUBJECT_SOLVING_STEPS['化学'].join('')).toContain('物質量');
