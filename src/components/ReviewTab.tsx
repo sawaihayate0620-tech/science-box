@@ -1,0 +1,670 @@
+import React, { useMemo, useState } from 'react';
+import PixelIcon from './PixelIcon';
+import type { MathProblem } from '../types';
+import type { MistakeRecord } from '../lib/mistakeRecords';
+import type { SelectedMistake } from '../lib/selectedMistakes';
+import type { MistakePatternDoc } from '../lib/mistakePatterns';
+import type { MistakeJudgment } from '../lib/mistakeJudgments';
+import {
+  findRecommendationDone,
+  type MusePatrolRecommendation,
+  type MusePatrolTopicHistoryEntry,
+  type MusePatrolTopicProblem,
+  type MusePatrolTopicRecommendation,
+  type RecommendationDoneInfo,
+} from '../lib/musePatrol';
+import type { CorrectionRecord } from '../types';
+import type { StuckMemo, StuckMemoSource } from '../lib/stuckMemos';
+import {
+  findOwnReviewDone,
+  type OwnReviewDoneInfo,
+  type OwnReviewItem,
+} from '../lib/ownReview';
+import type { MusePatrolProblemNote, MusePatrolReply } from '../lib/musePatrol';
+import type { ImportFeedbackResult } from '../hooks/useMistakePatterns';
+import StuckPointsView from './StuckPointsView';
+import ProblemPeekModal from './ProblemPeekModal';
+import { RecommendationCard } from './RecommendationCard';
+import { parseProblemFields } from '../lib/tagUtils';
+import { NextActionLabel } from './NextActionLabel';
+
+interface ReviewTabProps {
+  problems: MathProblem[];
+  onOpenProblem: (id: string) => void;
+  /** ミス記録の目印から解説の該当箇所へ（v417） */
+  onOpenExplanationAnchor?: (problemId: string, anchor: { explanationSectionTitle?: string; explanationQuote?: string }) => void;
+  /** 巡回のおすすめ（Museのミスノートと同じデータ。巡回ごとに入れ替わる） */
+  recommendations?: MusePatrolRecommendation[];
+  recommendationsUpdatedAt?: string | null;
+  /** 巡回の復習トピックのおすすめ（問題単位でなく、パターン・分野の単位） */
+  topicRecommendations?: MusePatrolTopicRecommendation[];
+  topicRecommendationsUpdatedAt?: string | null;
+  /** 過去の復習トピックの履歴（差し替え前のセット。v198〜） */
+  topicHistory?: MusePatrolTopicHistoryEntry[];
+  /** そのトピック名の経験則ノートが存在するトピック名の集合（名前タップでノートへ） */
+  topicNamesWithNotes?: Set<string>;
+  /** 復習トピック名タップ時（対応する経験則ノートを開く） */
+  onOpenTopicNote?: (name: string) => void;
+  /** 保管庫＋本番保管庫の全記録（おすすめの「やった」自動判定に使う） */
+  records?: CorrectionRecord[];
+  /** ミス記録メモ（ミス記録画面の表示・編集用） */
+  stuckMemos?: StuckMemo[];
+  /** ミス記録を書く窓を開く（App が持つ共通ダイアログへ） */
+  onWriteStuckMemo?: (problem: MathProblem, source: StuckMemoSource) => void;
+  onDeleteStuckMemo?: (memoId: string) => void;
+  onUpdateStuckMemoText?: (memoId: string, text: string) => void;
+  /** 実戦ミス記録と、その追加・削除（任意） */
+  mistakeRecords?: MistakeRecord[];
+  onAddMistakeRecords?: (records: MistakeRecord[]) => void;
+  onDeleteMistakeRecord?: (id: string) => void;
+  /** 選択式ミス記録（任意）。ミス記録の棚の条件に使う */
+  selectedMistakes?: SelectedMistake[];
+  /** 選択式ミス記録の削除・コメント編集（任意） */
+  onDeleteSelectedMistake?: (id: string) => void;
+  onUpdateSelectedMistakeComment?: (id: string, comment: string) => void;
+  onUpdateSelectedMistakeQuote?: (id: string, quoteText: string) => void;
+  /** 外部AIフィードバックの判定用パターンと取り込み・削除（任意） */
+  mistakePatternDoc?: MistakePatternDoc | null;
+  onImportMistakeFeedback?: (text: string) => ImportFeedbackResult;
+  onImportMistakeAnalysisOnly?: (text: string) => MistakePatternDoc;
+  onDeleteMistakePattern?: (patternId: string) => void;
+  /** 内部AI「ミスりそう」判定キャッシュと保存（任意） */
+  mistakeJudgments?: MistakeJudgment[];
+  onSaveMistakeJudgment?: (judgment: MistakeJudgment) => void;
+  /** 自分の復習リスト（本人が理由を書いて入れる。おすすめとは分けて表示する） */
+  ownReviewItems?: OwnReviewItem[];
+  onUpdateOwnReviewReason?: (itemId: string, reason: string) => void;
+  /** 完了した項目を未完了に戻す（v224〜） */
+  onReopenOwnReviewItem?: (itemId: string) => void;
+  /** 「復習に入れる」窓を開く（App が持つ共通ダイアログへ） */
+  onRequestAddOwnReview?: (problem: MathProblem) => void;
+  ownReviewProblemIds?: Set<string>;
+  /** 「次にどうする？」窓を開く（おすすめカード・自分の復習リストの行用。App が持つ共通ダイアログへ） */
+  onRequestNextAction?: (problem: { id: string }) => void;
+  /** メモ演習の予約ボックスに入っている問題ID */
+  memoReservationProblemIds?: Set<string>;
+  /** 実戦演習の予約ボックスに入っている問題ID */
+  examReservationProblemIds?: Set<string>;
+  /** 単問演習の予約ボックスに入っている問題ID */
+  singleReservationProblemIds?: Set<string>;
+  /** ミス記録の画面から窓なしワンタップで復習リストへ入れる（任意） */
+  onAddOwnReviewDirect?: (problem: MathProblem, reason: string) => void;
+  /** 巡回の問題ごと書き込み（ミス記録画面の表示用） */
+  museProblemNotesByProblem?: Record<string, MusePatrolProblemNote[]>;
+  museRepliesByTargetId?: Record<string, MusePatrolReply[]>;
+  onAddMuseReply?: (targetType: 'entry' | 'comment' | 'problemNote', targetId: string, body: string, author: 'muse' | 'user') => void;
+  onDeleteMuseReply?: (replyId: string) => void;
+}
+
+/**
+ * 「復習」タブ。2026-11-26 の作り替え（ユーザー設計）:
+ * - 「今日の復習」は、期限で機械的に並ぶリストと自己評価（まだダメ／
+ *   あやしい／覚えた）を廃止し、巡回 Muse の「次のおすすめ」が中心。
+ *   やったかどうかはボタンで申告せず、記録に入れば自動で「やった」と表示する。
+ * - 詰まった問題は復習には並ばず、「ミス記録」側に並ぶ。
+ *   問題名タップでは移動せず、その場で問題文が開く（解説は窓の中のボタン）。
+ * 旧来の復習データ（reviewState）は問題に残したまま、ここでは使わない。
+ */
+/** 復習トピック1件の表示（今の分と過去の履歴で共用。v198〜） */
+function TopicRecommendationItem({
+  topic,
+  problemTitleFor,
+  hasNote,
+  onOpenTopicNote,
+  onPeekProblem,
+}: {
+  topic: MusePatrolTopicRecommendation;
+  problemTitleFor: (p: MusePatrolTopicProblem) => string;
+  hasNote: boolean;
+  onOpenTopicNote?: (name: string) => void;
+  onPeekProblem: (id: string) => void;
+}) {
+  return (
+    <div className="space-y-1" data-testid="review-topic-item">
+      {hasNote && onOpenTopicNote ? (
+        <button
+          type="button"
+          className="font-bold text-slate-900 text-sm underline decoration-slate-300 underline-offset-2 text-left"
+          onClick={() => onOpenTopicNote(topic.name)}
+        >
+          {topic.name}
+        </button>
+      ) : (
+        <p className="font-bold text-slate-900 text-sm">{topic.name}</p>
+      )}
+      {topic.reason && (
+        <p className="text-xs text-slate-600 leading-relaxed">{topic.reason}</p>
+      )}
+      {topic.problems && topic.problems.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          {topic.problems.map((p) => (
+            <button
+              key={p.problemId}
+              type="button"
+              className="text-[11px] font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-1"
+              onClick={() => onPeekProblem(p.problemId)}
+            >
+              {problemTitleFor(p)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ReviewTab({
+  problems,
+  onOpenProblem,
+  onOpenExplanationAnchor,
+  recommendations = [],
+  recommendationsUpdatedAt = null,
+  topicRecommendations = [],
+  topicRecommendationsUpdatedAt = null,
+  topicHistory = [],
+  topicNamesWithNotes,
+  onOpenTopicNote,
+  records = [],
+  stuckMemos = [],
+  onWriteStuckMemo,
+  onDeleteStuckMemo,
+  onUpdateStuckMemoText,
+  mistakeRecords = [],
+  onAddMistakeRecords,
+  onDeleteMistakeRecord,
+  selectedMistakes = [],
+  onDeleteSelectedMistake,
+  onUpdateSelectedMistakeComment,
+  onUpdateSelectedMistakeQuote,
+  mistakePatternDoc = null,
+  onImportMistakeFeedback,
+  onImportMistakeAnalysisOnly,
+  onDeleteMistakePattern,
+  mistakeJudgments = [],
+  onSaveMistakeJudgment,
+  ownReviewItems = [],
+  onUpdateOwnReviewReason,
+  onReopenOwnReviewItem,
+  onRequestAddOwnReview,
+  ownReviewProblemIds,
+  onRequestNextAction,
+  memoReservationProblemIds,
+  examReservationProblemIds,
+  singleReservationProblemIds,
+  onAddOwnReviewDirect,
+  museProblemNotesByProblem,
+  museRepliesByTargetId,
+  onAddMuseReply,
+  onDeleteMuseReply,
+}: ReviewTabProps) {
+  // 表示切り替え: 今日の復習 / ミス記録
+  const [view, setView] = useState<'today' | 'stuck'>('today');
+  // 問題名タップでは移動せず、その場で問題文を開く
+  const [peekProblemId, setPeekProblemId] = useState<string | null>(null);
+
+  const problemById = useMemo(() => new Map(problems.map((p) => [p.id, p])), [problems]);
+  const peekProblem = peekProblemId ? problemById.get(peekProblemId) ?? null : null;
+
+  const stuckProblemCount = useMemo(
+    () => new Set(stuckMemos.map((m) => m.problemId)).size,
+    [stuckMemos]
+  );
+
+  const topicDateLabel = topicRecommendationsUpdatedAt
+    ? new Date(topicRecommendationsUpdatedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })
+    : null;
+
+  // 過去の復習トピック（履歴）の開閉と、日付ごとの並び（新しい順）
+  const [showTopicHistory, setShowTopicHistory] = useState(false);
+  const topicHistoryGroups = useMemo(
+    () =>
+      [...topicHistory]
+        .filter((h) => h.topics.length > 0)
+        .sort((a, b) =>
+          a.topicsUpdatedAt < b.topicsUpdatedAt ? 1 : a.topicsUpdatedAt > b.topicsUpdatedAt ? -1 : 0
+        )
+        .map((h) => {
+          const d = new Date(h.topicsUpdatedAt);
+          return {
+            ...h,
+            dateLabel: Number.isNaN(d.getTime())
+              ? h.topicsUpdatedAt
+              : d.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' }),
+          };
+        }),
+    [topicHistory]
+  );
+  const topicProblemTitleFor = (p: MusePatrolTopicProblem) =>
+    problemById.get(p.problemId)?.title || p.problemTitle || p.problemId;
+
+  const recDateLabel = recommendationsUpdatedAt
+    ? new Date(recommendationsUpdatedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })
+    : null;
+
+  // 自分の復習リストの理由編集
+  const [editingOwnId, setEditingOwnId] = useState<string | null>(null);
+  // 完了した項目の開閉（v224〜: 既定は畳んで「完了 N件」だけ出す）
+  const [showCompletedOwn, setShowCompletedOwn] = useState(false);
+  const [ownReasonDraft, setOwnReasonDraft] = useState('');
+
+
+  // 自分の復習リストの「やった」も記録から自動判定（おすすめと同じ決まり）
+  const ownReviewDoneMap = useMemo(() => {
+    const map = new Map<string, OwnReviewDoneInfo>();
+    for (const it of ownReviewItems) {
+      const done = findOwnReviewDone(it, records);
+      if (done) map.set(it.id, done);
+    }
+    return map;
+  }, [ownReviewItems, records]);
+
+  // v224〜: やった項目は完了扱いで一覧から外し、未完了だけを並べる
+  const ownReviewPendingItems = useMemo(
+    () => ownReviewItems.filter((it) => !ownReviewDoneMap.has(it.id)),
+    [ownReviewItems, ownReviewDoneMap]
+  );
+  const ownReviewCompletedItems = useMemo(
+    () => ownReviewItems.filter((it) => ownReviewDoneMap.has(it.id)),
+    [ownReviewItems, ownReviewDoneMap]
+  );
+
+  // おすすめの「やった」は記録から自動判定（本人が押す印は作らない）
+  const recommendationDoneMap = useMemo(() => {
+    const map = new Map<string, RecommendationDoneInfo>();
+    for (const r of recommendations) {
+      const done = findRecommendationDone(r, records, recommendationsUpdatedAt);
+      if (done) map.set(r.problemId, done);
+    }
+    return map;
+  }, [recommendations, records, recommendationsUpdatedAt]);
+
+  return (
+    <div className="flex-1 w-full overflow-y-auto">
+      <div className="w-full px-3 sm:px-4 lg:px-6 py-4 space-y-4">
+        {/* 表示切り替え: 今日の復習 / ミス記録 */}
+        <div className="flex bg-white border border-slate-200 rounded-xl p-1 shadow-2xs" role="tablist" aria-label="復習タブの表示切り替え">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'today'}
+            onClick={() => setView('today')}
+            className={`flex-1 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
+              view === 'today' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
+            }`}
+          >
+            今日の復習
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'stuck'}
+            onClick={() => setView('stuck')}
+            className={`flex-1 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
+              view === 'stuck' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
+            }`}
+          >
+            ミス記録
+          </button>
+        </div>
+
+        {view === 'stuck' ? (
+          <StuckPointsView
+            problems={problems}
+            onOpenProblem={onOpenProblem}
+            onOpenExplanationAnchor={onOpenExplanationAnchor}
+            selectedMistakes={selectedMistakes}
+            onDeleteSelectedMistake={onDeleteSelectedMistake}
+            onUpdateSelectedMistakeComment={onUpdateSelectedMistakeComment}
+            onUpdateSelectedMistakeQuote={onUpdateSelectedMistakeQuote}
+            mistakeRecords={mistakeRecords}
+            onAddMistakeRecords={onAddMistakeRecords}
+            onDeleteMistakeRecord={onDeleteMistakeRecord}
+            stuckMemos={stuckMemos}
+            onWriteStuckMemo={onWriteStuckMemo}
+            onDeleteStuckMemo={onDeleteStuckMemo}
+            onUpdateStuckMemoText={onUpdateStuckMemoText}
+            patternDoc={mistakePatternDoc}
+            onImportFeedback={onImportMistakeFeedback}
+            onImportAnalysisOnly={onImportMistakeAnalysisOnly}
+            onDeletePattern={onDeleteMistakePattern}
+            mistakeJudgments={mistakeJudgments}
+            onSaveMistakeJudgment={onSaveMistakeJudgment}
+            museProblemNotesByProblem={museProblemNotesByProblem}
+            museRepliesByTargetId={museRepliesByTargetId}
+            onAddMuseReply={onAddMuseReply}
+            onDeleteMuseReply={onDeleteMuseReply}
+            ownReviewProblemIds={ownReviewProblemIds}
+            onRequestAddOwnReview={onRequestAddOwnReview}
+            onAddOwnReviewDirect={onAddOwnReviewDirect}
+          />
+        ) : (
+          <>
+            {/* ヘッダー（v364: 説明文は削除、見出しだけ） */}
+            <h2 className="flex items-center gap-2 font-extrabold text-slate-900 text-base px-1">
+              <PixelIcon name="review" size={28} tile />
+              今日の復習
+            </h2>
+
+            {/* 巡回の復習トピック */}
+            {(topicRecommendations.length > 0 || topicHistoryGroups.length > 0) && (
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-topics">
+                {topicRecommendations.length > 0 && (
+                  <>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-extrabold text-slate-900 text-sm">復習トピック</h3>
+                      {topicDateLabel && (
+                        <span className="text-[10px] font-bold text-slate-500">{topicDateLabel} の巡回で選出</span>
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      {topicRecommendations.map((t) => (
+                        <TopicRecommendationItem
+                          key={t.name}
+                          topic={t}
+                          problemTitleFor={topicProblemTitleFor}
+                          hasNote={topicNamesWithNotes?.has(t.name) ?? false}
+                          onOpenTopicNote={onOpenTopicNote}
+                          onPeekProblem={setPeekProblemId}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+                {/* 過去の復習トピック（履歴が1件以上ある時だけボタンを出す） */}
+                {topicHistoryGroups.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="review-topic-history-toggle"
+                      className="w-full text-xs font-bold text-slate-600 border border-slate-200 rounded-lg px-3 py-2 bg-slate-50"
+                      onClick={() => setShowTopicHistory((v) => !v)}
+                    >
+                      {showTopicHistory ? '過去のトピックを閉じる' : '過去のトピックを開く'}
+                    </button>
+                    {showTopicHistory && (
+                      <div className="space-y-4" data-testid="review-topic-history">
+                        {topicHistoryGroups.map((g) => (
+                          <div key={g.topicsUpdatedAt} data-testid="review-topic-history-group">
+                            <p className="text-[11px] font-black text-slate-500 mb-1.5">
+                              {g.dateLabel} の巡回で選出
+                            </p>
+                            <div className="space-y-3">
+                              {g.topics.map((t) => (
+                                <TopicRecommendationItem
+                                  key={t.name}
+                                  topic={t}
+                                  problemTitleFor={topicProblemTitleFor}
+                                  hasNote={topicNamesWithNotes?.has(t.name) ?? false}
+                                  onOpenTopicNote={onOpenTopicNote}
+                                  onPeekProblem={setPeekProblemId}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* 巡回のおすすめ */}
+            <div className="bg-white rounded-xl border border-teal-200 shadow-2xs p-4 space-y-3" data-testid="review-recommendations">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-extrabold text-slate-900 text-sm">次のおすすめ</h3>
+                {recDateLabel && (
+                  <span className="text-[10px] font-bold text-slate-500">{recDateLabel} の巡回で選出</span>
+                )}
+                {recommendations.length > 0 && (
+                  <span
+                    className="text-[10px] font-black text-emerald-600"
+                    data-testid="review-recommendations-progress"
+                  >
+                    {recommendations.length}問中{recommendationDoneMap.size}問やった・残り
+                    {recommendations.length - recommendationDoneMap.size}問
+                  </span>
+                )}
+              </div>
+              {recommendations.length === 0 ? (
+                <p className="text-xs text-slate-500">まだおすすめはない</p>
+              ) : (
+                <div className="space-y-3">
+                  {recommendations.map((r) => (
+                    <RecommendationCard
+                      key={r.problemId}
+                      recommendation={r}
+                      titleFor={(id) =>
+                        problemById.get(id)?.title ||
+                        recommendations.find((x) => x.problemId === id)?.problemTitle ||
+                        recommendations.flatMap((x) => x.related || []).find((x) => x.problemId === id)?.problemTitle ||
+                        id
+                      }
+                      onOpen={(id) => setPeekProblemId(id)}
+                      accent="teal"
+                      testidPrefix="review-recommendation"
+                      done={recommendationDoneMap.get(r.problemId) ?? null}
+                      actionState={{
+                        memo: memoReservationProblemIds?.has(r.problemId) ?? false,
+                        exam: examReservationProblemIds?.has(r.problemId) ?? false,
+                        single: singleReservationProblemIds?.has(r.problemId) ?? false,
+                        review: ownReviewProblemIds?.has(r.problemId) ?? false,
+                      }}
+                      onNextAction={
+                        onRequestNextAction ? (id) => onRequestNextAction({ id }) : undefined
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 自分の復習リスト（本人が理由を書いて入れる。おすすめとは分けて置く） */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-own-list">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-extrabold text-slate-900 text-sm">自分の復習リスト</h3>
+                {ownReviewItems.length > 0 && (
+                  <span className="text-[10px] font-black text-emerald-600" data-testid="review-own-progress">
+                    {ownReviewItems.length}問中{ownReviewDoneMap.size}問やった・残り
+                    {ownReviewItems.length - ownReviewDoneMap.size}問
+                  </span>
+                )}
+              </div>
+              {ownReviewItems.length === 0 ? (
+                <p className="text-xs text-slate-500">まだ何も入っていない</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {ownReviewPendingItems.length === 0 && (
+                    <p className="text-xs text-slate-500 leading-relaxed" data-testid="review-own-all-done">
+                      未完了の項目はありません。やったものは下の「完了」に畳んであります。
+                    </p>
+                  )}
+                  {ownReviewPendingItems.map((it) => {
+                    const done = ownReviewDoneMap.get(it.id) ?? null;
+                    const prob = problemById.get(it.problemId);
+                    return (
+                      <div
+                        key={it.id}
+                        className={`rounded-xl border px-3.5 py-3 ${
+                          done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'
+                        }`}
+                        data-testid={`review-own-item-${it.id}`}
+                      >
+                        {editingOwnId === it.id ? (
+                          <div className="space-y-2">
+                            <textarea
+                              value={ownReasonDraft}
+                              onChange={(e) => setOwnReasonDraft(e.target.value)}
+                              rows={2}
+                              className="w-full text-base sm:text-sm leading-relaxed border border-teal-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-300"
+                              data-testid={`review-own-edit-input-${it.id}`}
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onUpdateOwnReviewReason?.(it.id, ownReasonDraft);
+                                  setEditingOwnId(null);
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-[11px] font-black cursor-pointer active:scale-95"
+                              >
+                                保存する
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingOwnId(null)}
+                                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
+                              >
+                                やめる
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className={`font-extrabold text-sm leading-relaxed ${done ? 'text-slate-500' : 'text-slate-800'}`}>
+                              {it.reason || prob?.title || it.problemId}
+                            </div>
+                            <div className="mt-1 flex items-center gap-2 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => setPeekProblemId(it.problemId)}
+                                className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                                data-testid={`review-own-open-${it.id}`}
+                              >
+                                {it.reason
+                                  ? `${prob?.title || it.problemId}（タップで問題文を開く）`
+                                  : 'タップで問題文を開く'}
+                              </button>
+                              {done && (
+                                <span className="text-[10px] font-black text-emerald-600">
+                                  やった：{done.dateLabel}の{done.kindLabel}
+                                </span>
+                              )}
+                              <span className="text-[10px] font-bold text-slate-500">
+                                {new Date(it.createdAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })}に追加
+                              </span>
+                            </div>
+                            <div className="mt-2 flex gap-2 flex-wrap">
+                              {onRequestNextAction && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRequestNextAction({ id: it.problemId })}
+                                  className="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-[11px] font-black cursor-pointer active:scale-95"
+                                  data-testid={`review-own-next-action-${it.id}`}
+                                >
+                                  <NextActionLabel problemId={it.problemId} />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingOwnId(it.id);
+                                  setOwnReasonDraft(it.reason);
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
+                              >
+                                理由を直す
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {ownReviewCompletedItems.length > 0 && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        data-testid="review-own-completed-toggle"
+                        aria-expanded={showCompletedOwn}
+                        onClick={() => setShowCompletedOwn((v) => !v)}
+                        className="text-[11px] font-extrabold text-slate-500 cursor-pointer flex items-center gap-1.5 px-1 py-1"
+                      >
+                        完了 {ownReviewCompletedItems.length}件
+                        <span className="font-bold text-teal-600">{showCompletedOwn ? '隠す' : '見る'}</span>
+                      </button>
+                      {showCompletedOwn && (
+                        <div className="space-y-2 mt-1.5">
+                          {ownReviewCompletedItems.map((it) => {
+                            const done = ownReviewDoneMap.get(it.id) ?? null;
+                            const prob = problemById.get(it.problemId);
+                            return (
+                              <div
+                                key={it.id}
+                                className="rounded-xl border border-emerald-200 bg-emerald-50/40 px-3.5 py-2.5"
+                                data-testid={`review-own-completed-item-${it.id}`}
+                              >
+                                <div className="font-extrabold text-sm leading-relaxed text-slate-500">
+                                  {it.reason || prob?.title || it.problemId}
+                                </div>
+                                <div className="mt-1 flex items-center gap-2 flex-wrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => setPeekProblemId(it.problemId)}
+                                    className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                                    data-testid={`review-own-completed-open-${it.id}`}
+                                  >
+                                    {it.reason ? `${prob?.title || it.problemId}（タップで問題文を開く）` : 'タップで問題文を開く'}
+                                  </button>
+                                  {done && (
+                                    <span className="text-[10px] font-black text-emerald-600">
+                                      やった：{done.dateLabel}の{done.kindLabel}
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => onReopenOwnReviewItem?.(it.id)}
+                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95"
+                                    data-testid={`review-own-reopen-${it.id}`}
+                                  >
+                                    未完了に戻す
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* ミス記録への案内 */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-2">
+              <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-sm">
+                <PixelIcon name="examSet" size={24} />
+                詰まった問題は「ミス記録」へ
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                解けなかった問題は、ここには並びません。演習で詰まった時にその場で書くか、
+                問題を開いて「ミス記録を書く」から残したメモが、ミス記録側に並びます
+                {stuckProblemCount > 0 && (
+                  <>（現在 <strong className="text-slate-900">{stuckProblemCount} 問</strong>）</>
+                )}
+                。
+              </p>
+              <button
+                type="button"
+                onClick={() => setView('stuck')}
+                className="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+              >
+                ミス記録を見る
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <ProblemPeekModal
+        problem={peekProblem}
+        onClose={() => setPeekProblemId(null)}
+        onOpenProblem={onOpenProblem}
+        onWriteStuckMemo={
+          onWriteStuckMemo ? (p) => onWriteStuckMemo(p, 'manual') : undefined
+        }
+      />
+    </div>
+  );
+}
