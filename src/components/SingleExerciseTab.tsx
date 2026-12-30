@@ -85,6 +85,7 @@ import { ProblemPickerModal } from './ProblemPickerModal';
 import { SearchInputBar } from './SearchInputBar';
 import { NextActionLabel } from './NextActionLabel';
 import { SUBJECT_ANSWER_CHECKS, subjectOfProblem } from '../lib/subjectPayload';
+import SubjectSolvingFlow from './SubjectSolvingFlow';
 
 export interface SingleExerciseLaunch {
   problemId: string;
@@ -817,7 +818,21 @@ export default function SingleExerciseTab({
               <div className="rounded-2xl border border-slate-200 bg-white p-4 text-base leading-relaxed text-slate-900 break-words overflow-x-auto" data-testid="single-problem-statement">
                 {problemText ? <RenderMarkdown text={problemText} /> : <p className="text-slate-500 italic">（問題文テキストが登録されていません）</p>}
               </div>
-              <p className="text-[11px] font-bold text-slate-500">演習画面では問題文だけを表示します。突破口・解説は出しません。</p>
+              {/* 問題の図（v40）: 物理の図・地学の図表・生物の実験図・化学の装置/グラフは
+                  解く材料なので単問演習でも出す。隠す場所・ピンは付けず素の図だけ
+                  （補助の道具で問題の図を伏せない）。正解図は出さない。 */}
+              {problem.problemFile?.data && (
+                <figure className="rounded-2xl border border-slate-200 bg-white p-3" data-testid="single-problem-figure">
+                  <img
+                    src={problem.problemFile.data}
+                    alt={problem.problemFile.name || problem.title || '問題の図'}
+                    className="mx-auto max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
+                  />
+                  <figcaption className="mt-1 text-center text-[11px] font-bold text-slate-500">問題の図</figcaption>
+                </figure>
+              )}
+              <SubjectSolvingFlow problem={problem} />
+              <p className="text-[11px] font-bold text-slate-500">演習画面では問題文と問題の図だけを表示します。突破口・解説・正解図は出しません。</p>
             </div>
 
             <div className="flex flex-wrap gap-2">

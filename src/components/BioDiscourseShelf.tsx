@@ -33,6 +33,9 @@ export default function BioDiscourseShelf({
   const [missedDraft, setMissedDraft] = useState('');
   const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({});
   const [revealedMasked, setRevealedMasked] = useState(false);
+  // 採点観点・骨組み・模範解答は、まず書いて提出してから開く（v40）。
+  // 提出が1件でもあれば答え合わせの段階なので最初から見せる。
+  const [revealedGuide, setRevealedGuide] = useState(false);
   // 再提出中: 元の提出IDと伏せる語（落としたキーワードだけ）
   const [resubmitting, setResubmitting] = useState<{ ofId: string; masked: string[] } | null>(null);
   if (!shouldShowDiscourseShelf(problem)) return null;
@@ -64,7 +67,7 @@ export default function BioDiscourseShelf({
   };
 
   return (
-    <section className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-4" data-testid="bio-discourse-shelf">
+    <section id="bio-discourse-anchor" className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-4" data-testid="bio-discourse-shelf">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2.5">
           <h3 className="text-sm font-extrabold text-emerald-900">知識カード棚 {shelves.knowledge.length}件</h3>
@@ -95,6 +98,7 @@ export default function BioDiscourseShelf({
           )}
         </div>
       ) : (<>
+      {(submissions.length > 0 || revealedGuide) ? (<>
       {payloadEntries.length > 0 && (
         <dl className="space-y-1.5">
           {payloadEntries.map((e) => (
@@ -110,6 +114,18 @@ export default function BioDiscourseShelf({
           <summary className="text-sm font-extrabold text-teal-700 cursor-pointer">模範解答を開く</summary>
           <p className="mt-2 text-sm text-slate-800 whitespace-pre-wrap">{modelAnswer}</p>
         </details>
+      )}
+      </>) : (
+        <div className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5" data-testid="discourse-guide-folded">
+          <p className="text-xs font-bold text-teal-800">
+            まず対照との差と変数を分けて、自分の言葉で書いて提出する。骨組み・採点観点・模範解答は書いた後に開く。
+          </p>
+          <button type="button" onClick={() => setRevealedGuide(true)}
+            data-testid="discourse-guide-reveal"
+            className="mt-1 text-xs font-extrabold text-teal-700 underline cursor-pointer">
+            書いたので採点観点・模範解答を開く
+          </button>
+        </div>
       )}
       </>)}
 
