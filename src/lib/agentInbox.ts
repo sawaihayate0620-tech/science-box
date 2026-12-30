@@ -25,9 +25,9 @@ import {
   type MusePatrolCommentRelated,
 } from './musePatrol';
 import { isSideMemoHelpPending, type SideMemo } from './sideMemos';
-import type { CrossProblemNote, MathProblem, ScienceSubject, SmallUnitDirection, SmallUnitKind } from '../types';
-import { isScienceSubject } from './subjectPayload';
-import { sanitizeSmallUnitKind } from './smallUnits';
+import type { CrossProblemNote, MathProblem, ReadingStartPin, ScienceSubject, SmallUnitDirection, SmallUnitKind, SubjectPayload } from '../types';
+import { isScienceSubject, sanitizeSubjectPayload } from './subjectPayload';
+import { sanitizeReadingStartPin, sanitizeSmallUnitKind } from './smallUnits';
 
 // ---------------------------------------------------------------------------
 // 提案受け口（agent_inbox.json）
@@ -63,6 +63,7 @@ export const AGENT_PROPOSAL_KIND_LABELS: Record<AgentProposalKind, string> = {
 
 /** 図の隠す場所の候補座標（相対座標0-1）。承認前にずらせる。 */
 export interface ProposalFigureRect { x: number; y: number; w: number; h: number }
+export type ProposalFigurePoint = ReadingStartPin;
 
 /** 小さい単位候補の指紋。却下・反映済みと同じ内容は再提案として受け付けない。 */
 export function smallUnitProposalFingerprint(input: {
@@ -129,6 +130,10 @@ export interface AgentProposal {
   unitTrap?: string;
   unitDirection?: SmallUnitDirection;
   figureRect?: ProposalFigureRect;
+  /** 科目別任意項目（化学計算の手順・検算、生物分野、地学の軸の罠など） */
+  unitSubjectPayload?: SubjectPayload;
+  /** 地学の読み始めピン候補（相対座標。承認前にずらせる） */
+  readingStartPin?: ProposalFigurePoint;
   /** 却下・反映済みとの突き合わせ用（整形時に計算） */
   unitFingerprint?: string;
   // 反映結果の書き戻し（書き手が後から確認できる）
@@ -311,6 +316,15 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
     const unitSubject = isScienceSubject(r.unitSubject) ? r.unitSubject : undefined;
     const unitKind = sanitizeSmallUnitKind(r.unitKind, unitSubject);
     const figureRect = sanitizeProposalFigureRect(r.figureRect);
+    const unitSubjectPayload = sanitizeSubjectPayload(r.unitSubjectPayload);
+    const readingStartPin = sanitizeReadingStartPin(r.readingStartPin);
+    // 化学計算候補は裏3段（手順・検算・落とし方）が揃わないと受け付けない。
+    // 反映済み・却下済みの指紋履歴だけは残す。
+    if (
+      status !== 'applied' && status !== 'rejected' &&
+      unitSubject === '化学' && unitKind === 'calculation' &&
+      (!asString(r.unitTrap).trim() || !unitSubjectPayload?.procedure?.trim() || !unitSubjectPayload?.verification?.trim())
+    ) return null;
     return {
       ...base,
       problemId,
@@ -327,6 +341,8 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
               ? { unitDirection: r.unitDirection as SmallUnitDirection }
               : {}),
             ...(figureRect ? { figureRect } : {}),
+            ...(unitSubjectPayload ? { unitSubjectPayload } : {}),
+            ...(readingStartPin ? { readingStartPin } : {}),
           }),
       unitFingerprint:
         asString(r.unitFingerprint) ||
@@ -447,7 +463,7 @@ export function pruneAgentProposals(
         : p.kind === 'problem-fix'
           ? { ...p, markdown: undefined, oldProblemText: undefined, newProblemText: undefined }
           : p.kind === 'small-unit'
-            ? { ...p, unitPrompt: undefined, unitAnswer: undefined, unitTrap: undefined, figureRect: undefined }
+            ? { ...p, unitPrompt: undefined, unitAnswer: undefined, unitTrap: undefined, figureRect: undefined, unitSubjectPayload: undefined, readingStartPin: undefined }
             : p
     );
   const dropped = done.slice(AGENT_PROPOSAL_HISTORY_LIMIT);

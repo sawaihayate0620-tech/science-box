@@ -2,6 +2,16 @@ import type { MathProblem, ScienceSubject, SubjectPayload } from '../types';
 
 export const SCIENCE_SUBJECTS: ScienceSubject[] = ['化学', '生物', '物理', '地学'];
 
+/** 生物分野9分類（旧生物アプリ由来）。棚の絞り込みだけに使い、今日の分の順序・上限には使わない。 */
+export const BIO_FIELDS = [
+  '分子生物学・遺伝情報', '細胞・生体膜', '代謝・エネルギー', '生殖・発生',
+  '動物の反応と調節', '植物の反応と調節', '生態系と環境', '進化と系統', 'その他・融合',
+] as const;
+export type BioField = typeof BIO_FIELDS[number];
+export function isBioField(value: unknown): value is BioField {
+  return typeof value === 'string' && (BIO_FIELDS as readonly string[]).includes(value);
+}
+
 export type SubjectPayloadKey = Exclude<keyof SubjectPayload, 'subject'>;
 
 export interface SubjectPayloadFieldDef {
@@ -28,6 +38,9 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'scoringPoints', label: '採点観点' },
     { key: 'modelAnswer', label: '模範解答' },
     { key: 'charLimit', label: '字数' },
+    { key: 'bioField', label: '分野' },
+    { key: 'bioChapter', label: '章' },
+    { key: 'bioTheme', label: 'テーマ' },
   ],
   '物理': [
     { key: 'law', label: '法則' },
@@ -38,22 +51,24 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
   '地学': [
     { key: 'chart', label: '図表' },
     { key: 'axis', label: '軸' },
+    { key: 'axisTrap', label: '軸・凡例の罠' },
     { key: 'term', label: '用語' },
   ],
 };
 
 const ALL_KEYS: SubjectPayloadKey[] = [
   'reaction', 'condition', 'product', 'procedure', 'verification',
-  'part', 'term', 'control', 'difference', 'discourseKeywords', 'skeleton', 'scoringPoints', 'modelAnswer', 'charLimit',
+  'part', 'term', 'control', 'difference', 'discourseKeywords', 'skeleton', 'scoringPoints', 'modelAnswer', 'charLimit', 'bioField', 'bioChapter', 'bioTheme',
   'law', 'applicability', 'breakdownScene', 'figure',
-  'chart', 'axis',
+  'chart', 'axis', 'axisTrap',
 ];
 
 const GENERIC_LABELS: Record<SubjectPayloadKey, string> = {
   reaction: '反応', condition: '条件', product: '生成物', procedure: '手順', verification: '検算',
   part: '部位', term: '用語', control: '対照', difference: '対照との差', discourseKeywords: '論述キーワード', skeleton: '骨組み', scoringPoints: '採点観点', modelAnswer: '模範解答', charLimit: '字数',
   law: '法則', applicability: '適用条件', breakdownScene: '崩れる場面', figure: '図',
-  chart: '図表', axis: '軸',
+  chart: '図表', axis: '軸', axisTrap: '軸・凡例の罠',
+  bioField: '分野', bioChapter: '章', bioTheme: 'テーマ',
 };
 
 const MAX_VALUE_LENGTH = 500;
@@ -83,9 +98,10 @@ export function sanitizeSubjectPayload(raw: unknown): SubjectPayload | undefined
   const payload: SubjectPayload = {};
   if (isScienceSubject(source.subject)) payload.subject = source.subject;
   for (const key of ALL_KEYS) {
+    if (key === 'bioField' && !isBioField(source[key])) continue;
     const value = source[key];
     if (typeof value === 'string' && value.trim()) {
-      payload[key] = value.trim().slice(0, ['modelAnswer','skeleton','procedure','verification','breakdownScene'].includes(key) ? MAX_LONG_VALUE_LENGTH : MAX_VALUE_LENGTH);
+      payload[key] = value.trim().slice(0, ['modelAnswer','skeleton','procedure','verification','breakdownScene','axisTrap'].includes(key) ? MAX_LONG_VALUE_LENGTH : MAX_VALUE_LENGTH);
     }
   }
   return hasSubjectPayloadValues(payload) ? payload : undefined;
@@ -155,4 +171,41 @@ export function mergeProblemSubjectPayload(
     subjectPayload: sanitizeSubjectPayload(local.subjectPayload) ?? sanitizeSubjectPayload(cloud.subjectPayload),
     subjectPayloadUpdatedAt: undefined,
   };
+}
+
+export interface BioClassificationFilter {
+  bioField?: string;
+  bioChapter?: string;
+  bioTheme?: string;
+}
+
+/** 生物分類（分野・章・テーマ）は棚の絞り込み専用。素材本体か小さい単位のどれかが合えば残す。 */
+export function problemMatchesBioClassification(
+  problem: Pick<MathProblem, 'subjectPayload' | 'smallUnits'>,
+  filter: BioClassificationFilter,
+): boolean {
+  const wanted = (Object.entries(filter) as [keyof BioClassificationFilter, string | undefined][])
+    .filter(([, value]) => !!value?.trim());
+  if (!wanted.length) return true;
+  const payloads = [
+    problem.subjectPayload,
+    ...(problem.smallUnits || []).filter((u) => !u.deletedAt).map((u) => u.subjectPayload),
+  ];
+  return wanted.every(([key, value]) =>
+    payloads.some((payload) => payload?.[key]?.trim() === value!.trim()));
+}
+
+export function bioClassificationValues(
+  problems: readonly Pick<MathProblem, 'subjectPayload' | 'smallUnits'>[],
+  key: 'bioChapter' | 'bioTheme',
+): string[] {
+  const values = new Set<string>();
+  for (const problem of problems) {
+    const payloads = [problem.subjectPayload, ...(problem.smallUnits || []).map((u) => u.subjectPayload)];
+    for (const payload of payloads) {
+      const value = payload?.[key]?.trim();
+      if (value) values.add(value);
+    }
+  }
+  return Array.from(values).sort((a, b) => a.localeCompare(b, 'ja'));
 }

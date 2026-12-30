@@ -1,5 +1,5 @@
 import type {
-  MathProblem, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
+  MathProblem, ReadingStartPin, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
   SmallUnitStatus, SubjectPayload,
 } from '../types';
 import { isScienceSubject, sanitizeSubjectPayload, subjectFromFields } from './subjectPayload';
@@ -97,6 +97,38 @@ export function smallUnitQuestion(
   }
 }
 
+/** 地学の読み始めピン（相対座標0-1）の検証。壊れた座標は項目だけ落とす。 */
+export function sanitizeReadingStartPin(raw: unknown): ReadingStartPin | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.x !== 'number' || typeof r.y !== 'number') return undefined;
+  if (!Number.isFinite(r.x) || !Number.isFinite(r.y) || r.x < 0 || r.x > 1 || r.y < 0 || r.y > 1) return undefined;
+  return { x: r.x, y: r.y };
+}
+
+export function isChemistryCalculationUnit(
+  unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload'>,
+  parentSubject?: ScienceSubject,
+): boolean {
+  return effectiveSmallUnitSubject(unit, parentSubject) === '化学' && unit.kind === 'calculation';
+}
+
+/** 化学計算の裏3段（手順・検算・落とし方）が揃っているか。 */
+export function chemistryCalculationBack(
+  unit: Pick<SmallUnit, 'trap' | 'subjectPayload'>,
+): { procedure: string; verification: string; trap: string } | null {
+  const procedure = unit.subjectPayload?.procedure?.trim() || '';
+  const verification = unit.subjectPayload?.verification?.trim() || '';
+  const trap = unit.trap?.trim() || '';
+  return procedure && verification && trap ? { procedure, verification, trap } : null;
+}
+
+export function isChemistryCalculationReady(
+  unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload' | 'trap'>,
+  parentSubject?: ScienceSubject,
+): boolean {
+  return !isChemistryCalculationUnit(unit, parentSubject) || !!chemistryCalculationBack(unit);
+}
 
 // ----------------------------------------------------------------------------
 // 仕分け履歴と期限（v16）
@@ -231,7 +263,7 @@ export function createSmallUnit(
   trap: string,
   subjectPayload?: SubjectPayload,
   direction?: SmallUnitDirection,
-  meta?: { subject?: ScienceSubject; kind?: SmallUnitKind },
+  meta?: { subject?: ScienceSubject; kind?: SmallUnitKind; readingStartPin?: ReadingStartPin },
 ): SmallUnit {
   const now = new Date().toISOString();
   const subject = isScienceSubject(meta?.subject)
@@ -249,6 +281,7 @@ export function createSmallUnit(
     ...(kind ? { kind } : {}),
     ...(direction ? { direction } : {}),
     ...(sanitizeSubjectPayload(subjectPayload) ? { subjectPayload: sanitizeSubjectPayload(subjectPayload) } : {}),
+    ...(sanitizeReadingStartPin(meta?.readingStartPin) ? { readingStartPin: sanitizeReadingStartPin(meta?.readingStartPin) } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -424,6 +457,7 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       ...(kind ? { kind } : {}),
       ...(['forward','reverse','both'].includes(u.direction as string) ? { direction: u.direction } : {}),
       ...(payload ? { subjectPayload: payload } : {}),
+      ...(sanitizeReadingStartPin(u.readingStartPin) ? { readingStartPin: sanitizeReadingStartPin(u.readingStartPin) } : {}),
       ...(reviewHistory?.length ? { reviewHistory } : {}),
       ...(reviewHistoryDeletedIds ? { reviewHistoryDeletedIds } : {}),
       ...(latestReview ? { dueAt: latestReview.dueAt }
@@ -458,14 +492,19 @@ const REVIEW_STATUS_ORDER: Record<SmallUnitStatus, number> = {
  * 論述単位は論述棚で回すため出さない。
  */
 export function selectSmallUnitsForReview(
-  problems: readonly Pick<MathProblem, 'id' | 'smallUnits'>[],
+  problems: readonly (Pick<MathProblem, 'id' | 'smallUnits'> & Partial<Pick<MathProblem, 'field' | 'subjectPayload'>>)[],
   limit = 20,
   now: Date = new Date(),
 ): SmallUnitReviewEntry[] {
   const entries: SmallUnitReviewEntry[] = [];
   for (const problem of problems) {
+    const parentSubject = problem.field !== undefined || problem.subjectPayload !== undefined
+      ? problemSubject(problem as Pick<MathProblem, 'field' | 'subjectPayload'>)
+      : undefined;
     for (const unit of visibleSmallUnits(problem.smallUnits)) {
       if (unit.kind === 'discourse') continue;
+      // 化学計算は裏3段（手順・検算・落とし方）が空なら今日の仕分けに出さない
+      if (!isChemistryCalculationReady(unit, parentSubject)) continue;
       const directions: ('forward' | 'reverse' | undefined)[] =
         unit.direction === 'both' ? ['forward', 'reverse']
         : unit.direction === 'forward' || unit.direction === 'reverse' ? [unit.direction]

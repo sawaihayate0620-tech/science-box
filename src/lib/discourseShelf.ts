@@ -86,6 +86,43 @@ export function deleteDiscourseSubmission(
   );
 }
 
+function normalizeKeyword(keyword: string): string {
+  return keyword.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** 直近の提出で落とした語（次回その語だけ伏せて出す対象）。 */
+export function latestMissedKeywords(
+  list: DiscourseSubmission[] | undefined,
+): string[] {
+  return visibleDiscourseSubmissions(list)[0]?.missedKeywords || [];
+}
+
+/** 同じ語を2回以上落としたキーワード（知識カード候補の対象）。提出1件内の重複は1回と数える。 */
+export function repeatedMissedKeywords(
+  list: DiscourseSubmission[] | undefined,
+): { keyword: string; count: number }[] {
+  const counts = new Map<string, { keyword: string; count: number }>();
+  for (const submission of visibleDiscourseSubmissions(list)) {
+    const seen = new Set<string>();
+    for (const raw of submission.missedKeywords || []) {
+      const keyword = raw.replace(/\s+/g, ' ').trim();
+      const key = normalizeKeyword(keyword);
+      if (!keyword || seen.has(key)) continue;
+      seen.add(key);
+      const cur = counts.get(key);
+      counts.set(key, { keyword: cur?.keyword || keyword, count: (cur?.count || 0) + 1 });
+    }
+  }
+  return Array.from(counts.values())
+    .filter((entry) => entry.count >= 2)
+    .sort((a, b) => b.count - a.count || a.keyword.localeCompare(b.keyword, 'ja'));
+}
+
+/** キーワードを伏せ字にする（次回確認用。長さだけ残す）。 */
+export function maskDiscourseKeyword(keyword: string): string {
+  return Array.from(keyword.trim()).map((ch) => (/\s/.test(ch) ? ch : '□')).join('');
+}
+
 export function sanitizeDiscourseSubmissions(raw: unknown): DiscourseSubmission[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const out: DiscourseSubmission[] = [];
