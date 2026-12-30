@@ -3,7 +3,7 @@ import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUn
 import {
   SMALL_UNIT_KINDS, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, problemSubject,
   setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
-  smallUnitKindDef, visibleSmallUnits,
+  smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
 } from '../lib/smallUnits';
 import { SubjectPayloadInputs, SubjectPayloadView } from './SubjectPayloadFields';
 import { buildSubjectPayload, type SubjectPayloadKey } from '../lib/subjectPayload';
@@ -113,6 +113,10 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   </p>
                   {u.answer && <p className="mt-0.5 text-slate-600">{u.answer}</p>}
                   {u.trap && <p className="mt-0.5 text-rose-600">{u.trap}</p>}
+                  <p className="mt-0.5 text-[11px] font-bold text-slate-400">
+                    次回 {smallUnitDueAt(u).replace(/-/g, '/')}
+                    {(u.reviewHistory || []).length > 0 ? `・仕分け履歴${(u.reviewHistory || []).length}回` : ''}
+                  </p>
                   <SubjectPayloadView payload={u.subjectPayload} className="mt-1" />
                 </div>
                 <button type="button" aria-label="小さい単位を削除" onClick={() => onChange(problem.id, deleteSmallUnit(problem.smallUnits, u.id))} className="shrink-0 text-xs text-slate-400">削除</button>

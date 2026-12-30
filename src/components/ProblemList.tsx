@@ -37,7 +37,6 @@ import {
   Sparkles,
   SlidersHorizontal,
   Database,
-  Dices,
   PanelLeftClose,
   ChevronRight,
   ChevronDown,
@@ -1143,18 +1142,6 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
             </button>
           )}
 
-          {/* Main Random Quiz Button (Opens Config & Setup) */}
-          <button
-            type="button"
-            id="list-random-quiz-header-btn"
-            onClick={handleOpenConfigModal}
-            className={`text-[10px] px-2.5 py-0.8 rounded-lg font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs transition-all flex items-center gap-1 active:scale-95 cursor-pointer ${pickerMode ? 'hidden' : ''}`}
-            title="条件を指定してランダムに10秒初手クイズを出題"
-          >
-            <Dices className="w-3 h-3 text-amber-300" />
-            <span>🎲 ランダム出題</span>
-          </button>
-
           <button
             type="button"
             onClick={handleToggleWeak}
@@ -1230,20 +1217,6 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
         {/* Shortcut Buttons: Launch Random Quiz or Export Markdown from Current Filter Conditions */}
         {hasActiveFilters && filteredProblemsList.length > 0 && (
           <div className={`grid grid-cols-1 sm:grid-cols-2 gap-1 animate-fadeIn ${pickerMode ? 'hidden' : ''}`}>
-            <button
-              type="button"
-              id="list-random-quiz-from-filter-btn"
-              onClick={handleOpenConfigModal}
-              className="w-full py-1 px-2 bg-gradient-to-r from-indigo-50 to-blue-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-[10.5px] font-extrabold flex items-center justify-between transition-all cursor-pointer shadow-2xs active:scale-98"
-              title="現在の検索・絞り込み結果からランダム出題"
-            >
-              <div className="flex items-center gap-1 min-w-0">
-                <Dices className="w-3 h-3 text-indigo-600 shrink-0" />
-                <span className="truncate">🎯 絞込から出題</span>
-              </div>
-              <ChevronRight className="w-3 h-3 text-indigo-500 shrink-0" />
-            </button>
-
             <button
               type="button"
               id="list-export-filtered-btn"

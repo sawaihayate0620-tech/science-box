@@ -1,7 +1,8 @@
 /** 下タブバー＋「その他」シート（v145で追加、v146で全画面化、v147で App.tsx から切り出し）。
  * タブの定義（5枠・グループ分け）は lib/tabOrder.ts に集約。
  * App からは activeTab / tabOrder / hiddenTabs / onTabChange、診断パネルを開く onOpenDiagnostics と、
- * v156 でヘッダーから移設したアクション類（外部AI取り込み・奥：想起クイズ・奥：ランダム出題・管理画面）を開く関数を受け取る。 */
+ * v156 でヘッダーから移設したアクション類（外部AI取り込み・管理画面）を開く関数を受け取る。
+ * 突破口クイズ（想起クイズ／ランダム出題）の入口は理科版では消した（データ・画面は消していない）。 */
 import { useState } from 'react';
 import { Check, ChevronRight, X } from 'lucide-react';
 import { APP_VERSION } from '../lib/appVersion';
@@ -40,8 +41,6 @@ type Props = {
   onOpenDiagnostics: () => void;
   /** v156: ヘッダーから移設したアクション類（シート末尾の項目から開く） */
   onOpenExternalAiImport: () => void;
-  onStartQuizButton: () => void;
-  onOpenQuizConfig: () => void;
   onOpenDataManagement: () => void;
   onOpenSyncPanel: () => void;
   syncSummary: {
@@ -54,7 +53,7 @@ type Props = {
   };
 };
 
-export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange, onOpenDiagnostics, onOpenExternalAiImport, onStartQuizButton, onOpenQuizConfig, onOpenDataManagement, onOpenSyncPanel, syncSummary, bottomBarTabs }: Props) {
+export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange, onOpenDiagnostics, onOpenExternalAiImport, onOpenDataManagement, onOpenSyncPanel, syncSummary, bottomBarTabs }: Props) {
   // 同期行の状態表示（SyncStatusBar のトリガー表示と同じ判定。v158）
   // v366: 正常時（同期済み・同期中・保存待機）は小さい点だけにし、異常時（alert）だけ文字を出す。
   // label 自体は title / aria-label 用に正常時も保持する。タップで開く同期パネルは従来通り。
@@ -241,36 +240,6 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                     <span className="flex items-center gap-2.5">
                       <PixelIcon name="chat" size={24} tile />
                       外部AI取り込み
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    id="bottom-more-quiz-btn"
-                    onClick={() => {
-                      setIsMoreOpen(false);
-                      onStartQuizButton();
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-slate-700 font-bold hover:bg-slate-50 cursor-pointer active:scale-[0.99] transition-all"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <PixelIcon name="flame" size={24} tile />
-                      奥：想起クイズ
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    id="bottom-more-random-btn"
-                    onClick={() => {
-                      setIsMoreOpen(false);
-                      onOpenQuizConfig();
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-slate-700 font-bold hover:bg-slate-50 cursor-pointer active:scale-[0.99] transition-all"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <PixelIcon name="dice" size={24} tile />
-                      奥：ランダム出題
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
                   </button>

@@ -28,7 +28,6 @@ import {
   Folder,
   Tag,
   Star,
-  Zap,
   Loader2,
   BookOpen,
   ArrowRight,
@@ -256,19 +255,6 @@ function InsightMemoCardItemInternal({
             </button>
           )}
 
-          {onStartQuiz && (prob.analysisResult || prob.breakthroughPoint) && (
-            <div className="pl-2 border-l border-slate-200/80 ml-1">
-              <button
-                type="button"
-                onClick={() => onStartQuiz(prob)}
-                className="px-2.5 py-1.5 bg-amber-100/90 hover:bg-amber-200 text-amber-900 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border border-amber-300/70 shadow-2xs"
-                title="この問題の10秒想起クイズを開始"
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-600 fill-current" />
-                <span className="hidden sm:inline">10秒クイズ</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
 

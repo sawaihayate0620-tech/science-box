@@ -19,7 +19,6 @@ import { countRender, countMemoCheck, countMemoMismatch } from '../lib/diagnosti
 import { 
   Star, 
   Trash2, 
-  Zap,
   Folder,
   CheckSquare,
   Square,
@@ -583,22 +582,6 @@ function ProblemCardItemInternal({
               <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
             </span>
           )}
-          {onStartSingleExercise && (
-            <button
-              type="button"
-              id={`single-exercise-btn-${prob.id}`}
-              data-testid={`single-exercise-btn-${prob.id}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onStartSingleExercise(prob.id);
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              className="px-2 py-1.5 rounded-lg border text-[10px] font-extrabold flex items-center gap-1 transition-all active:scale-95 cursor-pointer touch-manipulation shadow-2xs bg-violet-600 hover:bg-violet-700 border-violet-600 text-white"
-              title="この問題で単問演習を始める（答案まで・20分、タイマーは自動では始まりません）"
-            >
-              単問演習
-            </button>
-          )}
           {onNextAction && (
             <button
               type="button"
@@ -847,21 +830,7 @@ function ProblemCardItemInternal({
           {/* 習得状況バッジは上のバッジ列に一本化したため、ここには置かない（v161） */}
         </div>
         
-        {prob.analysisResult || prob.breakthroughPoint ? (
-          <button
-            type="button"
-            id={`quiz-launch-btn-${prob.id}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onStartQuiz(prob);
-            }}
-            className="flex items-center space-x-1 text-[9.5px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.8 rounded-lg font-extrabold transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
-            title="10秒初手アプローチクイズを開始"
-          >
-            <Zap className="w-2.5 h-2.5 text-amber-600 fill-current" />
-            <span>⚡ 初手クイズ</span>
-          </button>
-        ) : (
+        {!(prob.analysisResult || prob.breakthroughPoint) && (
           <span className="italic">解説作成中</span>
         )}
       </div>

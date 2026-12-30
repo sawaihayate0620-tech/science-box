@@ -19,13 +19,8 @@ export type HomeNavTab =
   | 'principles'
   | 'myRules'
   | 'crossNotes'
-  | 'triggerCards'
   | 'solutionDict'
-  | 'subconsciousMemo'
   | 'metaRules'
-  | 'memoExercise'
-  | 'examSet'
-  | 'singleExercise'
   | 'examVault'
   | 'singleVault'
   | 'vault'
@@ -34,7 +29,7 @@ export type HomeNavTab =
 interface HomeTabProps {
   /** 巡回のおすすめの件数（今日の復習の中心） */
   recommendationCount: number;
-  /** 今日の復習の先頭に出る小さい単位の件数（最大10。件数だけ出す） */
+  /** 今日の復習の先頭に出る小さい単位の件数（期限到来分・最大20。件数だけ出す） */
   smallUnitReviewCount?: number;
   /** 君の問題ぜんぶの件数 */
   problemCount: number;
@@ -108,7 +103,7 @@ const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 /**
  * 理科版ホーム（v14 大胆化）。
  * 前面は「今日の仕分け」と「素材追加」だけ。
- * 検索・科目の棚は素材タブ、演習・単語帳・刷り込みはノート奥、
+ * 検索・科目の棚は素材タブ、演習・単語帳・刷り込みの入口は前面に無くノート奥で二重に畳む、
  * 対応待ち・Muse新着はノート側、データ管理は下タブ「その他」から開く。
  * props は App 側の配線を変えないため従来の形のまま受け取り、使う分だけ使う。
  */

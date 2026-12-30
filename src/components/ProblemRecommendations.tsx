@@ -4,8 +4,8 @@
  *
  * 問題詳細画面のおすすめブロック（AI不使用・ローカル類似度計算）
  * - 類題検索（見た目＝問題文 / 解法＝突破口・戦略、モード切替、重複警告つき）
- * - この問題に効きそうなメタ解法（同タグ＋トリガー一致、理由つき）
- * - 関係する経験則ノート（タグ・キーワード一致、理由つき）
+ * - この素材に効きそうな読み方の型（同タグ＋トリガー一致、理由つき）
+ * - 関係する型メモ（タグ・キーワード一致、理由つき）
  */
 
 import React, { memo, useEffect, useMemo, useState } from 'react';
@@ -146,7 +146,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
   const [judging, setJudging] = useState(false);
   const [judgeError, setJudgeError] = useState<string | null>(null);
   const [showHeld, setShowHeld] = useState(false);
-  // メタ解法ルールカードの全文展開状態（キー: `${出典問題ID}:${ルール番号}`、複数同時展開可）
+  // 読み方の型ルールカードの全文展開状態（キー: `${出典問題ID}:${ルール番号}`、複数同時展開可）
   const [expandedMetaRules, setExpandedMetaRules] = useState<ReadonlySet<string>>(new Set());
   const toggleMetaRuleExpanded = (key: string) => {
     setExpandedMetaRules((prev) => {
@@ -156,7 +156,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
       return next;
     });
   };
-  // 類題カードの問題文全文展開状態（キー: `similar:${問題ID}`、メタ解法側とは名前空間を分離。複数同時展開可）
+  // 類題カードの問題文全文展開状態（キー: `similar:${問題ID}`、読み方の型側とは名前空間を分離。複数同時展開可）
   const [expandedSimilar, setExpandedSimilar] = useState<ReadonlySet<string>>(new Set());
   const toggleSimilarExpanded = (key: string) => {
     setExpandedSimilar((prev) => {
@@ -177,7 +177,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
     return rules[it.ruleIndex ?? 0]?.text ?? null;
   };
   const apiKeySet = !!getStoredDecisionApiKey();
-  // APIキー設定フォームはおすすめブロック上部の共通アクション行に出す（メタ解法・類題で共用）
+  // APIキー設定フォームはおすすめブロック上部の共通アクション行に出す（読み方の型・類題で共用）
   const [showTopKeyForm, setShowTopKeyForm] = useState(false);
 
   // --- 類題検索（解法モード）のAI精査（フェーズ4b・オンデマンドのみ） ---
@@ -621,7 +621,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
           </span>
           <span className="text-left">
             <span className="block text-xs sm:text-sm font-extrabold text-slate-900">
-              類題・メタ解法・経験則ノートのおすすめ
+              類題・読み方の型・型メモのおすすめ
               <span className="ml-2 text-[11px] font-bold text-violet-700">類題 {similar.length}件</span>
             </span>
           </span>
@@ -645,11 +645,11 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
                 className="text-[11px] font-extrabold text-white bg-violet-600 hover:bg-violet-700 px-3 py-2 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-60 shadow-2xs"
               >
                 {judging ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                <span>{judging ? 'AI判定中…' : 'メタ解法をAIで精査'}</span>
+                <span>{judging ? 'AI判定中…' : '読み方の型をAIで精査'}</span>
               </button>
               {refinementValid && (
                 <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded">
-                  メタ解法 精査済み
+                  読み方の型 精査済み
                 </span>
               )}
               <button
@@ -683,7 +683,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
             {judgeError && (
               <div className="p-2 bg-rose-50 border border-rose-200 rounded-lg text-[11px] text-rose-800 font-bold flex items-start gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
-                <span className="flex-1 break-words">メタ解法のAI精査: {judgeError}</span>
+                <span className="flex-1 break-words">読み方の型のAI精査: {judgeError}</span>
               </div>
             )}
             {similarJudgeError && (
@@ -731,7 +731,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
                     mode === 'solution' ? 'bg-white shadow-2xs text-violet-800' : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  解法（突破口）
+                  読み始め・方針
                 </button>
               </div>
             </div>
@@ -807,12 +807,12 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
             )}
           </section>
 
-          {/* メタ解法おすすめ */}
+          {/* 読み方の型おすすめ */}
           <section>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <h5 className="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                 <Lightbulb className="w-4 h-4 text-amber-500" />
-                この問題に効きそうなメタ解法
+                この素材に効きそうな読み方の型
                 <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">
                   {refinementValid ? `AI精査 ${refinedItems.length}件` : `${metaRules.length}件`}
                 </span>
@@ -828,7 +828,7 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
               <div className="space-y-2">
                 {refinedMain.length === 0 && (
                   <p className="text-xs text-slate-500 py-1">
-                    AI判定で確率50%以上のメタ解法はありませんでした。下の「判断保留・低確率」を確認してください。
+                    AI判定で確率50%以上の読み方の型はありませんでした。下の「判断保留・低確率」を確認してください。
                   </p>
                 )}
                 {refinedMain.map((it) => {
@@ -1031,14 +1031,14 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
               <>
                 {refinement && !refinementValid && (
                   <p className="text-[11px] text-slate-500 mb-2">
-                    問題文が変更されたため、前回のAI精査結果は無効になっています。再精査は上部の「メタ解法をAIで精査」から。
+                    問題文が変更されたため、前回のAI精査結果は無効になっています。再精査は上部の「読み方の型をAIで精査」から。
                   </p>
                 )}
 
 
                 {metaRules.length === 0 ? (
                   <p className="text-xs text-slate-500 py-1">
-                    同分野タグやトリガー表現が一致するメタ解法は見つかりませんでした。
+                    同分野タグや合図の表現が一致する読み方の型は見つかりませんでした。
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -1101,18 +1101,18 @@ export const ProblemRecommendations = memo(function ProblemRecommendations({
             )}
           </section>
 
-          {/* 関係する経験則ノート */}
+          {/* 関係する型メモ */}
           <section>
             <h5 className="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-2.5">
               <Notebook className="w-4 h-4 text-indigo-600" />
-              関係する経験則ノート
+              関係する型メモ
               <span className="text-[10px] bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.2 rounded">
                 {relatedNotes.length}件
               </span>
             </h5>
             {relatedNotes.length === 0 ? (
               <p className="text-xs text-slate-500 py-1">
-                分野やキーワードが一致する経験則ノートは見つかりませんでした。
+                分野やキーワードが一致する型メモは見つかりませんでした。
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">

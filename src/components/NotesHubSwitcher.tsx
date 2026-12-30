@@ -3,17 +3,18 @@ import type { AppTab } from '../lib/tabOrder';
 
 /** ノート前面（理科の形）。 */
 const FRONT_OPTIONS: { id: AppTab; label: string }[] = [
-  { id: 'crossNotes', label: '経験則' },
+  { id: 'crossNotes', label: '型メモ' },
   { id: 'myRules', label: 'マイルール' },
-  { id: 'metaRules', label: 'メタ解法' },
-  { id: 'principles', label: '定石' },
-  { id: 'solutionDict', label: '解法メモ' },
+  { id: 'metaRules', label: '読み方の型' },
+  { id: 'principles', label: '用語・図の型' },
+  { id: 'solutionDict', label: '手順メモ' },
   { id: 'museNote', label: 'Muse' },
 ];
 
 /**
- * ノート奥（数学形式）。前面からは消し、「奥を開く」でだけ出す（v14 大胆化）。
- * データも画面も消していない。奥の画面を開いている間は開いたまま出す。
+ * ノート奥（数学形式）。前面からは完全に消し、ノート奥でも二重に畳む。
+ * 「奥を開く」→「旧形式を開く」の2段でだけ出す。データも画面も消していない。
+ * 奥の画面を開いている間は開いたまま出す。旧タブ移行（tabOrder）は変えない。
  */
 const DEEP_OPTIONS: { id: AppTab; label: string }[] = [
   { id: 'memoExercise', label: '演習' },
@@ -26,7 +27,9 @@ export const NOTE_HUB_TAB_IDS = [...FRONT_OPTIONS, ...DEEP_OPTIONS].map((o) => o
 export default function NotesHubSwitcher({ current, onSelect }: { current: AppTab; onSelect: (tab: AppTab) => void }) {
   const inDeep = DEEP_OPTIONS.some((o) => o.id === current);
   const [showDeep, setShowDeep] = useState(false);
+  const [showLegacy, setShowLegacy] = useState(false);
   const deepOpen = showDeep || inDeep;
+  const legacyOpen = showLegacy || inDeep;
   const btn = (o: { id: AppTab; label: string }) => (
     <button
       key={o.id}
@@ -55,19 +58,41 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
             奥を開く
           </button>
         )}
-        {deepOpen && (
+        {deepOpen && !legacyOpen && (
           <>
-            <span className="shrink-0 px-1 py-2 text-[10px] font-black text-slate-400" aria-hidden="true">奥</span>
+            <button
+              type="button"
+              data-testid="notes-hub-open-legacy"
+              aria-expanded={false}
+              onClick={() => setShowLegacy(true)}
+              className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
+            >
+              旧形式を開く
+            </button>
+            <button
+              type="button"
+              data-testid="notes-hub-close-deep"
+              aria-expanded={true}
+              onClick={() => setShowDeep(false)}
+              className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
+            >
+              奥を閉じる
+            </button>
+          </>
+        )}
+        {legacyOpen && (
+          <>
+            <span className="shrink-0 px-1 py-2 text-[10px] font-black text-slate-400" aria-hidden="true">旧形式</span>
             {DEEP_OPTIONS.map(btn)}
             {!inDeep && (
               <button
                 type="button"
-                data-testid="notes-hub-close-deep"
+                data-testid="notes-hub-close-legacy"
                 aria-expanded={true}
-                onClick={() => setShowDeep(false)}
+                onClick={() => { setShowLegacy(false); setShowDeep(false); }}
                 className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
               >
-                奥を閉じる
+                畳む
               </button>
             )}
           </>

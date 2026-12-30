@@ -46,14 +46,14 @@ const t = rawText.replace(/\s+/g, ' ').trim();
 if (!t) return null;
 if (t.includes('解説マニュアル')) return null; // 章を包む見出しは対象外
 if (t.includes('想起トレーニング')) return { label: '初手トレーニング', Icon: Zap, chip: 'bg-orange-100 text-orange-700'};
-if (t.includes('本番戦略') || t.includes('突破口')) return { label: '本番戦略・突破口', Icon: Target, chip: 'bg-indigo-100 text-indigo-700'};
+if (t.includes('本番戦略') || t.includes('突破口') || t.includes('読み始め')) return { label: '読み始め・方針', Icon: Target, chip: 'bg-indigo-100 text-indigo-700'};
 if (t.includes('脳内実況')) return { label: '脳内実況', Icon: Brain, chip: 'bg-violet-100 text-violet-700'};
 if (t.includes('別解')) return { label: '別解・検算', Icon: Shuffle, chip: 'bg-teal-100 text-teal-700'};
 if (t.includes('模範解答')) return { label: '模範解答', Icon: BookOpenCheck, chip: 'bg-emerald-100 text-emerald-700'};
-if (t.includes('メタ解法ルール')) return { label: 'メタ解法ルール', Icon: Lightbulb, chip: 'bg-amber-100 text-amber-700'};
+if (t.includes('メタ解法ルール') || t.includes('読み方の型')) return { label: '読み方の型', Icon: Lightbulb, chip: 'bg-amber-100 text-amber-700'};
 if (t.includes('問題の再掲')) return { label: '問題の再掲', Icon: FileText, chip: 'bg-slate-200 text-slate-600'};
-if (t.includes('経験則ノートとの相互リンク') || t.startsWith('経験則ノート')) return { label: '経験則ノート連携', Icon: NotebookPen, chip: 'bg-rose-100 text-rose-700'};
-if (t.includes('解法インデックス')) return { label: '定石連携', Icon: LibraryBig, chip: 'bg-cyan-100 text-cyan-700'};
+if (t.includes('型メモとの相互リンク') || t.startsWith('型メモ')) return { label: '型メモ連携', Icon: NotebookPen, chip: 'bg-rose-100 text-rose-700'};
+if (t.includes('手順メモとの相互リンク')) return { label: '手順メモ連携', Icon: LibraryBig, chip: 'bg-cyan-100 text-cyan-700'};
 if (t.includes('気づきメモ')) return { label: '気づきメモ', Icon: StickyNote, chip: 'bg-lime-100 text-lime-700'};
 if (t.includes('AIへの質問')) return { label: 'AI質問', Icon: MessageCircleQuestion, chip: 'bg-sky-100 text-sky-700'};
 // 番号付きの章見出しは、名前を整えて汎用的に取り込む
@@ -110,10 +110,10 @@ return;
 const t = (h.textContent || '').replace(/\s+/g, ' ').trim();
 if (t.startsWith('類題')) {
 push(h as HTMLElement, { label: '類題', Icon: Search, chip: 'bg-violet-100 text-violet-700'});
-} else if (t.includes('効きそうなメタ解法')) {
-push(h as HTMLElement, { label: 'メタ解法のおすすめ', Icon: Sparkles, chip: 'bg-amber-100 text-amber-700'});
-} else if (t.startsWith('関係する経験則ノート')) {
-push(h as HTMLElement, { label: '関係する経験則ノート', Icon: NotebookTabs, chip: 'bg-rose-100 text-rose-700'});
+} else if (t.includes('効きそうな読み方の型')) {
+push(h as HTMLElement, { label: '読み方の型のおすすめ', Icon: Sparkles, chip: 'bg-amber-100 text-amber-700'});
+} else if (t.startsWith('関係する型メモ')) {
+push(h as HTMLElement, { label: '関係する型メモ', Icon: NotebookTabs, chip: 'bg-rose-100 text-rose-700'});
 }
 });
 // 文書順に並べ替え
@@ -165,7 +165,7 @@ type="button"
 id="section-jump-nav-btn"
 onClick={toggle}
 className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-teal-700 hover:bg-teal-800 text-white border border-teal-300 shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer"
-title="セクションへ移動（問題文・突破口・模範解答・AI質問・おすすめ等）"
+title="セクションへ移動（問題文・読み始め・模範解答・AI質問・おすすめ等）"
 aria-label="セクションへ移動"
 >
 {open? <X className="w-5 h-5 sm:w-6 sm:h-6" />: <List className="w-5 h-5 sm:w-6 sm:h-6" />}

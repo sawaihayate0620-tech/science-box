@@ -5,6 +5,7 @@ import type { MathProblem } from '../types';
 import {
   MISTAKE_KIND_LABELS,
   MISTAKE_SOURCE_KIND_LABELS,
+  subjectMistakeCategoryDef,
   type MistakeRecord,
 } from '../lib/mistakeRecords';
 
@@ -69,6 +70,11 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
             <span className={`text-[9px] font-extrabold border px-1 py-0.1 rounded ${KIND_BADGE_CLASS[record.kind]}`}>
               {MISTAKE_KIND_LABELS[record.kind]}
             </span>
+            {record.subjectCategory && (
+              <span className="text-[9px] font-extrabold bg-teal-50 text-teal-700 border border-teal-100 px-1 py-0.1 rounded">
+                {record.subject || subjectMistakeCategoryDef(record.subjectCategory)?.subject}・{subjectMistakeCategoryDef(record.subjectCategory)?.label}
+              </span>
+            )}
             <span className="text-[9px] font-bold text-slate-500">{dateLabel}</span>
             {!linked && (
               <span className="text-[9px] font-extrabold bg-slate-100 text-slate-500 border border-dashed border-slate-300 px-1 py-0.1 rounded">

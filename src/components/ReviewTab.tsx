@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import PixelIcon from './PixelIcon';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 import {
-  effectiveSmallUnitSubject, problemSubject, selectSmallUnitsForReview, setSmallUnitStatus,
-  smallUnitKindDef, smallUnitQuestion,
+  effectiveSmallUnitSubject, latestSmallUnitReview, problemSubject, selectSmallUnitsForReview,
+  setSmallUnitStatus, smallUnitKindDef, smallUnitQuestion, undoSmallUnitSort,
 } from '../lib/smallUnits';
 import { SubjectPayloadView } from './SubjectPayloadFields';
 import type { MistakeRecord } from '../lib/mistakeRecords';
@@ -289,25 +289,25 @@ export default function ReviewTab({
     return map;
   }, [recommendations, records, recommendationsUpdatedAt]);
 
-  // 小さい単位（期限なし。status から導く最大10件。ok は出さない）
+  // 小さい単位（期限到来分だけ最大20件。履歴と期限は lib/smallUnits）
   const smallUnitReviewAll = useMemo(
     () => selectSmallUnitsForReview(problems, Number.MAX_SAFE_INTEGER),
     [problems]
   );
-  const smallUnitReviewEntries = smallUnitReviewAll.slice(0, 10);
+  const smallUnitReviewEntries = smallUnitReviewAll.slice(0, 20);
   const [revealedUnitIds, setRevealedUnitIds] = useState<Set<string>>(new Set());
-  const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string } | null>(null);
+  const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string; direction?: 'forward' | 'reverse' } | null>(null);
 
-  const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus) => {
+  const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus, direction?: 'forward' | 'reverse') => {
     const problem = problemById.get(problemId);
     if (!problem || !onUpdateProblemSmallUnits) return;
-    onUpdateProblemSmallUnits(problemId, setSmallUnitStatus(problem.smallUnits, unitId, status));
+    onUpdateProblemSmallUnits(problemId, setSmallUnitStatus(problem.smallUnits, unitId, status, { direction }));
     setRevealedUnitIds((prev) => {
       const next = new Set(prev);
       next.delete(unitId);
       return next;
     });
-    setLastSortedUnit({ problemId, unitId, prompt });
+    setLastSortedUnit({ problemId, unitId, prompt, direction });
   };
 
   const undoSortSmallUnit = () => {
@@ -316,7 +316,7 @@ export default function ReviewTab({
     if (problem) {
       onUpdateProblemSmallUnits(
         lastSortedUnit.problemId,
-        setSmallUnitStatus(problem.smallUnits, lastSortedUnit.unitId, 'unseen')
+        undoSmallUnitSort(problem.smallUnits, lastSortedUnit.unitId, { direction: lastSortedUnit.direction })
       );
     }
     setLastSortedUnit(null);
@@ -404,7 +404,7 @@ export default function ReviewTab({
                       {smallUnitReviewEntries.length}件
                       {smallUnitReviewAll.length > smallUnitReviewEntries.length &&
                         `（ほか${smallUnitReviewAll.length - smallUnitReviewEntries.length}件）`}
-                      ・無理→曖昧→未確認の順・期限なし
+                      ・期限到来分だけ最大20件
                     </span>
                   )}
                 </div>
@@ -418,17 +418,17 @@ export default function ReviewTab({
                       onClick={undoSortSmallUnit}
                       className="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
                     >
-                      取り消す（未確認に戻す）
+                      取り消す（直前の仕分けに戻す）
                     </button>
                   </div>
                 )}
                 <div className="space-y-2.5">
                   {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
                     <p className="text-sm font-bold text-slate-500 leading-relaxed" data-testid="review-small-units-empty">
-                      仕分ける小さい単位はまだない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
+                      今日が期限の小さい単位はない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
                     </p>
                   )}
-                  {smallUnitReviewEntries.map(({ problemId, unit, direction }) => {
+                  {smallUnitReviewEntries.map(({ problemId, unit, direction, dueAt }) => {
                     const parent = problemById.get(problemId);
                     const entryKey = direction ? `${unit.id}:${direction}` : unit.id;
                     const revealed = revealedUnitIds.has(entryKey);
@@ -443,8 +443,11 @@ export default function ReviewTab({
                       ? (kindLabel ? `${unitSubject}・${kindLabel}` : unitSubject)
                       : '';
                     const question = smallUnitQuestion(unit, direction, parentSubject);
+                    const currentStatus = latestSmallUnitReview(unit, direction)?.status || unit.status;
                     const statusLabel =
-                      unit.status === 'impossible' ? '無理' : unit.status === 'vague' ? '曖昧' : '未確認';
+                      currentStatus === 'impossible' ? '無理' : currentStatus === 'vague' ? '曖昧'
+                      : currentStatus === 'ok' ? '分かった' : '未確認';
+                    const historyCount = (unit.reviewHistory || []).length;
                     return (
                       <div
                         key={entryKey}
@@ -480,7 +483,8 @@ export default function ReviewTab({
                               )}
                             </span>
                             <span className="shrink-0 text-[10px] font-black text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
-                              {statusLabel}
+                              {statusLabel}・期限 {dueAt.slice(5).replace('-', '/')}
+                              {historyCount > 0 ? `・履歴${historyCount}回` : ''}
                             </span>
                           </span>
                           {!revealed && (
@@ -513,9 +517,9 @@ export default function ReviewTab({
                                   key={st.value}
                                   type="button"
                                   disabled={!onUpdateProblemSmallUnits}
-                                  onClick={() => sortSmallUnit(problemId, unit.id, shownPrompt, st.value)}
+                                  onClick={() => sortSmallUnit(problemId, unit.id, shownPrompt, st.value, direction)}
                                   className={`rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
-                                    unit.status === st.value
+                                    currentStatus === st.value
                                       ? 'bg-slate-800 text-white'
                                       : 'bg-slate-100 text-slate-700'
                                   }`}

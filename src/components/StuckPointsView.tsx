@@ -25,7 +25,9 @@ import {
   buildImportedMistakeRecords,
   MISTAKE_KIND_LABELS,
   MISTAKE_RECORD_INSTRUCTION,
+  subjectMistakeCategoryDef,
   type MistakeKind,
+  type SubjectMistakeCategory,
   type MistakeRecord,
 } from '../lib/mistakeRecords';
 import {
@@ -382,6 +384,14 @@ export default function StuckPointsView({
   const kindCounts = useMemo(() => {
     const counts = new Map<MistakeKind, number>();
     for (const r of mistakeRecords) counts.set(r.kind, (counts.get(r.kind) || 0) + 1);
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [mistakeRecords]);
+
+  const subjectCategoryCounts = useMemo(() => {
+    const counts = new Map<SubjectMistakeCategory, number>();
+    for (const r of mistakeRecords) {
+      if (r.subjectCategory) counts.set(r.subjectCategory, (counts.get(r.subjectCategory) || 0) + 1);
+    }
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
   }, [mistakeRecords]);
 
@@ -1331,7 +1341,7 @@ export default function StuckPointsView({
         <textarea
           value={importText}
           onChange={(e) => setImportText(e.target.value)}
-          placeholder={'【ミス記録】\n問題：…\n出典：…\nミスの種類：…\n間違えたこと：…\n本当は：…\n合図：…\n分野：…'}
+          placeholder={'【ミス記録】\n問題：…\n出典：…\nミスの種類：…\n科目：…\n科目別分類：…\n間違えたこと：…\n本当は：…\n合図：…\n分野：…'}
           rows={7}
           className="w-full text-xs leading-relaxed border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-300"
         />
@@ -1381,6 +1391,11 @@ export default function StuckPointsView({
             {kindCounts.map(([kind, count]) => (
               <span key={kind} className="text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-100 px-1.5 py-0.1 rounded">
                 {MISTAKE_KIND_LABELS[kind]} {count}
+              </span>
+            ))}
+            {subjectCategoryCounts.map(([category, count]) => (
+              <span key={category} className="text-[9px] font-bold bg-teal-50 text-teal-700 border border-teal-100 px-1.5 py-0.1 rounded">
+                {subjectMistakeCategoryDef(category)?.subject}・{subjectMistakeCategoryDef(category)?.label} {count}
               </span>
             ))}
           </div>
