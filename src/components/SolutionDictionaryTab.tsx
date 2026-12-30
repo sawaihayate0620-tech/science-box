@@ -808,7 +808,7 @@ export default memo(function SolutionDictionaryTab({
             {/* Search Input Bar */}
             <SearchInputBar
               value={searchQuery}
-              placeholder="解法のタイトル、定石、式、タグで検索 (Enterで確定)..."
+              placeholder="手順メモのタイトル、見る所、条件、タグで検索 (Enterで確定)..."
               size="md"
               onSearch={handleExecuteSearch}
               onClear={handleClearSearch}
@@ -1671,52 +1671,52 @@ export default memo(function SolutionDictionaryTab({
                         >
                           <div className="space-y-1">
                             <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                              <span>📝 1. 典型的な問題文・式の形（数式KaTeX対応）:</span>
+                              <span>📝 1. 見る所と図の読み順（反応・図・対照・軸）:</span>
                             </label>
                             <textarea
                               value={slotOverview}
                               onChange={(e) => setSlotOverview(e.target.value)}
                               rows={3}
-                              placeholder="例: 反応式の係数比から、限界試薬の物質量に比例して生成物が決まる形"
+                              placeholder="例: 化学は反応の矢印と係数、生物は図の部位、物理は力と軸、地学は題・軸・凡例・単位から読む"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
 
                           <div className="space-y-1">
                             <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                              <span>💎 2. 解法定石・ステップ手順（アルゴリズム）:</span>
+                              <span>💎 2. 手順（落とし方）:</span>
                             </label>
                             <textarea
                               value={slotAlgorithm}
                               onChange={(e) => setSlotAlgorithm(e.target.value)}
                               rows={5}
-                              placeholder="例: 1. 反応式を書いて係数を確認する&#10;2. 与えられた量を物質量に直す&#10;3. 過不足を判定して限界試薬から生成量を求める"
+                              placeholder="例: 1. 見る所を確かめる&#10;2. 条件を切り分ける&#10;3. 手順・計算・論述を進める&#10;4. 単位・キーワード・軸を確認する"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
 
                           <div className="space-y-1">
                             <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                              <span>🌿 3. 出題タイプの分岐・場合分け（任意）:</span>
+                              <span>🌿 3. 条件で変わる所（適用条件・対照条件、任意）:</span>
                             </label>
                             <textarea
                               value={slotBranches}
                               onChange={(e) => setSlotBranches(e.target.value)}
                               rows={2}
-                              placeholder="例: 対照群と実験群で変えた条件が1つだけかを確認する"
+                              placeholder="例: 保存量が使える条件／対照で変えた条件が1つだけか／近似が使える範囲"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
 
                           <div className="space-y-1">
                             <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                              <span>⚠️ 4. 答案の減点防止チェック・落とし穴（任意）:</span>
+                              <span>⚠️ 4. 落とし方（任意）:</span>
                             </label>
                             <textarea
                               value={slotTraps}
                               onChange={(e) => setSlotTraps(e.target.value)}
                               rows={2}
-                              placeholder="例: 単位と有効数字を最後に揃える点に注意"
+                              placeholder="例: 限界試薬の見落とし／部位混同／力の落とし／軸の向きの読み違い"
                               className="w-full text-xs p-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono"
                             />
                           </div>
@@ -1761,7 +1761,7 @@ export default memo(function SolutionDictionaryTab({
                               value={editingDraft.content || ''}
                               onChange={(e) => handleUpdateDraft({ content: e.target.value })}
                               rows={14}
-                              placeholder="解法の定石、アルゴリズム、場合分け、答案作成の注意点をMarkdownとLaTeX数式（$...$, $$...$$）で記述してください"
+                              placeholder="見る所と図の読み順、手順、条件、落とし方をMarkdownとLaTeX数式（$...$, $$...$$）で記述してください"
                               className="w-full h-full min-h-[260px] p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all leading-relaxed custom-scrollbar resize-y"
                             />
                           </div>

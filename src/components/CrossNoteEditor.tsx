@@ -412,12 +412,12 @@ export function CrossNoteEditor({
                 <div className="flex flex-wrap items-center gap-1 pt-0.5">
                   <span className="text-[10px] font-extrabold text-blue-900/80">鉄則定型句:</span>
                   {[
-                    '1文字固定法（予選決勝）でスライスせよ',
-                    '文字を1つ消去して1変数関数に帰着せよ',
-                    '実験（n=1,2,3）して規則性を炙り出せ',
+                    '反応式の係数と物質量の表を先に置け',
+                    '過不足を判定して限界試薬から追え',
+                    '図の部位と用語を1対1で対応させよ',
                     '対照との差から言える範囲を切り分けよ',
                     '条件を図に書き、法則が使える条件を先に確かめろ',
-                    'グラフ・領域を図示して視覚化せよ',
+                    '題・軸・凡例・単位を読んでから図表に入れ',
                   ].map((chip) => (
                     <button
                       key={chip}

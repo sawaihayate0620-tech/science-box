@@ -569,7 +569,7 @@ function ProblemCardItemInternal({
           )}
         </div>
         
-        {/* Actions: 「単問演習」と「次にどうする」を表に出し、お気に入り・習得状況の切り替え・
+        {/* Actions: 「次にどうする」を表に出し、お気に入り・習得状況の切り替え・
             コピー・削除は「その他」メニューに集約（v161）。ミス記録を書くは
             「次にどうする」窓の中へ移した。お気に入り登録済みの印だけ表示専用で残す */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 order-2 @[560px]:order-none ml-auto" onClick={(e) => e.stopPropagation()}>
@@ -597,7 +597,7 @@ function ProblemCardItemInternal({
                   ? 'bg-indigo-50 border-indigo-300 text-indigo-700 hover:bg-indigo-100'
                   : 'bg-white hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-500 hover:text-indigo-700'
               }`}
-              title="この問題を次にどうするか決める（今すぐ単問演習／メモ・本番・単問の予約ボックス／復習ボックス／そのまま）"
+              title="この問題を次にどうするか決める（メモ・本番の予約ボックス／復習ボックス／そのまま）"
             >
               <ListPlus className="w-3.5 h-3.5" />
               <NextActionLabel problemId={prob.id} />

@@ -48,7 +48,6 @@ import {
   Folder,
   School,
   Heart,
-  Timer
 } from 'lucide-react';
 import { MathProblem, ProblemFolder, MasteryStatus } from '../types';
 import { parseProblemFields } from '../lib/tagUtils';
@@ -1128,19 +1127,6 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
         </div>
 
         <div className="flex items-center space-x-1.5 flex-shrink-0">
-          {/* Memo Exercise Button (Entry B) */}
-          {onStartMemoExerciseWithFilter && (
-            <button
-              type="button"
-              id="list-memo-exercise-header-btn"
-              onClick={() => onStartMemoExerciseWithFilter(currentMemoFilterSnapshot)}
-              className="text-[10px] px-2.5 py-0.8 rounded-lg font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-2xs transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
-              title="現在の検索・絞り込み条件を引き継いで15分・20分メモ演習を開始"
-            >
-              <Timer className="w-3 h-3 text-amber-200" />
-              <span>⏱️ この条件でメモ演習</span>
-            </button>
-          )}
 
           <button
             type="button"

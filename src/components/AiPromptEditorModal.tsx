@@ -65,7 +65,7 @@ const SECTION_METAS: SectionMeta[] = [
     key: 'principles',
     label: '2. 最優先の原則',
     badge: '指導原則',
-    description: '理科としての正確性、解法選択の可視化、効率性、再利用可能な学習の4原則',
+    description: '正確性、見る所の可視化、効率性、次に使える形で残す4原則',
   },
   {
     key: 'outputRules',
@@ -81,21 +81,21 @@ const SECTION_METAS: SectionMeta[] = [
   },
   {
     key: 'section2',
-    label: '2. 本番戦略と突破口',
+    label: '2. 見る所と落とし方',
     badge: '第2セクション',
-    description: '戦況分析・条件翻訳・解法選択フロー・典型悪手の警告',
+    description: '科目ごとの見る所・条件の切り分け・落とし方・進め方と時間',
   },
   {
     key: 'section3',
-    label: '3. 合格者の脳内実況 ★',
+    label: '3. 読み取りの実況 ★',
     badge: '第3セクション (核心)',
-    description: '初見時の第一印象・試行錯誤・解法選択理由・計算目的・小手調べ・検算など最重要セクション',
+    description: '合図→見る所→条件→落とし方→次に見る合図の順番を再現する最重要セクション',
   },
   {
     key: 'section4',
-    label: '4. 別解研究と1分検算',
+    label: '4. 別の見方と1分検算',
     badge: '第4セクション',
-    description: '別角度のアプローチ・本番での優先度・1分でできる検算ルーティン',
+    description: '条件で選び分けられる別の見方と、科目ごとの1分検算',
   },
   {
     key: 'section5',
@@ -105,9 +105,9 @@ const SECTION_METAS: SectionMeta[] = [
   },
   {
     key: 'section6',
-    label: '6. 抽象化メタ解法ルール',
+    label: '6. 次に見る合図（型メモ候補）',
     badge: '第6セクション',
-    description: '初見問題でも使い回せるIf-Then形式の普遍的思考フレームワーク抽出',
+    description: '合図→見る所→落とし方→次に見る合図の形で型メモ候補を残す',
   },
   {
     key: 'mathRules',

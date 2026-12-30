@@ -10,7 +10,6 @@ import {
   Copy,
   Brain,
   Zap,
-  RotateCcw,
   ChevronUp,
   ChevronDown,
   X,
@@ -38,7 +37,6 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
     updateMemo,
     toggleMastered,
     deleteMemo,
-    resetToInitial,
     reorderMemos,
   } = hook || localHook;
 
@@ -265,19 +263,6 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
               <span>一括登録</span>
             </button>
 
-            <button
-              type="button"
-              onClick={async () => {
-                if (await confirmDialog('初期サンプル例を再読み込みしますか？')) {
-                  resetToInitial();
-                }
-              }}
-              className="text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
-              title="初期サンプルに戻す"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">初期例を復元</span>
-            </button>
           </div>
         </div>
 

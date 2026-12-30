@@ -136,7 +136,7 @@ export function HeuristicCardFormModal({
 
   // 思考補助テンプレートの挿入
   const handleInsertThinkingTemplate = () => {
-    const template = `【どんな場面で使うか（サイン）】\n・\n\n【何を判断・操作するか（初手）】\n・\n\n【落とし穴・注意点】\n・\n`;
+    const template = `【合図】\n・\n\n【見る所（反応・図・対照・軸）】\n・\n\n【落とし方】\n・\n\n【次に見る合図】\n・\n`;
     if (!content.trim()) {
       setContent(template);
     } else {
@@ -315,15 +315,15 @@ export function HeuristicCardFormModal({
             {/* 思考補助 & 数式クイックバー */}
             {activeTab === 'edit' && (
               <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/80 rounded-xl text-xs">
-                {/* 思考回路テンプレート挿入 */}
+                {/* 型メモの雛形挿入 */}
                 <button
                   type="button"
                   onClick={handleInsertThinkingTemplate}
                   className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-[11px] shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
-                  title="思考回路の言語化テンプレートを挿入"
+                  title="型メモの雛形（合図→見る所→落とし方→次に見る合図）を挿入"
                 >
                   <Lightbulb className="w-3 h-3 text-cyan-200" />
-                  <span>思考回路テンプレート</span>
+                  <span>型メモの雛形</span>
                 </button>
 
                 <div className="h-4 w-[1px] bg-slate-300 mx-1 hidden sm:block" />

@@ -48,7 +48,6 @@ import {
   ChevronsUp,
   ChevronsDown,
   GripVertical,
-  Timer,
   RefreshCcw,
   School
 } from 'lucide-react';
@@ -230,7 +229,6 @@ export default memo(function ProblemCatalogTab({
   onDeleteFolder,
   onReorderFolders,
   onOpenRandomQuiz,
-  onStartMemoExerciseWithFilter,
   onCreateNewProblem,
   onOpenDataManagement,
   onOpenExternalAiImport,
@@ -1312,21 +1310,6 @@ export default memo(function ProblemCatalogTab({
   const inCardWindow = (index: number) => index >= cardWindow.start && index < cardWindow.end;
 
   // Memo exercise starter passing current catalog filters (Entry B)
-  const handleStartMemoExerciseFromCatalog = useCallback(() => {
-    if (!onStartMemoExerciseWithFilter) return;
-    const filterSnapshot: MemoExerciseFilterOptions = {
-      keyword: appliedSearchTerm,
-      tags: selectedFields,
-      tagMatchMode: fieldMatchMode,
-      folderIds: selectedFolderIds,
-      masteryFilter: filterMastery,
-      onlyWeak: onlyWeak,
-      onlyFavorites: onlyFavorite,
-      memoFilter: 'all',
-      excludeMemoDone: false,
-    };
-    onStartMemoExerciseWithFilter(filterSnapshot);
-  }, [onStartMemoExerciseWithFilter, appliedSearchTerm, selectedFields, fieldMatchMode, selectedFolderIds, filterMastery, onlyWeak, onlyFavorite]);
 
   // Multi-selection handlers
   const handleToggleSelectProblem = useCallback((id: string) => {
@@ -2901,20 +2884,6 @@ export default memo(function ProblemCatalogTab({
 
 
               <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100">
-                  {/* Start Memo Exercise Button (Entry B) */}
-                  {onStartMemoExerciseWithFilter && (
-                    <button
-                      type="button"
-                      id="catalog-memo-exercise-btn"
-                      onClick={handleStartMemoExerciseFromCatalog}
-                      className="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-all flex items-center space-x-1 cursor-pointer active:scale-95 shrink-0"
-                      title="現在の絞り込み条件（キーワード・分野・フォルダ等）を引き継いで15分・20分メモ演習を開始"
-                    >
-                      <Timer className="w-3.5 h-3.5 text-amber-700" />
-                      <span className="hidden sm:inline">⏱️ この条件でメモ演習</span>
-                      <span className="sm:hidden">⏱️ 演習</span>
-                    </button>
-                  )}
                 {/* Dynamic Filter/Folder/Search Markdown Export Button */}
                 <button
                   type="button"

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Crosshair, ListPlus, NotebookPen, Play, RefreshCcw, Swords, Target, X } from 'lucide-react';
+import { BookOpen, Crosshair, ListPlus, NotebookPen, RefreshCcw, Swords, Target, X } from 'lucide-react';
 import type { MathProblem, MasteryStatus } from '../types';
 import { extractEffectiveProblemText } from '../lib/problemUtils';
 import { getMasteryStatus, MASTERY_CONFIGS } from '../lib/masteryUtils';
@@ -21,7 +21,7 @@ interface NextActionDialogProps {
   onRemoveMemo: () => void;
   onAddExam: () => void;
   onRemoveExam: () => void;
-  /** 今すぐ単問演習を始める（成功したら窓を閉じるのは呼び出し側） */
+  /** 旧形式の単問演習入口用（理科版では窓に出さない。データ互換のため残す） */
   onStartSingle?: () => void;
   onAddSingle?: () => void;
   onRemoveSingle?: () => void;
@@ -57,16 +57,12 @@ export default function NextActionDialog({
   problem,
   inMemoBox,
   inExamBox,
-  inSingleBox = false,
   inReviewBox,
   reviewReason = '',
   onAddMemo,
   onRemoveMemo,
   onAddExam,
   onRemoveExam,
-  onStartSingle,
-  onAddSingle,
-  onRemoveSingle,
   onAddReview,
   onRemoveReview,
   onWriteMistakeRecord,
@@ -121,7 +117,7 @@ export default function NextActionDialog({
             </h3>
             <p className="text-xs font-bold text-slate-500 mt-1 truncate">{problem.title || '（タイトルなし）'}</p>
             <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              行き先を選んでください。「今すぐ単問演習」はその場で始まります。予約ボックスに入れた問題は、演習のタブから取りに行くまで演習には入りません。
+              行き先を選んでください。予約ボックスに入れた問題は、演習のタブから取りに行くまで演習には入りません。
             </p>
           </div>
           <button
@@ -141,49 +137,6 @@ export default function NextActionDialog({
             </div>
           )}
 
-          {/* 今すぐ単問演習＋単問予約（一番上） */}
-          {(onStartSingle || onAddSingle) && (
-            <div className="rounded-xl border border-violet-200 bg-violet-50/60 px-3.5 py-3 space-y-2">
-              <div className="flex items-center gap-1.5 font-extrabold text-sm text-slate-800">
-                <Play className="w-4 h-4 text-violet-600" />
-                単問演習
-              </div>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
-                この問題1問だけで演習します。初期は答案まで・20分で、タイマーは自動では始まりません。
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {onStartSingle && (
-                  <button
-                    type="button"
-                    onClick={onStartSingle}
-                    className={`${addBtnClass} bg-violet-600 hover:bg-violet-700`}
-                    data-testid="next-action-single-start"
-                  >
-                    今すぐ単問演習
-                  </button>
-                )}
-                {inSingleBox ? (
-                  <>
-                    <span className={inClass} data-testid="next-action-single-in">単問演習の予約ボックスに入ってる</span>
-                    {onRemoveSingle && (
-                      <button type="button" onClick={onRemoveSingle} className={removeBtnClass} data-testid="next-action-single-remove">
-                        外す
-                      </button>
-                    )}
-                  </>
-                ) : onAddSingle ? (
-                  <button
-                    type="button"
-                    onClick={onAddSingle}
-                    className="px-3.5 py-2 rounded-lg bg-white border border-violet-300 text-violet-700 text-xs font-extrabold cursor-pointer active:scale-95"
-                    data-testid="next-action-single-add"
-                  >
-                    単問演習の予約ボックスに入れる
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          )}
 
           {/* メモ演習に回す */}
           <div className="rounded-xl border border-slate-200 px-3.5 py-3 space-y-2">
