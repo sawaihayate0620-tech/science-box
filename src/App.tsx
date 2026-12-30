@@ -189,7 +189,10 @@ import {
   generateAgentTasks,
   reconcileAgentTasks,
   toExplanationInboxItem,
+  sanitizeProposalFigureRect,
+  smallUnitProposalFingerprint,
   type AgentTaskKind,
+  type ProposalFigureRect,
 } from './lib/agentInbox';
 import { useStuckMemos } from './hooks/useStuckMemos';
 import { useOwnReview } from './hooks/useOwnReview';
@@ -239,6 +242,7 @@ import ProblemFullscreenModal from './components/ProblemFullscreenModal';
 import RandomQuizConfigModal from './components/RandomQuizConfigModal';
 import InsightMemoSection from './components/InsightMemoSection';
 import SmallUnitsSection from './components/SmallUnitsSection';
+import BioDiscourseShelf from './components/BioDiscourseShelf';
 import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
@@ -879,6 +883,7 @@ export default function App() {
     handleUpdateProblemDecision,
     handleUpdateProblemSimilar,
     handleUpdateProblemSmallUnits,
+    handleUpdateProblemDiscourseSubmissions,
     handleUpdateProblemFigureAnnotations,
     handleUpdateProblemAnswerFigure,
     handleCycleMasteryStatus,
@@ -1781,7 +1786,8 @@ export default function App() {
     async (
       proposalId: string,
       mode?: 'overwrite' | 'asNew',
-      ctx?: { problems: MathProblem[]; crossNotes: CrossProblemNote[] }
+      ctx?: { problems: MathProblem[]; crossNotes: CrossProblemNote[] },
+      adjustedRect?: ProposalFigureRect
     ): Promise<{ problems: MathProblem[]; crossNotes: CrossProblemNote[] } | undefined> => {
       const curProblems = ctx?.problems ?? problems;
       const curCrossNotes = ctx?.crossNotes ?? crossNotes;
@@ -1990,6 +1996,63 @@ export default function App() {
         agentInboxHook.setProposalStatus(proposal.id, 'applied', {
           appliedProblemId: result.problem.id,
         });
+        return done(nextProblems);
+      }
+      if (proposal.kind === 'small-unit' && proposal.problemId && proposal.unitPrompt && proposal.unitAnswer) {
+        const target = curProblems.find((pr) => pr.id === proposal.problemId);
+        if (!target) {
+          agentInboxHook.setProposalStatus(proposal.id, 'error', {
+            errorReason: '素材が見つかりません',
+          });
+          return done();
+        }
+        const unitId = `unit_${proposal.id}`;
+        const fingerprint = proposal.unitFingerprint || smallUnitProposalFingerprint(proposal);
+        const already = (target.smallUnits || []).some(
+          (u) => !u.deletedAt && (u.id === unitId ||
+            smallUnitProposalFingerprint({ problemId: target.id, unitPrompt: u.prompt, unitAnswer: u.answer }) === fingerprint),
+        );
+        if (already) {
+          // 承認済み単位は上書きしない
+          agentInboxHook.setProposalStatus(proposal.id, 'duplicate', {
+            duplicateProblemId: target.id,
+            duplicateTitle: target.title,
+          });
+          return done();
+        }
+        const now = new Date().toISOString();
+        const rect = sanitizeProposalFigureRect(adjustedRect) || proposal.figureRect;
+        const nextProblem: MathProblem = {
+          ...target,
+          smallUnits: [
+            ...(target.smallUnits || []),
+            {
+              id: unitId,
+              parentProblemId: target.id,
+              prompt: proposal.unitPrompt,
+              answer: proposal.unitAnswer,
+              trap: proposal.unitTrap || '',
+              status: 'unseen' as const,
+              ...(proposal.unitSubject ? { subject: proposal.unitSubject } : {}),
+              ...(proposal.unitKind ? { kind: proposal.unitKind } : {}),
+              ...(proposal.unitDirection ? { direction: proposal.unitDirection } : {}),
+              createdAt: now,
+              updatedAt: now,
+            },
+          ],
+          ...(rect
+            ? {
+                figureMasks: [
+                  ...(target.figureMasks || []),
+                  { id: `mask_${proposal.id}`, ...rect, createdAt: now, updatedAt: now },
+                ],
+              }
+            : {}),
+          updatedAt: now,
+        };
+        const nextProblems = curProblems.map((pr) => (pr.id === target.id ? nextProblem : pr));
+        problemsState.saveProblems(nextProblems);
+        agentInboxHook.setProposalStatus(proposal.id, 'applied', { appliedProblemId: target.id });
         return done(nextProblems);
       }
       if (proposal.kind === 'review' && proposal.recordId && proposal.body) {
@@ -5122,6 +5185,7 @@ export default function App() {
                 </div>
 
                 <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
+                <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} />
 
                 {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
                 <SelectedMistakesSection
@@ -6174,7 +6238,7 @@ export default function App() {
           <AgentProposalInbox
             open={agentProposalInboxOpen}
             proposals={agentInboxHook.inboxDoc?.proposals || []}
-            onApprove={(id) => void handleApproveAgentProposal(id)}
+            onApprove={(id, rect) => void handleApproveAgentProposal(id, undefined, undefined, rect)}
             onOverwrite={(id) => void handleApproveAgentProposal(id, 'overwrite')}
             onApproveAsNew={(id) => void handleApproveAgentProposal(id, 'asNew')}
             onApproveMany={(ids) => void handleApproveAgentProposals(ids)}

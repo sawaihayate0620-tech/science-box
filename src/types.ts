@@ -132,6 +132,10 @@ export interface SubjectPayload {
   control?: string;       // 対照
   difference?: string;    // 対照との差（実験単位の裏）
   discourseKeywords?: string; // 論述キーワード（実験・論述単位の裏）
+  skeleton?: string;         // 論述の骨組み（順序のある短い句）
+  scoringPoints?: string;    // 採点観点
+  modelAnswer?: string;      // 模範解答（裏の最後に畳む）
+  charLimit?: string;        // 字数（例: 120字以内）
   // 物理
   law?: string;           // 法則
   applicability?: string; // 適用条件
@@ -158,6 +162,24 @@ export interface SmallUnit {
   subjectPayload?: SubjectPayload;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string;
+}
+
+/**
+ * 生物の論述問題への提出記録（v15）。知識カードの仕分けとは別の棚で回す。
+ * AIフィードバックは候補箱の提案とは分け、本人の答案へのコメントとして
+ * ここに積む（承認済み単位は書き換えない）。削除は時刻付きの印。
+ */
+export interface DiscourseSubmission {
+  id: string;
+  answerText: string;
+  submittedAt: string;
+  /** 言えなかった・落とした論述キーワード（因果を含む短い句） */
+  missedKeywords?: string[];
+  /** AIフィードバック（本人の答案へのコメント。候補箱とは別） */
+  aiFeedback?: string;
+  feedbackAt?: string;
+  updatedAt?: string;
   deletedAt?: string;
 }
 
@@ -208,6 +230,8 @@ export interface MathProblem {
   answerFigureFile?: FilePayload | null;
   /** answerFigureFile の最終変更時刻。同期合体はこの時刻で新しい方を取る（消去も伝わる） */
   answerFigureUpdatedAt?: string;
+  /** 生物の論述提出記録（旧データには無い） */
+  discourseSubmissions?: DiscourseSubmission[];
 }
 
 /** AI添削（Google AI Studio）の結果を問題ごとに切り分けたセクション */
