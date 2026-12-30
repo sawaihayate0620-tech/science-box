@@ -104,7 +104,7 @@ export default function ReservationBox({
           <button
             type="button"
             onClick={startRanking}
-            className="ml-auto px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
+            className="ml-auto px-3 py-1.5 min-h-[44px] rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
             data-testid={`${testidPrefix}-rank-start`}
           >
             順位を付ける
@@ -123,7 +123,7 @@ export default function ReservationBox({
             <button
               type="button"
               onClick={confirmRanking}
-              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-black cursor-pointer active:scale-95"
+              className="px-4 py-2 min-h-[44px] rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-black cursor-pointer active:scale-95"
               data-testid={`${testidPrefix}-rank-confirm`}
             >
               確定（{draftOrder.length}問に順位）
@@ -131,7 +131,7 @@ export default function ReservationBox({
             <button
               type="button"
               onClick={() => { setRanking(false); setShowAll(false); }}
-              className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-black cursor-pointer active:scale-95"
+              className="px-4 py-2 min-h-[44px] rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-black cursor-pointer active:scale-95"
               data-testid={`${testidPrefix}-rank-cancel`}
             >
               やめる
@@ -183,7 +183,7 @@ export default function ReservationBox({
                   onClick={() =>
                     ranking ? toggleRank(it.id) : setExpandedId(isOpen ? null : it.id)
                   }
-                  className="flex-1 min-w-0 flex items-center gap-1 text-left cursor-pointer"
+                  className="flex-1 min-w-0 min-h-[44px] flex items-center gap-1 text-left cursor-pointer"
                   data-testid={`${testidPrefix}-toggle-${it.id}`}
                   aria-expanded={isOpen}
                   title={ranking ? 'タップで順位を付ける／外す' : 'タップで問題文を表示'}
@@ -209,7 +209,7 @@ export default function ReservationBox({
                   type="button"
                   onClick={() => onTake(it)}
                   disabled={!canTake}
-                  className={`px-3 py-1.5 rounded-lg text-white text-[11px] font-black cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-default ${takeBtnClass}`}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg text-white text-[11px] font-black cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-default ${takeBtnClass}`}
                   data-testid={`${testidPrefix}-take-${it.id}`}
                 >
                   {takeLabel}
@@ -217,7 +217,7 @@ export default function ReservationBox({
                 <button
                   type="button"
                   onClick={() => onRemove(it.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 text-[11px] font-bold cursor-pointer active:scale-95 flex items-center gap-1"
+                  className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 text-[11px] font-bold cursor-pointer active:scale-95 flex items-center gap-1"
                   data-testid={`${testidPrefix}-remove-${it.id}`}
                   title="予約ボックスから外す"
                 >
@@ -259,7 +259,7 @@ export default function ReservationBox({
               }}
               aria-expanded={showAll}
               data-testid={`${testidPrefix}-show-all`}
-              className="w-full min-h-[40px] flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-black cursor-pointer active:scale-[0.99]"
+              className="w-full min-h-[44px] flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-black cursor-pointer active:scale-[0.99]"
             >
               {showAll ? (
                 <>

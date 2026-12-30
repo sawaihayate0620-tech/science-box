@@ -549,13 +549,13 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
           {apiMode && (
             <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50/60 px-3 py-3" data-testid="exam-api-panel">
               <div className="text-xs font-black text-slate-800">
-                {effectiveIntakeKind === 'memo' ? 'APIでメモ評価する' : 'APIで採点する'}
+                {effectiveIntakeKind === 'memo' ? 'APIで設計図評価する' : 'APIで採点する'}
                 <span className="ml-2 text-[10px] font-bold text-slate-500">
                   今日の使用 {apiUsageToday} / {EXAM_GRADING_API_DAILY_LIMIT}回（目安・太平洋時間0時リセット）
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 leading-relaxed">
-                下で{effectiveIntakeKind === 'memo' ? 'メモ' : '答案'}写真を選んでから送信してください。指示文と問題データはアプリから自動で送ります。
+                下で{effectiveIntakeKind === 'memo' ? '設計図' : '答案'}写真を選んでから送信してください。指示文と問題データはアプリから自動で送ります。
                 無料枠では送った内容がGoogleの製品改善に使われる条件が付きます。
               </p>
               {!hasApiKey ? (
@@ -582,7 +582,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
                       {isApiSending
                         ? `${effectiveIntakeKind === 'memo' ? '評価中' : '採点中'}… ${apiElapsedSec}秒`
                         : effectiveIntakeKind === 'memo'
-                          ? 'APIでメモ評価する'
+                          ? 'APIで設計図評価する'
                           : 'APIで採点する'}
                     </span>
                   </button>
@@ -607,7 +607,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
               <div className="text-xs font-black text-slate-700">取り込む内容</div>
               <div className="flex flex-wrap gap-1.5">
                 {([
-                  ['memo', 'メモ評価'],
+                  ['memo', '設計図評価'],
                   ['grading', '答案採点'],
                   ['mixed', '自動判定'],
                 ] as const).map(([value, label]) => (
@@ -627,7 +627,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
                 ))}
               </div>
               <p className="text-[11px] text-slate-500">
-                点数が読めない答案採点を取り込み直す時は「答案採点」を選んでください。メモ評価は消えません。
+                点数が読めない答案採点を取り込み直す時は「答案採点」を選んでください。設計図評価は消えません。
               </p>
             </div>
           )}
@@ -654,7 +654,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
             {preview && (
               <div className="text-[11px] font-bold text-rose-700">
                 取り込みプレビュー: セクション {preview.sections.length}件
-                {preview.overallText && effectiveIntakeKind === 'memo' ? (isSingle ? ' / メモ評価のまとめあり' : ' / メモ評価のまとめあり（メモの保管庫に分けて保存します）') : ''}
+                {preview.overallText && effectiveIntakeKind === 'memo' ? (isSingle ? ' / 設計図評価のまとめあり' : ' / 設計図評価のまとめあり（設計図の記録に分けて保存します）') : ''}
                 {preview.overallText && effectiveIntakeKind === 'overall' ? ' / 全体講評として保存します' : ''}
                 {preview.overallText && effectiveIntakeKind === 'mixed' ? ' / まとめ・講評あり' : ''}
                 {preview.sections.map((s, i) =>
@@ -709,7 +709,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
             <div className="text-[11px] text-slate-500">
               選んだ写真は自動で白黒・長辺1600pxに圧縮して保存します（1枚 約150KB目安）。この画面への貼り付け（Ctrl/⌘+V）でも追加できます。
               {!isSingle && effectiveIntakeKind === 'memo' && existingMemoRecord && existingMemoRecord.media.length > 0
-                ? `メモの保管庫の記録には既に${existingMemoRecord.media.length}枚の写真が保存されています。ここで選んだ写真は追加されます。`
+                ? `設計図の記録には既に${existingMemoRecord.media.length}枚の写真が保存されています。ここで選んだ写真は追加されます。`
                 : existingRecord && existingRecord.media.length > 0
                   ? `この回には既に${existingRecord.media.length}枚の写真が保存されています。ここで選んだ写真は追加されます。`
                   : ''}

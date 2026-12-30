@@ -198,7 +198,7 @@ function CategoryWeightSliderCard({
           type="button"
           onClick={() => handleStep(-0.1)}
           disabled={weight <= 0}
-          className="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
           title="-0.1"
           aria-label="-0.1"
         >
@@ -221,7 +221,7 @@ function CategoryWeightSliderCard({
           type="button"
           onClick={() => handleStep(0.1)}
           disabled={weight >= 10}
-          className="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
           title="+0.1"
           aria-label="+0.1"
         >
@@ -235,7 +235,7 @@ function CategoryWeightSliderCard({
           <button
             type="button"
             onClick={() => onWeightChange(priority, 0)}
-            className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold transition-all cursor-pointer ${
               weight === 0
                 ? 'bg-rose-600 text-white font-black'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -246,7 +246,7 @@ function CategoryWeightSliderCard({
           <button
             type="button"
             onClick={() => onWeightChange(priority, 1.0)}
-            className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold transition-all cursor-pointer ${
               Math.abs(weight - 1.0) < 0.05
                 ? 'bg-amber-600 text-white font-black'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -257,7 +257,7 @@ function CategoryWeightSliderCard({
           <button
             type="button"
             onClick={() => onWeightChange(priority, 2.5)}
-            className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold transition-all cursor-pointer ${
               Math.abs(weight - 2.5) < 0.05
                 ? 'bg-amber-600 text-white font-black'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -270,7 +270,7 @@ function CategoryWeightSliderCard({
         <button
           type="button"
           onClick={() => onWeightChange(priority, referenceWeight)}
-          className="px-1.5 py-0.5 rounded font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-all cursor-pointer truncate"
+          className="px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-all cursor-pointer truncate"
           title={`${referenceLabel} (${referenceWeight.toFixed(1)}) に復元`}
         >
           {referenceLabel}
@@ -1170,7 +1170,7 @@ export default function MemoExerciseTab({
           <button
             type="button"
             onClick={() => setIsPromptModalOpen(true)}
-            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition-all cursor-pointer backdrop-blur-xs border border-white/20 active:scale-95 shadow-2xs shrink-0"
+            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition-all cursor-pointer backdrop-blur-xs border border-white/20 active:scale-95 shadow-2xs shrink-0"
             title="Google AI Studio添削用のSystem Instruction（4種類）を開いて確認・コピーします"
           >
             <Bot className="w-3.5 h-3.5 text-amber-200" />
@@ -1186,7 +1186,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => handleSelectDuration(3)}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
                     timerDurationMinutes === 3
                       ? 'bg-white text-amber-950 font-black shadow-2xs'
                       : 'text-amber-100 hover:text-white'
@@ -1198,7 +1198,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => handleSelectDuration(15)}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
                     timerDurationMinutes === 15
                       ? 'bg-white text-amber-950 font-black shadow-2xs'
                       : 'text-amber-100 hover:text-white'
@@ -1210,7 +1210,7 @@ export default function MemoExerciseTab({
                 <button
                   type="button"
                   onClick={() => handleSelectDuration(20)}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
                     timerDurationMinutes === 20
                       ? 'bg-white text-amber-950 font-black shadow-2xs'
                       : 'text-amber-100 hover:text-white'
@@ -1783,7 +1783,7 @@ export default function MemoExerciseTab({
             <button
               type="button"
               onClick={handleToggleAllPreExpanded}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 ${
+              className={`px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 ${
                 isAllPreExpanded
                   ? 'bg-blue-600 border-blue-600 text-white font-black shadow-2xs'
                   : 'bg-white border-blue-200 text-blue-700 hover:bg-blue-50'
@@ -2402,7 +2402,7 @@ export default function MemoExerciseTab({
                             onCycleMasteryStatus?.(problem.id);
                           }}
                           onPointerDown={(e) => e.stopPropagation()}
-                          className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded border flex items-center gap-0.5 transition-all cursor-pointer shadow-2xs active:scale-95 touch-manipulation ${MASTERY_CONFIGS[curMastery].badgeClass}`}
+                          className={`text-[10px] font-extrabold px-2.5 py-1.5 min-h-[44px] rounded border flex items-center gap-0.5 transition-all cursor-pointer shadow-2xs active:scale-95 touch-manipulation ${MASTERY_CONFIGS[curMastery].badgeClass}`}
                           title={`現在の習得状況: ${MASTERY_CONFIGS[curMastery].label}（タップで切り替え）`}
                         >
                           <span className="font-mono font-black">{MASTERY_CONFIGS[curMastery].symbol}</span>
@@ -2585,7 +2585,7 @@ export default function MemoExerciseTab({
                                     onSetMasteryStatus?.(problem.id, st);
                                   }}
                                   onPointerDown={(e) => e.stopPropagation()}
-                                  className={`px-2 sm:px-2.5 py-1.5 text-xs rounded-lg font-bold transition-all flex flex-1 justify-center whitespace-nowrap items-center gap-1 cursor-pointer active:scale-95 touch-manipulation ${
+                                  className={`px-2 sm:px-2.5 py-1.5 min-h-[44px] text-xs rounded-lg font-bold transition-all flex flex-1 justify-center whitespace-nowrap items-center gap-1 cursor-pointer active:scale-95 touch-manipulation ${
                                     isCurrent
                                       ? cfg.activePillClass
                                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'

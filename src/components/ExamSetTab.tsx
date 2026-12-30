@@ -204,7 +204,7 @@ function CategoryWeightSliderCard({
           type="button"
           onClick={() => handleStep(-0.1)}
           disabled={weight <= 0}
-          className="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
           title="-0.1"
           aria-label="-0.1"
         >
@@ -227,7 +227,7 @@ function CategoryWeightSliderCard({
           type="button"
           onClick={() => handleStep(0.1)}
           disabled={weight >= 10}
-          className="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-slate-700 text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0 cursor-pointer"
           title="+0.1"
           aria-label="+0.1"
         >
@@ -241,7 +241,7 @@ function CategoryWeightSliderCard({
           <button
             type="button"
             onClick={() => onWeightChange(priority, 0)}
-            className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold transition-all cursor-pointer ${
               weight === 0
                 ? 'bg-rose-600 text-white font-black'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -252,7 +252,7 @@ function CategoryWeightSliderCard({
           <button
             type="button"
             onClick={() => onWeightChange(priority, 1.0)}
-            className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold transition-all cursor-pointer ${
               Math.abs(weight - 1.0) < 0.05
                 ? 'bg-amber-600 text-white font-black'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -263,7 +263,7 @@ function CategoryWeightSliderCard({
           <button
             type="button"
             onClick={() => onWeightChange(priority, 2.5)}
-            className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold transition-all cursor-pointer ${
               Math.abs(weight - 2.5) < 0.05
                 ? 'bg-amber-600 text-white font-black'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -276,7 +276,7 @@ function CategoryWeightSliderCard({
         <button
           type="button"
           onClick={() => onWeightChange(priority, referenceWeight)}
-          className="px-1.5 py-0.5 rounded font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-all cursor-pointer truncate"
+          className="px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-all cursor-pointer truncate"
           title={`${referenceLabel} (${referenceWeight.toFixed(1)}) に復元`}
         >
           {referenceLabel}
@@ -996,7 +996,7 @@ export default function ExamSetTab({
                 <button
                   type="button"
                   onClick={handleResetTimer}
-                  className="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                  className="px-3.5 py-1.5 min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>リセット</span>
@@ -1135,7 +1135,7 @@ export default function ExamSetTab({
           <button
             type="button"
             onClick={() => setIsFilterPanelOpen((prev) => !prev)}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 min-h-[44px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <Filter className="w-3.5 h-3.5 text-slate-500" />
             <span>{isFilterPanelOpen ? '条件設定を閉じる' : '条件設定を開く'}</span>
@@ -1349,7 +1349,7 @@ export default function ExamSetTab({
           <button
             type="button"
             onClick={() => setIsWeightsSettingsOpen((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 ${
+            className={`px-2.5 py-1.5 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 ${
               isWeightsSettingsOpen
                 ? 'bg-amber-100 border-amber-300 text-amber-900 shadow-2xs font-extrabold'
                 : isAllWeightsZero
@@ -1681,7 +1681,7 @@ export default function ExamSetTab({
                         <button
                           type="button"
                           onClick={() => handleSwapProblem(problem.id, idx)}
-                          className="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1.5 min-h-[44px] rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1"
                           title="この1問だけを入れ替える。予約ボックスに問題があれば、そこから入ります"
                         >
                           <Shuffle className="w-3.5 h-3.5" />
