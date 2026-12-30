@@ -1,5 +1,5 @@
 import type { MathProblem } from '../types';
-import { MISTAKE_KIND_LABELS, type MistakeRecord } from './mistakeRecords';
+import { MISTAKE_KIND_LABELS, subjectMistakeCategoryDef, type MistakeRecord } from './mistakeRecords';
 import {
   groupSelectedMistakesByProblem,
   selectedMistakeSectionLabel,
@@ -93,6 +93,9 @@ function buildProblemMaterial(
     lines.push('実戦ミス記録：');
     for (const r of imported) {
       const parts = [`種類：${MISTAKE_KIND_LABELS[r.kind]}`];
+      if (r.subjectCategory) {
+        parts.push(`科目別分類：${r.subject || subjectMistakeCategoryDef(r.subjectCategory)?.subject}・${subjectMistakeCategoryDef(r.subjectCategory)?.label}`);
+      }
       if (r.whatWrong) parts.push(`間違えたこと：${r.whatWrong}`);
       if (r.shouldHave) parts.push(`本当は：${r.shouldHave}`);
       if (r.relatedSignals.length > 0) parts.push(`合図：${r.relatedSignals.join('、')}`);

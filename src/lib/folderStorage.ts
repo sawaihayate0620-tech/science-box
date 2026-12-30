@@ -12,36 +12,8 @@ const STORE_FOLDERS = 'folders';
 const LOCAL_STORAGE_KEY_FOLDERS = 'science_math_problem_folders';
 const LOCAL_STORAGE_KEY_INITIALIZED = 'science_folders_initialized';
 
-// Initial default folders for high school / university exam prep
-export const INITIAL_FOLDERS: ProblemFolder[] = [
-  {
-    id: 'folder_hokudai',
-    name: '北大理系・二次試験対策',
-    color: 'blue',
-    description: '北海道大学を中心とした難関国公立の記述対策問題集',
-    createdAt: '2026-06-01T00:00:00.000Z',
-    updatedAt: '2026-06-01T00:00:00.000Z',
-    order: 0,
-  },
-  {
-    id: 'folder_weakness',
-    name: '要復習・弱点克服',
-    color: 'rose',
-    description: '初手で方針が立たなかった問題や要見直しの重要問題',
-    createdAt: '2026-06-01T00:00:00.000Z',
-    updatedAt: '2026-06-01T00:00:00.000Z',
-    order: 1,
-  },
-  {
-    id: 'folder_chemistry',
-    name: '化学・反応と計算特訓',
-    color: 'emerald',
-    description: '頻出の反応計算・物質量・単位処理の問題',
-    createdAt: '2026-06-01T00:00:00.000Z',
-    updatedAt: '2026-06-01T00:00:00.000Z',
-    order: 2,
-  },
-];
+// 空開始（理科の箱）：初期フォルダは置かない。科目の棚は素材一覧側で出す。
+export const INITIAL_FOLDERS: ProblemFolder[] = [];
 
 let dbInstance: IDBDatabase | null = null;
 
@@ -223,7 +195,7 @@ export async function loadFolders(): Promise<ProblemFolder[]> {
 
     if (idbFolders && idbFolders.length > 0) {
       const isPurelySampleFolders = idbFolders.every((f) =>
-        f.id === 'folder_hokudai' || f.id === 'folder_weakness' || f.id === 'folder_calculus'
+        f.id === 'folder_hokudai' || f.id === 'folder_weakness' || f.id === 'folder_calculus' || f.id === 'folder_chemistry'
       );
       if (isPurelySampleFolders) {
         saveFolders([]).catch(console.error);
@@ -231,7 +203,7 @@ export async function loadFolders(): Promise<ProblemFolder[]> {
       }
       // 実フォルダがある環境ではサンプルはゾンビなので読み込み時に取り除く
       const realFolders = idbFolders.filter(
-        (f) => f.id !== 'folder_hokudai' && f.id !== 'folder_weakness' && f.id !== 'folder_calculus'
+        (f) => f.id !== 'folder_hokudai' && f.id !== 'folder_weakness' && f.id !== 'folder_calculus' && f.id !== 'folder_chemistry'
       );
       const sorted = sortFoldersByOrder(realFolders);
       syncFoldersToLocalStorage(sorted);
@@ -245,7 +217,7 @@ export async function loadFolders(): Promise<ProblemFolder[]> {
   const localFolders = readFoldersFromLocalStorage();
   if (localFolders && localFolders.length > 0) {
     const isPurelySampleFolders = localFolders.every((f) =>
-      f.id === 'folder_hokudai' || f.id === 'folder_weakness' || f.id === 'folder_calculus'
+      f.id === 'folder_hokudai' || f.id === 'folder_weakness' || f.id === 'folder_calculus' || f.id === 'folder_chemistry'
     );
     if (isPurelySampleFolders) {
       saveFolders([]).catch(console.error);
@@ -253,7 +225,7 @@ export async function loadFolders(): Promise<ProblemFolder[]> {
     }
     return sortFoldersByOrder(
       localFolders.filter(
-        (f) => f.id !== 'folder_hokudai' && f.id !== 'folder_weakness' && f.id !== 'folder_calculus'
+        (f) => f.id !== 'folder_hokudai' && f.id !== 'folder_weakness' && f.id !== 'folder_calculus' && f.id !== 'folder_chemistry'
       )
     );
   }

@@ -95,13 +95,13 @@ export const TAB_LABELS: Record<string, string> = {
   problems: '素材の解説',
   catalog: '素材一覧',
   myRules: 'マイルール',
-  crossNotes: '経験則ノート',
+  crossNotes: '型メモ',
   memoExercise: '演習',
   museNote: 'Muse',
-  metaRules: 'メタ解法',
-  principles: '定石カード集',
+  metaRules: '読み方の型',
+  principles: '用語・図の型',
   triggerCards: '単語帳',
-  solutionDict: '解法メモ',
+  solutionDict: '手順メモ',
   subconsciousMemo: '刷り込みメモ',
 };
 

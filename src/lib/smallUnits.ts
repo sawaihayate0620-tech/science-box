@@ -1,5 +1,6 @@
 import type {
-  MathProblem, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitStatus, SubjectPayload,
+  MathProblem, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
+  SmallUnitStatus, SubjectPayload,
 } from '../types';
 import { isScienceSubject, sanitizeSubjectPayload, subjectFromFields } from './subjectPayload';
 import { parseProblemFields } from './tagUtils';
@@ -96,6 +97,133 @@ export function smallUnitQuestion(
   }
 }
 
+
+// ----------------------------------------------------------------------------
+// 仕分け履歴と期限（v16）
+// 分かった=7日後（連続2回目14日・3回目以降30日）、曖昧=2日後、無理=当日。
+// 履歴の無い旧単位は status と updatedAt（無ければ createdAt）から期限を引く。
+// ----------------------------------------------------------------------------
+
+export type SmallUnitSortStatus = Exclude<SmallUnitStatus, 'unseen'>;
+
+export function localDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function addLocalDays(date: Date, days: number): string {
+  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  return localDateKey(next);
+}
+
+function dateKeyFromIso(value: string | undefined, fallback: Date): string {
+  const parsed = value ? new Date(value) : fallback;
+  return Number.isNaN(parsed.getTime()) ? localDateKey(fallback) : localDateKey(parsed);
+}
+
+function addDaysToDateKey(key: string, days: number): string {
+  const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return key;
+  return addLocalDays(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), days);
+}
+
+const SORT_STATUSES: readonly string[] = ['ok', 'vague', 'impossible'];
+
+export function sanitizeSmallUnitReviewHistory(raw: unknown): SmallUnitReviewHistoryEntry[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const entries: SmallUnitReviewHistoryEntry[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const e = item as Partial<SmallUnitReviewHistoryEntry>;
+    if (typeof e.id !== 'string' || !e.id || seen.has(e.id)) continue;
+    if (!SORT_STATUSES.includes(e.status as string)) continue;
+    if (typeof e.at !== 'string' || Number.isNaN(Date.parse(e.at))) continue;
+    if (typeof e.dueAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.dueAt)) continue;
+    seen.add(e.id);
+    entries.push({
+      id: e.id,
+      at: e.at,
+      status: e.status as SmallUnitSortStatus,
+      dueAt: e.dueAt,
+      ...(e.direction === 'forward' || e.direction === 'reverse' ? { direction: e.direction } : {}),
+    });
+  }
+  entries.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  return entries.length ? entries : undefined;
+}
+
+function sanitizeDeletedHistoryIds(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const ids = Array.from(new Set(raw.filter((id): id is string => typeof id === 'string' && !!id)));
+  return ids.length ? ids.slice(-200) : undefined;
+}
+
+/** その向きに効く履歴（向き指定なしの旧履歴は両向き共通）。 */
+function relevantHistory(
+  unit: Pick<SmallUnit, 'reviewHistory' | 'reviewHistoryDeletedIds'>,
+  direction?: 'forward' | 'reverse',
+): SmallUnitReviewHistoryEntry[] {
+  const deleted = new Set(unit.reviewHistoryDeletedIds || []);
+  return (sanitizeSmallUnitReviewHistory(unit.reviewHistory) || [])
+    .filter((e) => !deleted.has(e.id))
+    .filter((e) => !direction || !e.direction || e.direction === direction);
+}
+
+export function latestSmallUnitReview(
+  unit: Pick<SmallUnit, 'reviewHistory' | 'reviewHistoryDeletedIds'>,
+  direction?: 'forward' | 'reverse',
+): SmallUnitReviewHistoryEntry | undefined {
+  const history = relevantHistory(unit, direction);
+  return history[history.length - 1];
+}
+
+/** 次に出す日。履歴があれば直近の dueAt、無い旧単位は状態から引く。 */
+export function smallUnitDueAt(
+  unit: Pick<SmallUnit, 'status' | 'createdAt' | 'updatedAt' | 'reviewHistory' | 'reviewHistoryDeletedIds'>,
+  direction?: 'forward' | 'reverse',
+  now: Date = new Date(),
+): string {
+  const latest = latestSmallUnitReview(unit, direction);
+  if (latest) return latest.dueAt;
+  // 履歴はあるがこの向きだけ未仕分け（化学の両方向）→ その向きは今日出す
+  if (direction && relevantHistory(unit).length > 0) {
+    return dateKeyFromIso(unit.createdAt, now);
+  }
+  // 日付が無い・壊れた旧単位は未来へ送らず今日出す
+  const baseRaw = unit.updatedAt || unit.createdAt;
+  if (!baseRaw || Number.isNaN(Date.parse(baseRaw))) return localDateKey(now);
+  const base = dateKeyFromIso(baseRaw, now);
+  switch (unit.status) {
+    case 'ok': return addDaysToDateKey(base, 7);
+    case 'vague': return addDaysToDateKey(base, 2);
+    case 'impossible':
+    case 'unseen':
+    default: return base;
+  }
+}
+
+export function isSmallUnitDue(
+  unit: Pick<SmallUnit, 'status' | 'createdAt' | 'updatedAt' | 'reviewHistory' | 'reviewHistoryDeletedIds'>,
+  direction?: 'forward' | 'reverse',
+  now: Date = new Date(),
+): boolean {
+  return smallUnitDueAt(unit, direction, now) <= localDateKey(now);
+}
+
+function intervalDaysFor(status: SmallUnitSortStatus, prior: SmallUnitReviewHistoryEntry[]): number {
+  if (status === 'impossible') return 0;
+  if (status === 'vague') return 2;
+  let streak = 0;
+  for (let i = prior.length - 1; i >= 0; i--) {
+    if (prior[i].status !== 'ok') break;
+    streak++;
+  }
+  return streak >= 2 ? 30 : streak === 1 ? 14 : 7;
+}
+
 export function createSmallUnit(
   parentProblemId: string,
   prompt: string,
@@ -130,9 +258,63 @@ export function visibleSmallUnits(units: SmallUnit[] | undefined): SmallUnit[] {
   return (units || []).filter((u) => u && !u.deletedAt);
 }
 
-export function setSmallUnitStatus(units: SmallUnit[] | undefined, id: string, status: SmallUnitStatus): SmallUnit[] {
-  const now = new Date().toISOString();
-  return (units || []).map((u) => (u.id === id ? { ...u, status, updatedAt: now } : u));
+/**
+ * 仕分けを履歴に積む。unseen は「直近の仕分けの取り消し」として扱う
+ * （履歴を1件外し、そのIDを印に残して同期で復活させない）。
+ */
+export function setSmallUnitStatus(
+  units: SmallUnit[] | undefined,
+  id: string,
+  status: SmallUnitStatus,
+  options?: { direction?: 'forward' | 'reverse'; now?: Date },
+): SmallUnit[] {
+  if (status === 'unseen') return undoSmallUnitSort(units, id, options);
+  const nowDate = options?.now || new Date();
+  const now = nowDate.toISOString();
+  return (units || []).map((u) => {
+    if (u.id !== id) return u;
+    const prior = relevantHistory(u, options?.direction);
+    const entry: SmallUnitReviewHistoryEntry = {
+      id: `sort_${nowDate.getTime()}_${Math.random().toString(36).slice(2, 8)}`,
+      at: now,
+      status,
+      dueAt: addLocalDays(nowDate, intervalDaysFor(status, prior)),
+      ...(options?.direction ? { direction: options.direction } : {}),
+    };
+    const deleted = new Set(u.reviewHistoryDeletedIds || []);
+    const history = [...(sanitizeSmallUnitReviewHistory(u.reviewHistory) || []).filter((e) => !deleted.has(e.id)), entry];
+    return { ...u, status, reviewHistory: history, dueAt: entry.dueAt, updatedAt: now };
+  });
+}
+
+export function undoSmallUnitSort(
+  units: SmallUnit[] | undefined,
+  id: string,
+  options?: { direction?: 'forward' | 'reverse'; now?: Date },
+): SmallUnit[] {
+  const now = (options?.now || new Date()).toISOString();
+  return (units || []).map((u) => {
+    if (u.id !== id) return u;
+    const deleted = new Set(u.reviewHistoryDeletedIds || []);
+    const history = (sanitizeSmallUnitReviewHistory(u.reviewHistory) || []).filter((e) => !deleted.has(e.id));
+    const relevant = history.filter((e) => !options?.direction || !e.direction || e.direction === options.direction);
+    const removed = relevant[relevant.length - 1];
+    if (!removed) {
+      const { dueAt: _due, ...rest } = u;
+      return { ...rest, status: 'unseen' as const, updatedAt: now };
+    }
+    const nextHistory = history.filter((e) => e.id !== removed.id);
+    const latest = nextHistory[nextHistory.length - 1];
+    const { reviewHistory: _h, dueAt: _due, ...rest } = u;
+    return {
+      ...rest,
+      status: latest?.status || 'unseen',
+      ...(nextHistory.length ? { reviewHistory: nextHistory } : {}),
+      reviewHistoryDeletedIds: Array.from(new Set([...(u.reviewHistoryDeletedIds || []), removed.id])).slice(-200),
+      ...(latest ? { dueAt: latest.dueAt } : {}),
+      updatedAt: now,
+    };
+  });
 }
 
 export function deleteSmallUnit(units: SmallUnit[] | undefined, id: string): SmallUnit[] {
@@ -180,14 +362,39 @@ export function setSmallUnitKind(
   });
 }
 
-/** 同期合体: 子ごとに新しい方を残す。削除の印も通常の更新として伝わる。 */
+/**
+ * 同期合体: 子ごとに新しい方を土台にし、仕分け履歴はIDの和集合で残す
+ * （別端末で同時に仕分けても履歴が消えない。取り消し印も和集合）。
+ */
 export function mergeSmallUnits(a: SmallUnit[] | undefined, b: SmallUnit[] | undefined): SmallUnit[] | undefined {
   if (!a?.length && !b?.length) return a || b;
   const map = new Map<string, SmallUnit>();
   for (const u of [...(a || []), ...(b || [])]) {
     if (!u?.id) continue;
     const cur = map.get(u.id);
-    if (!cur || (u.updatedAt || '') >= (cur.updatedAt || '')) map.set(u.id, u);
+    if (!cur) { map.set(u.id, u); continue; }
+    const base = (u.updatedAt || '') >= (cur.updatedAt || '') ? u : cur;
+    const deletedIds = sanitizeDeletedHistoryIds([
+      ...(cur.reviewHistoryDeletedIds || []), ...(u.reviewHistoryDeletedIds || []),
+    ]);
+    const deleted = new Set(deletedIds || []);
+    const historyById = new Map<string, SmallUnitReviewHistoryEntry>();
+    for (const e of [
+      ...(sanitizeSmallUnitReviewHistory(cur.reviewHistory) || []),
+      ...(sanitizeSmallUnitReviewHistory(u.reviewHistory) || []),
+    ]) {
+      if (!deleted.has(e.id)) historyById.set(e.id, e);
+    }
+    const history = Array.from(historyById.values())
+      .sort((x, y) => x.at.localeCompare(y.at) || x.id.localeCompare(y.id));
+    const latest = history[history.length - 1];
+    const { reviewHistory: _h, reviewHistoryDeletedIds: _d, dueAt: _due, ...rest } = base;
+    map.set(u.id, {
+      ...rest,
+      ...(base.deletedAt ? {} : latest ? { status: latest.status, dueAt: latest.dueAt } : {}),
+      ...(history.length ? { reviewHistory: history } : {}),
+      ...(deletedIds ? { reviewHistoryDeletedIds: deletedIds } : {}),
+    });
   }
   return Array.from(map.values()).sort((x, y) => (x.createdAt || '').localeCompare(y.createdAt || ''));
 }
@@ -201,6 +408,11 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
         ? u.subject
         : (isScienceSubject(payload?.subject) ? payload.subject : undefined);
       const kind = sanitizeSmallUnitKind(u.kind, subject);
+      const reviewHistoryDeletedIds = sanitizeDeletedHistoryIds(u.reviewHistoryDeletedIds);
+      const deletedHistory = new Set(reviewHistoryDeletedIds || []);
+      const reviewHistory = sanitizeSmallUnitReviewHistory(u.reviewHistory)
+        ?.filter((e) => !deletedHistory.has(e.id));
+      const latestReview = reviewHistory?.[reviewHistory.length - 1];
       return {
       id: u.id,
       parentProblemId,
@@ -212,6 +424,10 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       ...(kind ? { kind } : {}),
       ...(['forward','reverse','both'].includes(u.direction as string) ? { direction: u.direction } : {}),
       ...(payload ? { subjectPayload: payload } : {}),
+      ...(reviewHistory?.length ? { reviewHistory } : {}),
+      ...(reviewHistoryDeletedIds ? { reviewHistoryDeletedIds } : {}),
+      ...(latestReview ? { dueAt: latestReview.dueAt }
+        : typeof u.dueAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(u.dueAt) ? { dueAt: u.dueAt } : {}),
       createdAt: String(u.createdAt || new Date().toISOString()),
       updatedAt: String(u.updatedAt || u.createdAt || new Date().toISOString()),
       ...(u.deletedAt ? { deletedAt: String(u.deletedAt) } : {}),
@@ -223,44 +439,54 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
 export interface SmallUnitReviewEntry {
   problemId: string;
   unit: SmallUnit;
+  dueAt: string;
   /** 化学の双方向めくり。both の単位は forward / reverse の2件として出る。方向なし旧単位は undefined */
   direction?: 'forward' | 'reverse';
 }
 
-const REVIEW_STATUS_ORDER: Partial<Record<SmallUnitStatus, number>> = {
+const REVIEW_STATUS_ORDER: Record<SmallUnitStatus, number> = {
   impossible: 0,
   vague: 1,
   unseen: 2,
+  ok: 3,
 };
 
 /**
- * 「今日の復習」先頭に出す小さい単位の選出（純関数）。
- * 期限・間隔・自己評価は持たない。status だけで並べる:
- * impossible → vague → unseen（ok は出さない）、同 status 内は
- * updatedAt の古い順。既定の上限は10件。
+ * 「今日の仕分け」に出す小さい単位の選出（純関数、v16）。
+ * 期限到来分だけを、期限の古い順→無理→曖昧→未確認→分かった の順に
+ * 最大20件。化学の両方向は向きごとに期限を持ち、別々に数える。
+ * 論述単位は論述棚で回すため出さない。
  */
 export function selectSmallUnitsForReview(
   problems: readonly Pick<MathProblem, 'id' | 'smallUnits'>[],
-  limit = 10
+  limit = 20,
+  now: Date = new Date(),
 ): SmallUnitReviewEntry[] {
   const entries: SmallUnitReviewEntry[] = [];
   for (const problem of problems) {
     for (const unit of visibleSmallUnits(problem.smallUnits)) {
-      if (REVIEW_STATUS_ORDER[unit.status] === undefined) continue;
-      // 論述単位は提出記録とセットの論述棚で回す（仕分け上限を圧迫しない。v15）
       if (unit.kind === 'discourse') continue;
-      if (unit.direction === 'both') {
-        entries.push({ problemId: problem.id, unit, direction: 'forward' });
-        entries.push({ problemId: problem.id, unit, direction: 'reverse' });
-      } else if (unit.direction === 'forward' || unit.direction === 'reverse') {
-        entries.push({ problemId: problem.id, unit, direction: unit.direction });
-      } else {
-        entries.push({ problemId: problem.id, unit });
+      const directions: ('forward' | 'reverse' | undefined)[] =
+        unit.direction === 'both' ? ['forward', 'reverse']
+        : unit.direction === 'forward' || unit.direction === 'reverse' ? [unit.direction]
+        : [undefined];
+      for (const direction of directions) {
+        if (!isSmallUnitDue(unit, direction, now)) continue;
+        entries.push({
+          problemId: problem.id,
+          unit,
+          dueAt: smallUnitDueAt(unit, direction, now),
+          ...(direction ? { direction } : {}),
+        });
       }
     }
   }
   entries.sort((a, b) => {
-    const byStatus = REVIEW_STATUS_ORDER[a.unit.status]! - REVIEW_STATUS_ORDER[b.unit.status]!;
+    const byDue = a.dueAt.localeCompare(b.dueAt);
+    if (byDue !== 0) return byDue;
+    const statusOf = (e: SmallUnitReviewEntry) =>
+      latestSmallUnitReview(e.unit, e.direction)?.status || e.unit.status;
+    const byStatus = REVIEW_STATUS_ORDER[statusOf(a)] - REVIEW_STATUS_ORDER[statusOf(b)];
     if (byStatus !== 0) return byStatus;
     const byUpdated = (a.unit.updatedAt || '').localeCompare(b.unit.updatedAt || '');
     if (byUpdated !== 0) return byUpdated;

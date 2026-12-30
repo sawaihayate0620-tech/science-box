@@ -110,11 +110,11 @@ export function generateGeminiProblemMarkdown(
 
   // Strategy & Breakthrough (Section 2)
   if (effectiveStrategy) {
-    lines.push('## 💡 2. 【本番戦略と突破口：合否を分ける初手の一歩】');
+    lines.push('## 💡 2. 【読み始めと方針】');
     lines.push(effectiveStrategy);
     lines.push('');
   } else if (problem.breakthroughPoint && problem.breakthroughPoint.trim()) {
-    lines.push('## 💡 思考の突破口・初手の着眼点');
+    lines.push('## 💡 読み始めの着眼点');
     lines.push(problem.breakthroughPoint.trim());
     lines.push('');
   }
@@ -128,7 +128,7 @@ export function generateGeminiProblemMarkdown(
 
   // Abstract Meta Solution Rule (Section 6)
   if (effectiveMetaRule && (!problem.analysisResult || !problem.analysisResult.includes(effectiveMetaRule.slice(0, 30)))) {
-    lines.push('## 💎 6. 【一生モノの武器にする「抽象化メタ解法ルール」】');
+    lines.push('## 💎 6. 【読み方の型】');
     lines.push(effectiveMetaRule);
     lines.push('');
   }
@@ -196,7 +196,7 @@ export function generateAllProblemsCombinedMarkdown(
   const today = formatLocalDate();
   const isSlim = options?.includeChatHistory === false;
 
-  lines.push(`# 📚 大学入試理科思考ルーチン・問題バンク統合ドキュメント${isSlim ? ' (スリム・思考回路特化版)' : ''}`);
+  lines.push(`# 📚 大学入試理科・素材バンク統合ドキュメント${isSlim ? ' (スリム版)' : ''}`);
   lines.push(`> 出力日時: ${today} | 収録問題数: ${problems.length}問${isSlim ? ' | ※AI対話ログ除外・軽量モード' : ''}`);
   lines.push(`> GoogleドライブのGemini連携やNotebookLMでの自然言語横断検索・復習用マスターファイル`);
   lines.push('');
@@ -243,7 +243,7 @@ export async function exportAllProblemsZip(
 
   // 1. Add README guide for Gemini / NotebookLM
   const readmeContent = `# 🤖 Googleドライブ・Gemini・NotebookLM 活用ガイド
-${isSlim ? '※本エクスポートは「スリム・思考回路特化版」です（AI対話ログを除外し、トークンと容量を節約しています）。\n' : ''}
+${isSlim ? '※本エクスポートは「スリム版」です（AI対話ログを除外し、トークンと容量を節約しています）。\n' : ''}
 このフォルダ内のMarkdown (.md) ファイルは、GoogleドライブやNotebookLMに読み込ませて**AIで自由な自然言語検索や類似問題の探索を行うため**に最適化されています。
 
 ## 🚀 使い方
@@ -254,7 +254,7 @@ ${isSlim ? '※本エクスポートは「スリム・思考回路特化版」�
 3. Googleドライブ右上のGeminiアイコン（または検索バー）で：
    - 「物質量の表を使って解いた問題を探して」
    - 「北大の化学で過不足に着目した解説はどれ？」
-   - 「対照実験の問題の突破口をまとめて」
+   - 「対照実験の問題の読み方をまとめて」
    と質問するだけで、Geminiがファイルを横断検索して解説・回答してくれます。
 
 ### 方法2: Google NotebookLM（無料・最強のおすすめ）
@@ -376,7 +376,7 @@ export function generateFilteredProblemsMarkdown(
       break;
   }
 
-  lines.push(`# 📚 大学入試理科思考ルーチン・問題バンク（${titleSuffix}）${isSlim ? ' [スリム版]' : ''}`);
+  lines.push(`# 📚 大学入試理科・素材バンク（${titleSuffix}）${isSlim ? ' [スリム版]' : ''}`);
   lines.push(`> 出力対象: ${filterDetail} (全${problems.length}問)${isSlim ? ' | ※AI対話ログ除外' : ''}`);
   lines.push(`> 出力日時: ${today} | 収録問題数: ${problems.length}問`);
   lines.push(`> GoogleドライブのGemini連携やNotebookLMでの自然言語横断検索・復習用マスターファイル`);
@@ -448,14 +448,14 @@ export async function exportFoldersAsZip(
 
   // 1. Add README guide for Gemini / NotebookLM
   const readmeContent = `# 📁 フォルダ別 理科問題バンク活用ガイド
-${isSlim ? '※本エクスポートは「スリム・思考回路特化版」です（AI対話ログを除外しています）。\n' : ''}
+${isSlim ? '※本エクスポートは「スリム版」です（AI対話ログを除外しています）。\n' : ''}
 このZIPファイルには、各フォルダごとに集約されたMarkdown (.md) ファイルが格納されています。
 Google NotebookLM ではフォルダごとにソースを分けて読み込ませることで、志望校別・模試別・分野別の精緻な復習やAI分析が行えます。
 
 ## 🚀 NotebookLM / Googleドライブでの活用法
 1. [NotebookLM (notebooklm.google.com)](https://notebooklm.google.com) でノートブックを作成。
 2. 対象としたいフォルダの .md ファイル（例: 「北大理系 過去問演習_全12問.md」など）をソースとしてアップロード。
-3. AIに「このフォルダ内で使われている突破口の共通パターンを教えて」「頻出の定理をリストアップして」と質問すると、的確な解答が得られます。
+3. AIに「このフォルダ内で使われている読み方の共通パターンを教えて」「頻出の用語・図の型をリストアップして」と質問すると、的確な解答が得られます。
 
 ---
 出力日時: ${new Date().toLocaleString('ja-JP')}
@@ -627,16 +627,16 @@ export function generateDigestProblemMarkdown(
   const effectiveMetaRule = extractEffectiveMetaSolutionRule(problem);
 
   if (effectiveStrategy) {
-    lines.push('#### 💡 2. 本番戦略と突破口：合否を分ける初手の一歩');
+    lines.push('#### 💡 2. 読み始めと方針');
     lines.push(effectiveStrategy);
   } else if (problem.breakthroughPoint && problem.breakthroughPoint.trim()) {
-    lines.push('#### 💡 思考の突破口・初手');
+    lines.push('#### 💡 読み始めの着眼点');
     lines.push(problem.breakthroughPoint.trim());
   }
 
   // Meta solution rule (Section 6 - Transferable thinking framework)
   if (effectiveMetaRule) {
-    lines.push('#### 💎 6. 一生モノの武器にする「抽象化メタ解法ルール」');
+    lines.push('#### 💎 6. 読み方の型');
     lines.push(effectiveMetaRule);
   }
 
@@ -662,7 +662,7 @@ export function generateDigestProblemsMarkdown(
   const today = formatLocalDate();
 
   lines.push(`# ⚡ 大学入試理科 思考エッセンス・ダイジェスト (${problems.length}問)`);
-  lines.push(`> 出力日時: ${today} | 形式: AI最適化ダイジェスト（詳細解説・本番戦略・抽象化メタ解法統合）`);
+  lines.push(`> 出力日時: ${today} | 形式: AI最適化ダイジェスト（詳細解説・読み始め・読み方の型）`);
   lines.push(`> Google AI Studio / Gemini 貼り付け用マスターファイル`);
   lines.push('');
 
@@ -1116,15 +1116,15 @@ export function buildBreakthroughSummarySystemPrompt(params: {
 export const AI_TASK_CONFIGS: Record<AiTaskType, AiTaskConfig> = {
   breakthrough_summary: {
     id: 'breakthrough_summary',
-    title: '🗺️ 本番戦略＆抽象化メタ解法の体系化チートシート作成',
-    shortLabel: '本番戦略＆抽象化メタ解法',
+    title: '🗺️ 読み方の型 体系化シート作成',
+    shortLabel: '読み方の型',
     description: '検索テーマ攻略型／技法発掘型の2モード対応。模範解答計算を省略し思考コア5項目を高密度出力。技法体系図・実戦攻略・実戦例・本番判断フローを体系化します。',
     systemPrompt: buildBreakthroughSummarySystemPrompt({ count: '{COUNT}', mode: 'theme', axes: ['technique', 'thought_process'] }),
   },
   sop_note: {
     id: 'sop_note',
-    title: '📋 SOP型経験則ノート作成（TRIGGER→STEP方式）',
-    shortLabel: 'SOP型経験則ノート',
+    title: '📋 SOP型メモ作成（TRIGGER→STEP方式）',
+    shortLabel: 'SOP型メモ',
     description: '「解と係数の関係」ノートと同じSOP形式（TRIGGER／STEP 0〜4／決定木／必然性解説）で、テーマごとの経験則ノートを1本作成します。',
     systemPrompt: `あなたは難関大学入試理科（化学・生物・物理・地学）の指導者であり、受験生本人の「経験則ノート」を代筆するプロの編集者です。
 以下に提供する【理科問題データセット（全{COUNT}問）】（各問題の strategyAndBreakthrough【本番戦略と突破口】や metaSolutionRule【抽象化メタ解法ルール】を含む）を精密に分析し、データセットの中心テーマについて、下記の【SOP形式】で経験則ノートを1本作成してください。
@@ -1355,7 +1355,7 @@ export function generateBreakthroughSummaryProblemMarkdown(
   lines.push(effectiveText.trim() || '（問題文なし）');
 
   // 2. 突破口・着眼点（本番戦略・合否を分ける初手の一歩）
-  lines.push('#### 💡 2. 突破口・着眼点（本番戦略・合否を分ける初手の一歩）');
+  lines.push('#### 💡 2. 読み始めの着眼点');
   const strategyText = (effectiveStrategy || problem.breakthroughPoint || '').trim();
   lines.push(strategyText || '未登録');
 
@@ -1368,7 +1368,7 @@ export function generateBreakthroughSummaryProblemMarkdown(
   lines.push(effectiveAlt.trim() || '未登録');
 
   // 5. メタ解法ルール（一生モノの武器にする「抽象化メタ解法ルール」）
-  lines.push('#### 💎 5. 一生モノの武器にする「抽象化メタ解法ルール」');
+  lines.push('#### 💎 5. 読み方の型');
   lines.push(effectiveMeta.trim() || '未登録');
 
   // 6. 受験生本人の気づき・教訓メモ（任意）
@@ -1391,14 +1391,14 @@ export function generateBreakthroughSummaryCombinedMarkdown(
   const lines: string[] = [];
   const today = formatLocalDate();
 
-  lines.push(`# 🗺️ 本番戦略＆抽象化メタ解法 体系化用データセット (${problems.length}問)`);
+  lines.push(`# 🗺️ 読み方の型 体系化用データセット (${problems.length}問)`);
   lines.push(`> 出力日時: ${today} | 形式: 思考コア項目特化ダイジェスト（模範解答計算省略・高密度版）`);
   lines.push(`> Google AI Studio 体系化チートシート生成用マスターデータ`);
   lines.push('');
 
   // Quick Index table
   lines.push('## 📑 収録問題クイックインデックス');
-  lines.push('| No | 大学・年度 | 出典・タイトル / 分野 | 突破口 | 脳内実況 | 別解 | メタ解法 | 苦手 |');
+  lines.push('| No | 大学・年度 | 出典・タイトル / 分野 | 読み始め | 考え方 | 別解 | 読み方の型 | 苦手 |');
   lines.push('|---|---|---|---|---|---|---|---|');
   problems.forEach((p, idx) => {
     const meta = extractProblemMetadata(p);
@@ -1488,11 +1488,11 @@ export function generateLightProblemsMarkdown(problems: MathProblem[], opts: Lig
     lines.push(`- **メタ情報**: ${metaParts.join(' | ')}`);
     lines.push('#### 📝 問題文');
     lines.push(r.problemText || '（問題文なし）');
-    lines.push('#### 💡 突破口');
+    lines.push('#### 💡 読み始め');
     lines.push(r.breakthroughPoint || '未登録');
-    lines.push('#### 💎 メタ解法ルール');
+    lines.push('#### 💎 読み方の型');
     lines.push(r.metaSolutionRule || '未登録');
-    lines.push('#### 🧭 戦略と突破口');
+    lines.push('#### 🧭 読み始めと方針');
     lines.push(r.strategyAndBreakthrough || '未登録');
     if (opts.insightMemo && r.insightMemo) {
       lines.push('#### ✍️ 気づき・教訓メモ');

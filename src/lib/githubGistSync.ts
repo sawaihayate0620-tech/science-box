@@ -519,7 +519,7 @@ export function computePayloadSignature(payload: GistBackupPayload): string {
     0x7ab00002
   );
   addToken(
-    `mistakerecords:${(payload.mistakeRecords || []).map((r) => `${r.id}@${r.createdAt}#${(r.whatWrong || '').length}`).sort().join(',')}`,
+    `mistakerecords:${(payload.mistakeRecords || []).map((r) => `${r.id}@${r.createdAt}#${(r.whatWrong || '').length}:${r.subject || ''}:${r.subjectCategory || ''}`).sort().join(',')}`,
     0x7ab00003
   );
   addToken(

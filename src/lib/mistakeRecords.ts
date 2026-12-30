@@ -1,4 +1,4 @@
-import type { MathProblem } from '../types';
+import type { MathProblem, ScienceSubject } from '../types';
 import {
   countArrayJson,
   ensureDexieCollectionMigration,
@@ -32,6 +32,78 @@ import {
 export type MistakeKind = 'signal' | 'strategy' | 'calculation' | 'misread' | 'time' | 'other';
 export type MistakeSourceKind = 'mock' | 'past' | 'other';
 
+/** 科目ごとのミス分類（v16）。任意項目で、無い旧記録は分類なしで読める。 */
+export type SubjectMistakeCategory =
+  | 'chem-excess-deficiency' | 'chem-coefficient' | 'chem-amount-table'
+  | 'bio-part-confusion' | 'bio-causal-direction' | 'bio-control-separation' | 'bio-keyword-drop'
+  | 'phys-force-omission' | 'phys-direction-reversal' | 'phys-law-choice' | 'phys-unit'
+  | 'earth-axis-direction' | 'earth-key-bed-unconformity' | 'earth-inflection-confusion';
+
+export interface SubjectMistakeCategoryDef {
+  value: SubjectMistakeCategory;
+  label: string;
+  aliases: string[];
+}
+
+export const SUBJECT_MISTAKE_CATEGORIES: Record<ScienceSubject, SubjectMistakeCategoryDef[]> = {
+  '化学': [
+    { value: 'chem-excess-deficiency', label: '過不足', aliases: ['過不足', '限界試薬', '不足', '過剰'] },
+    { value: 'chem-coefficient', label: '係数', aliases: ['係数', '反応式の係数', 'モル比'] },
+    { value: 'chem-amount-table', label: '物質量表', aliases: ['物質量表', '物質量の表', '量の表', '表の崩れ'] },
+  ],
+  '生物': [
+    { value: 'bio-part-confusion', label: '部位混同', aliases: ['部位混同', '部位の混同', '部位取り違え'] },
+    { value: 'bio-causal-direction', label: '因果の向き', aliases: ['因果の向き', '因果逆転', '原因と結果'] },
+    { value: 'bio-control-separation', label: '対照分離', aliases: ['対照分離', '対照の分離', '対照実験'] },
+    { value: 'bio-keyword-drop', label: 'キーワード落とし', aliases: ['キーワード落とし', 'キーワードの落とし', '必須語句落とし', '語句落とし'] },
+  ],
+  '物理': [
+    { value: 'phys-force-omission', label: '力の落とし', aliases: ['力の落とし', '力の見落とし', '力不足'] },
+    { value: 'phys-direction-reversal', label: '向き逆', aliases: ['向き逆', '向きの逆転', '符号逆'] },
+    { value: 'phys-law-choice', label: '保存則と運動方程式の選び', aliases: ['保存則と運動方程式の選び', '保存則か運動方程式か', '法則の選び', '保存則の選び'] },
+    { value: 'phys-unit', label: '単位', aliases: ['単位', '次元', '単位換算'] },
+  ],
+  '地学': [
+    { value: 'earth-axis-direction', label: '軸の向き', aliases: ['軸の向き', '軸逆転', '軸の読み違い'] },
+    { value: 'earth-key-bed-unconformity', label: '鍵層・不整合の見落とし', aliases: ['鍵層・不整合の見落とし', '鍵層の見落とし', '不整合の見落とし', '鍵層不整合'] },
+    { value: 'earth-inflection-confusion', label: '折れ点混同', aliases: ['折れ点混同', '折れ点の混同', '切片混同'] },
+  ],
+};
+
+const ALL_SUBJECT_MISTAKE_CATEGORIES = Object.entries(SUBJECT_MISTAKE_CATEGORIES)
+  .flatMap(([subject, defs]) => defs.map((def) => ({ subject: subject as ScienceSubject, ...def })));
+
+export function subjectMistakeCategoryDef(
+  category: SubjectMistakeCategory | undefined,
+): (SubjectMistakeCategoryDef & { subject: ScienceSubject }) | undefined {
+  return ALL_SUBJECT_MISTAKE_CATEGORIES.find((d) => d.value === category);
+}
+
+export function normalizeScienceSubject(raw: string): ScienceSubject | undefined {
+  const t = (raw || '').trim();
+  return (['化学', '生物', '物理', '地学'] as ScienceSubject[]).find((subject) => t === subject || t.startsWith(`${subject}・`) || t.startsWith(`${subject}/`));
+}
+
+/**
+ * 分類の表記ゆれを enum に寄せる。科目が分かっていて食い違う分類は落とす。
+ * 分類だけ分かれば科目も引ける（呼び出し側で使う）。
+ */
+export function normalizeSubjectMistakeCategory(
+  raw: string,
+  subject?: ScienceSubject,
+): SubjectMistakeCategory | undefined {
+  const t = (raw || '').trim();
+  if (!t) return undefined;
+  const exact = ALL_SUBJECT_MISTAKE_CATEGORIES.find((d) => d.value === t);
+  const found = exact || ALL_SUBJECT_MISTAKE_CATEGORIES
+    .filter((d) => !subject || d.subject === subject)
+    .sort((a, b) => Math.max(...b.aliases.map((x) => x.length)) - Math.max(...a.aliases.map((x) => x.length)))
+    .find((d) => d.aliases.some((alias) => t === alias || t.includes(alias)));
+  if (!found) return undefined;
+  if (subject && found.subject !== subject) return undefined;
+  return found.value;
+}
+
 export interface MistakeRecord {
   id: string;
   /** 取り込み日時 ISO */
@@ -44,6 +116,10 @@ export interface MistakeRecord {
   /** 出典の名前（例: 第3回駿台全国模試 / 過去問演習（北大2023）） */
   sourceName: string;
   kind: MistakeKind;
+  /** 科目（任意。旧記録には無い） */
+  subject?: ScienceSubject;
+  /** 科目ごとのミス分類（任意。旧記録には無い） */
+  subjectCategory?: SubjectMistakeCategory;
   /** 何を間違えたか（短文） */
   whatWrong: string;
   /** 本当はどうすべきだったか（短文） */
@@ -137,6 +213,14 @@ export function sanitizeMistakeRecords(raw: unknown): MistakeRecord[] {
           )
         ).slice(0, 8)
       : [];
+    const subjectCategory = normalizeSubjectMistakeCategory(
+      typeof r.subjectCategory === 'string' ? r.subjectCategory : '',
+      normalizeScienceSubject(typeof r.subject === 'string' ? r.subject : '')
+        || normalizeScienceSubject(typeof r.field === 'string' ? r.field : ''),
+    );
+    const subject = normalizeScienceSubject(typeof r.subject === 'string' ? r.subject : '')
+      || subjectMistakeCategoryDef(subjectCategory)?.subject
+      || normalizeScienceSubject(typeof r.field === 'string' ? r.field : '');
     out.push({
       id: r.id,
       createdAt:
@@ -148,6 +232,8 @@ export function sanitizeMistakeRecords(raw: unknown): MistakeRecord[] {
       sourceKind: normalizeMistakeSourceKind(typeof r.sourceKind === 'string' ? r.sourceKind : ''),
       sourceName: typeof r.sourceName === 'string' ? r.sourceName.trim() : '',
       kind: normalizeMistakeKind(typeof r.kind === 'string' ? r.kind : ''),
+      ...(subject ? { subject } : {}),
+      ...(subjectCategory ? { subjectCategory } : {}),
       whatWrong,
       shouldHave: typeof r.shouldHave === 'string' ? r.shouldHave.trim() : '',
       relatedSignals: signals,
@@ -169,7 +255,12 @@ export function mergeMistakeRecords(
 ): MistakeRecord[] {
   const byId = new Map<string, MistakeRecord>();
   for (const r of [...(cloud || []), ...(local || [])]) {
-    if (r && typeof r.id === 'string' && r.id) byId.set(r.id, r);
+    if (!r || typeof r.id !== 'string' || !r.id) continue;
+    const cur = byId.get(r.id);
+    // 後勝ち（local優先）。ただし片側だけの科目分類は合体で落とさない
+    byId.set(r.id, cur?.subjectCategory && !r.subjectCategory
+      ? { ...r, subject: cur.subject, subjectCategory: cur.subjectCategory }
+      : r);
   }
   const deleted = deletedIds || new Set<string>();
   return sortMistakeRecords(Array.from(byId.values()).filter((r) => !deleted.has(r.id)));
@@ -210,6 +301,8 @@ export interface MistakeRecordDraft {
   sourceName: string;
   sourceKind: MistakeSourceKind;
   kind: MistakeKind;
+  subject?: ScienceSubject;
+  subjectCategory?: SubjectMistakeCategory;
   whatWrong: string;
   shouldHave: string;
   relatedSignals: string[];
@@ -217,7 +310,7 @@ export interface MistakeRecordDraft {
   occurredAt?: string;
 }
 
-type DraftFieldKey = 'problemTitle' | 'source' | 'kind' | 'whatWrong' | 'shouldHave' | 'signals' | 'field' | 'occurredAt';
+type DraftFieldKey = 'problemTitle' | 'source' | 'kind' | 'subject' | 'subjectCategory' | 'whatWrong' | 'shouldHave' | 'signals' | 'field' | 'occurredAt';
 
 /** 項目ラベルの表記ゆれ。長いものから照合する（「関係する合図・ルール」を「合図」より先に） */
 const FIELD_LABELS: { key: DraftFieldKey; label: string }[] = [
@@ -229,6 +322,10 @@ const FIELD_LABELS: { key: DraftFieldKey; label: string }[] = [
   { key: 'kind', label: 'ミスの種類' },
   { key: 'kind', label: 'ミス種別' },
   { key: 'kind', label: '種類' },
+  { key: 'subject', label: '科目' },
+  { key: 'subjectCategory', label: '科目別分類' },
+  { key: 'subjectCategory', label: '科目ごとの分類' },
+  { key: 'subjectCategory', label: '分類' },
   { key: 'whatWrong', label: '間違えたこと' },
   { key: 'whatWrong', label: '何を間違えたか' },
   { key: 'whatWrong', label: 'ミスの内容' },
@@ -349,6 +446,12 @@ function parseMistakeBlock(lines: string[]): { draft: MistakeRecordDraft | null;
   // 手がかりも内容も無いブロックは記録にしない
   if (!problemTitle && !whatWrong) return { draft: null, recognized: true };
   const sourceRaw = (values.source || '').trim();
+  const subjectFromText = normalizeScienceSubject(values.subject || '')
+    || normalizeScienceSubject(values.field || '');
+  const subjectCategory = normalizeSubjectMistakeCategory(
+    values.subjectCategory || values.kind || '', subjectFromText,
+  );
+  const subject = subjectFromText || subjectMistakeCategoryDef(subjectCategory)?.subject;
   return {
     recognized: true,
     draft: {
@@ -356,6 +459,8 @@ function parseMistakeBlock(lines: string[]): { draft: MistakeRecordDraft | null;
       sourceName: sourceRaw,
       sourceKind: normalizeMistakeSourceKind(sourceRaw),
       kind: normalizeMistakeKind(values.kind || ''),
+      ...(subject ? { subject } : {}),
+      ...(subjectCategory ? { subjectCategory } : {}),
       whatWrong,
       shouldHave: (values.shouldHave || '').trim(),
       relatedSignals: splitSignals(values.signals || ''),
@@ -445,20 +550,30 @@ export function buildImportedMistakeRecords(
 ): MistakeImportResult {
   const { drafts, skipped } = parseMistakeRecordsText(text);
   const createdAt = now.toISOString();
-  const records: MistakeRecord[] = drafts.map((d) => ({
+  const records: MistakeRecord[] = drafts.map((d) => {
+    const problemId = d.problemTitle ? matchProblemIdForTitle(d.problemTitle, problems) : undefined;
+    const linked = problemId ? problems.find((p) => p.id === problemId) : undefined;
+    const subject = d.subject
+      || (linked?.subjectPayload?.subject as ScienceSubject | undefined)
+      || normalizeScienceSubject(linked?.field || '');
+    const subjectCategory = normalizeSubjectMistakeCategory(d.subjectCategory || '', subject);
+    return {
     id: createMistakeRecordId(createdAt),
     createdAt,
     problemTitle: d.problemTitle,
-    problemId: d.problemTitle ? matchProblemIdForTitle(d.problemTitle, problems) : undefined,
+    problemId,
     sourceKind: d.sourceKind,
     sourceName: d.sourceName,
     kind: d.kind,
+    ...(subject ? { subject } : {}),
+    ...(subjectCategory ? { subjectCategory } : {}),
     whatWrong: d.whatWrong,
     shouldHave: d.shouldHave,
     relatedSignals: d.relatedSignals,
     field: d.field,
     occurredAt: d.occurredAt,
-  }));
+    };
+  });
   return { records, skipped, linkedCount: records.filter((r) => r.problemId).length };
 }
 
@@ -474,6 +589,7 @@ export const MISTAKE_RECORD_INSTRUCTION = `【お願い：ミス記録の出力�
 ・各項目は「項目名：内容」の形で、1項目1行で書く。
 ・分からない項目は行ごと省略してよい。推測で埋めない。
 ・「ミスの種類」は、次の6つから1つだけ選ぶ：合図の見落とし／方針ミス／計算ミス／条件の読み落とし／時間切れ／その他
+・「科目」は化学／生物／物理／地学から1つ。「科目別分類」は科目に合うものだけを1つ選ぶ。化学：過不足／係数／物質量表。生物：部位混同／因果の向き／対照分離／キーワード落とし。物理：力の落とし／向き逆／保存則と運動方程式の選び／単位。地学：軸の向き／鍵層・不整合の見落とし／折れ点混同。合うものが無ければ行ごと省略する
 ・「合図」は、その問題で効いていた合図・ルールを短く書く。複数あれば「、」で区切る。
 ・ブロックの外に説明文を書かない。
 
@@ -482,6 +598,8 @@ export const MISTAKE_RECORD_INSTRUCTION = `【お願い：ミス記録の出力�
 問題：（問題の名前。大学・年度・大問番号など、分かる範囲で具体的に）
 出典：（模試なら模試の名前、過去問演習なら大学と年度）
 ミスの種類：（上の6つから1つ）
+科目：（化学／生物／物理／地学）
+科目別分類：（科目に合う分類を1つ。無ければ省略）
 間違えたこと：（何をどう間違えたか、1〜2文で短く）
 本当は：（どうすべきだったか、1〜2文で短く）
 合図：（関係する合図・ルール）
