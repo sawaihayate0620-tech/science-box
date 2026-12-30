@@ -909,6 +909,21 @@ export function useProblems({
     });
   }, []);
 
+  /** 白紙出力から戻した写真を元の問題へ紐づける（v25）。消去も時刻付きで伝わる。 */
+  const handleUpdateProblemWhiteOutputPhoto = useCallback((id: string, whiteOutputPhotoFile: FilePayload | null) => {
+    setProblems((prevProblems) => {
+      if (!prevProblems.some((p) => p.id === id)) return prevProblems;
+      const now = new Date().toISOString();
+      const updated = prevProblems.map((p) => p.id === id
+        ? { ...p, whiteOutputPhotoFile, whiteOutputPhotoUpdatedAt: now, updatedAt: now }
+        : p);
+      problemsRef.current = updated;
+      lastPersistedRef.current = updated;
+      persistProblemsWithNotice(updated);
+      return updated;
+    });
+  }, []);
+
   const handleCycleMasteryStatus = useCallback((id: string) => {
     setProblems((prevProblems) => {
       const target = prevProblems.find((p) => p.id === id);
@@ -1252,6 +1267,7 @@ export function useProblems({
     handleUpdateProblemDiscourseSubmissions,
     handleUpdateProblemFigureAnnotations,
     handleUpdateProblemAnswerFigure,
+    handleUpdateProblemWhiteOutputPhoto,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
