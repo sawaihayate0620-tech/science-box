@@ -8,7 +8,7 @@ import { SINGLE_MEMO_EVAL_INSTRUCTION } from '../../src/lib/singleExerciseInstru
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('v33 設定なし開始・理科演習・書き出し文', () => {
-  it('版番号は34', () => expect(APP_VERSION).toBe(34));
+  it('版番号は37', () => expect(APP_VERSION).toBe(37));
 
   it('空の問題一覧から同期・API設定なしで始められる', () => {
     const catalog = read('src/components/ProblemCatalogTab.tsx');

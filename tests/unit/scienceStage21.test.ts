@@ -28,7 +28,7 @@ const problem = (): Pick<MathProblem, 'id' | 'field' | 'subjectPayload' | 'small
 });
 
 describe('v32 transfer practice inside problem solving', () => {
-  it('version is 34', () => { expect(APP_VERSION).toBe(34); });
+  it('version is 37', () => { expect(APP_VERSION).toBe(37); });
 
   it('builds variant, hidden guidance, causal pieces, and combined units from existing material only', () => {
     const practice = buildTransferPractice(problem());

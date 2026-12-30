@@ -7,7 +7,7 @@ import { initialVisibleSectionCount, usesStagedExplanation } from '../../src/lib
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('v31 staged explanation, patrol reason, candidate lightness, train entry', () => {
-  it('version is 34', () => { expect(APP_VERSION).toBe(34); });
+  it('version is 37', () => { expect(APP_VERSION).toBe(37); });
 
   it('explanation starts with first move only and reveals chapter by chapter', () => {
     const sections = splitAnalysisSections('冒頭\n### 方針\nA\n### 分岐\nB\n### 詳細\nC');
@@ -41,7 +41,7 @@ describe('v31 staged explanation, patrol reason, candidate lightness, train entr
     expect(catalog).toContain('data-testid="catalog-candidates-strip"');
     expect(catalog).toContain('candidateWaitingCount > 0');
     expect(catalog.indexOf('catalog-today-strip')).toBeLessThan(catalog.indexOf('catalog-candidates-strip'));
-    expect(catalog.indexOf('catalog-candidates-strip')).toBeLessThan(catalog.indexOf('catalog-subject-shelves'));
+    expect(catalog.indexOf('catalog-candidates-strip')).toBeLessThan(catalog.indexOf('data-testid="catalog-subject-shelves"'));
     const app = source('src/App.tsx');
     expect(app).toContain('candidateWaitingCount={agentProposalWaitingCount}');
     expect(app).toContain("onOpenCandidates={() => handleTabChange('candidates')}");
