@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 46 main-route sticking points', () => {
-  it('版番号は50', () => expect(APP_VERSION).toBe(60));
+  it('版番号は50', () => expect(APP_VERSION).toBe(61));
 
   it('問題一覧の空表示は科目の棚など全部の絞り込みを外せる', () => {
     const tab = source('src/components/ProblemCatalogTab.tsx');

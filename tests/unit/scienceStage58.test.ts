@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 58 home catalog detail controls', () => {
-  it('版番号は59', () => expect(APP_VERSION).toBe(60));
+  it('版番号は59', () => expect(APP_VERSION).toBe(61));
 
   it('ホームの問題追加入口は44px以上', () => {
     const home = source('src/components/HomeTab.tsx');

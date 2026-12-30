@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 60 picker controls and old names', () => {
-  it('版番号は60', () => expect(APP_VERSION).toBe(60));
+  it('版番号は61', () => expect(APP_VERSION).toBe(61));
 
   it('気づきメモの操作は44px以上', () => {
     const s = source('src/components/InsightMemoSection.tsx');

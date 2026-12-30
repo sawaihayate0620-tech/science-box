@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 51 exercise tap targets and wording', () => {
-  it('版番号は54', () => expect(APP_VERSION).toBe(60));
+  it('版番号は54', () => expect(APP_VERSION).toBe(61));
 
   it('1問演習の抽選条件・習得状況は44px以上で、設計図の言葉にそろう', () => {
     const single = source('src/components/SingleExerciseTab.tsx');

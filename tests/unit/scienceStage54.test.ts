@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 54 problem detail, explanation and question', () => {
-  it('版番号は54', () => expect(APP_VERSION).toBe(60));
+  it('版番号は54', () => expect(APP_VERSION).toBe(61));
 
   it('質問まわりの操作は44px以上', () => {
     const chat = source('src/components/ChatSection.tsx');
