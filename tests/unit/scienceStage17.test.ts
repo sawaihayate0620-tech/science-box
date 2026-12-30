@@ -16,7 +16,7 @@ const unit = (patch: Partial<SmallUnit> = {}): SmallUnit => ({
 });
 
 describe('v28 plan steps 4-6', () => {
-  it('version is 37', () => { expect(APP_VERSION).toBe(37); });
+  it('version is 38', () => { expect(APP_VERSION).toBe(38); });
 
   it('mistake records are per-subquestion with scene, dropping way and chain break', () => {
     const text = [
