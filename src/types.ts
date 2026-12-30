@@ -80,6 +80,56 @@ export type ProblemMarkField =
 
 export type SmallUnitStatus = 'unseen' | 'ok' | 'vague' | 'impossible';
 
+/** 化学の双方向めくり。無い旧単位は方向なし（従来通り1方向）で読める。 */
+export type SmallUnitDirection = 'forward' | 'reverse' | 'both';
+
+/** 図の隠す場所（相対座標0-1）。素材の項目として保存・同期に乗る。 */
+export interface FigureMask {
+  id: string;
+  x: number; y: number; w: number; h: number;
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string;
+}
+
+/** 図のピン（相対座標0-1）。タップで注目点と読み取り手順が出る。 */
+export interface FigurePin {
+  id: string;
+  x: number; y: number;
+  label: string; // 注目点
+  note: string;  // 読み取り手順
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string;
+}
+
+export type ScienceSubject = '化学' | '生物' | '物理' | '地学';
+
+/**
+ * 科目別の任意項目。入力は必須にせず、値がある項目だけ表示する。
+ * 旧データには無い（undefined）のが通常で、そのまま読める。
+ * 項目の定義・検証は lib/subjectPayload.ts。
+ */
+export interface SubjectPayload {
+  subject?: ScienceSubject;
+  // 化学
+  reaction?: string;      // 反応
+  condition?: string;     // 条件
+  product?: string;       // 生成物
+  // 生物
+  part?: string;          // 部位
+  control?: string;       // 対照
+  // 物理
+  law?: string;           // 法則
+  applicability?: string; // 適用条件
+  figure?: string;        // 図
+  // 地学
+  chart?: string;         // 図表
+  axis?: string;          // 軸
+  // 生物・地学 共通
+  term?: string;          // 用語
+}
+
 /** 親（問題）にぶら下がる小さい単位。保存・同期は親問題の項目として既存経路に乗る。 */
 export interface SmallUnit {
   id: string;
@@ -88,6 +138,8 @@ export interface SmallUnit {
   answer: string;
   trap: string;
   status: SmallUnitStatus;
+  direction?: SmallUnitDirection;
+  subjectPayload?: SubjectPayload;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;
@@ -129,6 +181,13 @@ export interface MathProblem {
   /** 印系・気づきメモの項目ごとの最終変更時刻（合体は項目ごとに新しい方が勝つ） */
   marksUpdatedAt?: Partial<Record<ProblemMarkField, string>>;
   smallUnits?: SmallUnit[];
+  /** 科目別の任意項目（値がある時だけ表示。旧データには無い） */
+  subjectPayload?: SubjectPayload;
+  /** subjectPayload の最終変更時刻。同期合体はこの時刻で新しい方を取る（全消しも伝わる） */
+  subjectPayloadUpdatedAt?: string;
+  /** 図の隠す場所・ピン（相対座標。旧データには無い） */
+  figureMasks?: FigureMask[];
+  figurePins?: FigurePin[];
 }
 
 /** AI添削（Google AI Studio）の結果を問題ごとに切り分けたセクション */
@@ -389,7 +448,7 @@ export interface CrossProblemNote {
 export interface TriggerCard {
   id: string;
   trigger: string;         // 表: 問題文のサイン・条件（例: 2変数が動く最大・最小）
-  action: string;          // 裏: 取るべき初手・鉄則（例: まず1文字固定（予選決勝法）で範囲を確定）
+  action: string;          // 裏: 取るべき初手・鉄則（例: 物質量の表で限界試薬を確定）
   trap?: string;           // 裏: やってはいけない悪手・落とし穴（任意）
   category: string;        // 分野（化学、生物、物理、地学、全般等、またはJSON文字列）
   categories?: string[];   // 複数分野タグ配列（問題解説と同じタグマスターから最大3つまで選択可能）
