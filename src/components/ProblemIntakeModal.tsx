@@ -53,6 +53,8 @@ interface ProblemIntakeModalProps {
   onAddExplanationInboxItem: (item: MuseExplanationInboxItem) => void;
   /** 取り込み待ち件数の変化をホームの入口バッジへ伝える */
   onWaitingCountChange?: (count: number) => void;
+  /** APIキーなしで問題文だけ手入力して登録する入口 */
+  onOpenManualCreate?: () => void;
 }
 
 const newId = (prefix: string) =>
@@ -67,6 +69,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
   sources,
   onAddExplanationInboxItem,
   onWaitingCountChange,
+  onOpenManualCreate,
 }) => {
   const [items, setItems] = useState<IntakeItem[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -365,6 +368,23 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
         </div>
 
         <div className="px-5 py-4 space-y-4">
+          {!getStoredDecisionApiKey() && (
+            <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3" data-testid="intake-no-api-guide">
+              <p className="text-xs font-bold leading-relaxed text-amber-900">
+                判定用（理科判定用）のAPIキーが未設定のため、写真・文章の自動処理は始まりません。放り込んだ分はこの端末に残りますが、問題として解くには手入力の登録が要ります。
+              </p>
+              {onOpenManualCreate && (
+                <button
+                  type="button"
+                  onClick={onOpenManualCreate}
+                  data-testid="intake-manual-create"
+                  className="min-h-[44px] w-full rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-extrabold text-white cursor-pointer active:scale-[0.99]"
+                >
+                  設定なしで問題文を入れる
+                </button>
+              )}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2.5">
             <label className="flex flex-col items-center gap-1.5 px-3 py-4 bg-blue-50 border border-blue-200 rounded-2xl text-blue-800 text-sm font-extrabold cursor-pointer active:scale-[0.98] transition-all">
               <ImagePlus className="w-5 h-5" />

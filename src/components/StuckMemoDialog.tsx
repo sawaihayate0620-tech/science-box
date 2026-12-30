@@ -32,10 +32,17 @@ export default function StuckMemoDialog({
   onClose,
 }: StuckMemoDialogProps) {
   const [draft, setDraft] = useState('');
+  const [draftProblemId, setDraftProblemId] = useState<string | null>(null);
+  const [savedFlash, setSavedFlash] = useState(false);
 
+  // 同じ問題で閉じて開き直しても下書きを消さない。別の問題を開いた時だけ空にする。
   useEffect(() => {
-    setDraft('');
-  }, [problem?.id]);
+    if (problem && problem.id !== draftProblemId) {
+      setDraft('');
+      setDraftProblemId(problem.id);
+      setSavedFlash(false);
+    }
+  }, [problem, draftProblemId]);
 
   useEffect(() => {
     if (!problem) return;
@@ -56,6 +63,7 @@ export default function StuckMemoDialog({
     if (!text) return;
     onSave(text);
     setDraft('');
+    setSavedFlash(true);
   };
 
   return (
@@ -103,25 +111,30 @@ export default function StuckMemoDialog({
             <textarea
               data-testid="stuck-memo-input"
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => { setDraft(e.target.value); setSavedFlash(false); }}
               placeholder={subject ? `${subject}のミスを1行で。合図は任意で、空欄のまま保存しなくてよい` : 'どこで、どう落としたかを1行で'}
               rows={3}
               className="w-full text-base sm:text-sm leading-relaxed border border-amber-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-300"
             />
+            {savedFlash && (
+              <p className="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2" data-testid="stuck-memo-saved">
+                ミス記録を保存しました。巡回が読みます。続けて書くか、閉じて次の問題へ進めます。
+              </p>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 data-testid="stuck-memo-save"
                 onClick={handleSave}
                 disabled={!draft.trim()}
-                className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+                className="min-h-[44px] px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-sm font-extrabold cursor-pointer active:scale-95 transition-all"
               >
                 保存する
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-2 text-slate-500 hover:text-slate-700 text-xs font-extrabold cursor-pointer"
+                className="min-h-[44px] px-3 py-2 text-slate-500 hover:text-slate-700 text-sm font-extrabold cursor-pointer"
               >
                 閉じる
               </button>

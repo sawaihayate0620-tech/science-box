@@ -101,6 +101,9 @@ export default function AnalysisSectionsView({ text, progressive = false }: Anal
       ))}
       {staged && visibleCount < sections.length && (
         <div className="no-print mt-3 flex flex-wrap gap-2" data-testid="explanation-stage-controls">
+          <p className="w-full text-[11px] font-bold text-slate-500" data-testid="explanation-stage-progress">
+            解説は{visibleCount}章まで開いています（全{sections.length}章）。自分の考えと分かれた所で止めて、ミスを残せます。
+          </p>
           <button
             type="button"
             data-testid="explanation-stage-next"
@@ -109,6 +112,16 @@ export default function AnalysisSectionsView({ text, progressive = false }: Anal
           >
             次の章を開く{sections[visibleCount]?.title ? `：${sections[visibleCount].title}` : ''}（残り{sections.length - visibleCount}章）
           </button>
+          {visibleCount > initialVisibleSectionCount(sections) && (
+            <button
+              type="button"
+              data-testid="explanation-stage-prev"
+              onClick={() => setVisibleCount((c) => Math.max(initialVisibleSectionCount(sections), c - 1))}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-600 text-sm font-extrabold cursor-pointer active:scale-[0.98] transition-all"
+            >
+              前の章を閉じる
+            </button>
+          )}
           <button
             type="button"
             data-testid="explanation-stage-all"
@@ -120,7 +133,15 @@ export default function AnalysisSectionsView({ text, progressive = false }: Anal
         </div>
       )}
       {staged && visibleCount >= sections.length && sections.length > initialVisibleSectionCount(sections) && (
-        <div className="no-print mt-3" data-testid="explanation-stage-controls">
+        <div className="no-print mt-3 flex flex-wrap gap-2" data-testid="explanation-stage-controls">
+          <button
+            type="button"
+            data-testid="explanation-stage-prev"
+            onClick={() => setVisibleCount((c) => Math.max(initialVisibleSectionCount(sections), c - 1))}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-600 text-sm font-extrabold cursor-pointer active:scale-[0.98] transition-all"
+          >
+            前の章を閉じる
+          </button>
           <button
             type="button"
             data-testid="explanation-stage-collapse"

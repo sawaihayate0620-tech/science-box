@@ -1412,9 +1412,9 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
       setSaveError(null);
 
       // Extract auxiliary structured points from new markdown if present
-      const extractedStrategy = extractEffectiveStrategyAndBreakthrough({ analysisResult: cleanedText });
-      const extractedBreakthrough = extractEffectiveBreakthroughPoint({ analysisResult: cleanedText });
-      const extractedMetaRule = extractEffectiveMetaSolutionRule({ analysisResult: cleanedText });
+      const extractedStrategy = cleanedText ? extractEffectiveStrategyAndBreakthrough({ analysisResult: cleanedText }) : '';
+      const extractedBreakthrough = cleanedText ? extractEffectiveBreakthroughPoint({ analysisResult: cleanedText }) : '';
+      const extractedMetaRule = cleanedText ? extractEffectiveMetaSolutionRule({ analysisResult: cleanedText }) : '';
 
       // CRITICAL: Only update AI explanation fields. NEVER alter problemText, ID, university,
       // field, folders, chatHistory, masteryStatus, or memos!
@@ -1466,15 +1466,12 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
   // Operation B: Markdownからの新規問題登録 (Exact same format as JSON import)
   // =========================================================================
   const handleCreateNewProblemClick = async () => {
-    if (!cleanedText) {
-      setSaveError('Markdown解説本文を入力してください。');
-      return;
-    }
+    // 問題が主役。解説がまだ無くても問題文だけで登録でき、解説は後から足せる。
     if (!newProblemText.trim()) {
-      setSaveError('問題文を入力してください。Markdownの第1章から抽出するか、直接入力してください。');
+      setSaveError('問題文を入力してください。直接入力するか、Markdownの第1章から抽出してください。解説は無くても登録できます。');
       return;
     }
-    if (newProblemText.trim() === cleanedText.trim()) {
+    if (cleanedText && newProblemText.trim() === cleanedText.trim()) {
       setSaveError('問題文にMarkdown解説の全文が入力されています。問題文入力欄には問題文のみを指定してください。');
       return;
     }
@@ -1501,7 +1498,7 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
           field: serializedField,
           problemText: newProblemText.trim(),
           folderIds: newFolderIds,
-          analysisResult: cleanedText,
+          analysisResult: cleanedText || '',
           breakthroughPoint: extractedBreakthrough || undefined,
           strategyAndBreakthrough: extractedStrategy || undefined,
           metaSolutionRule: extractedMetaRule || undefined,
@@ -3481,7 +3478,7 @@ tags: 化学, 反応と計算
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      保存する前に、タグ・出典・フォルダ分け・タイトルを自由に変更できます
+                      解説がまだ無くても、問題文だけで登録できます（解説は後から足せます）。タグ・出典・フォルダ分け・タイトルは任意です。
                     </p>
                   </div>
                 </div>
@@ -3688,9 +3685,9 @@ tags: 化学, 反応と計算
                 type="button"
                 id="create-markdown-problem-card-btn"
                 onClick={handleCreateNewProblemClick}
-                disabled={!cleanedText || !newProblemText.trim() || isSaving}
+                disabled={!newProblemText.trim() || isSaving}
                 className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  !cleanedText || !newProblemText.trim() || isSaving
+                  !newProblemText.trim() || isSaving
                     ? 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
                     : 'bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white'
                 }`}
@@ -3823,9 +3820,9 @@ tags: 化学, 反応と計算
                 type="button"
                 id="create-markdown-problem-footer-btn"
                 onClick={handleCreateNewProblemClick}
-                disabled={!cleanedText || !newProblemText.trim() || isSaving}
+                disabled={!newProblemText.trim() || isSaving}
                 className={`px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
-                  !cleanedText || !newProblemText.trim() || isSaving
+                  !newProblemText.trim() || isSaving
                     ? 'bg-slate-400 cursor-not-allowed opacity-60'
                     : 'bg-emerald-600 hover:bg-emerald-700 active:scale-95 shadow-emerald-500/20'
                 }`}
