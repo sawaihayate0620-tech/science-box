@@ -181,6 +181,8 @@ import {
 } from './lib/noteAnnotations';
 import { useAgentInbox } from './hooks/useAgentInbox';
 import AgentProposalInbox from './components/AgentProposalInbox';
+import HokudaiImportModal from './components/HokudaiImportModal';
+import type { HokudaiImportResult } from './lib/hokudaiImport';
 import {
   AGENT_TASK_KIND_LABELS,
   countAgentProposalsWaiting,
@@ -1742,6 +1744,24 @@ export default function App() {
   })();
   const agentProposalWaitingCount = countAgentProposalsWaiting(agentInboxHook.inboxDoc);
   const [agentProposalInboxOpen, setAgentProposalInboxOpen] = useState(false);
+  const [hokudaiImportOpen, setHokudaiImportOpen] = useState(false);
+
+  // 北大過去問の取り込み（v21）: 素材は科目棚へ、小さい単位は候補箱へ。
+  // 承認するまで単位は本登録されず、今日の分にも出ない。
+  const handleHokudaiImport = useCallback(async (result: HokudaiImportResult): Promise<boolean> => {
+    if (!result.problems.length && !result.proposals.length) return false;
+    const snapshotOk = await capturePreOperationSnapshot('一括取込み前');
+    if (!snapshotOk) return false;
+    if (result.problems.length) {
+      const existingIds = new Set(problems.map((pr) => pr.id));
+      const fresh = result.problems.filter((pr) => !existingIds.has(pr.id));
+      if (fresh.length) problemsState.saveProblems([...fresh, ...problems]);
+    }
+    if (result.proposals.length) agentInboxHook.addProposals(result.proposals);
+    return true;
+  // capturePreOperationSnapshot は後方で定義される安定したコールバック
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [problems, agentInboxHook]);
 
   // 競合退避箱（v401）: 提案箱を開いた時にサーバーから読み、無い時は表示しない。
   const [syncConflicts, setSyncConflicts] = useState<SyncConflictItem[]>([]);
@@ -3688,6 +3708,7 @@ export default function App() {
                     setMarkdownImportInitialMode('update');
                     setIsMarkdownImportOpen(true);
                   }}
+                  onOpenHokudaiImport={() => setHokudaiImportOpen(true)}
                   intakeWaitingCount={intakeWaitingCount}
                   lastProblem={
                     lastOpenedProblem
@@ -6267,6 +6288,13 @@ export default function App() {
           </div>
         )}
 
+          <HokudaiImportModal
+            open={hokudaiImportOpen}
+            problems={problems}
+            proposals={agentInboxHook.inboxDoc?.proposals || []}
+            onImport={handleHokudaiImport}
+            onClose={() => setHokudaiImportOpen(false)}
+          />
           <AgentProposalInbox
             open={agentProposalInboxOpen}
             proposals={agentInboxHook.inboxDoc?.proposals || []}
