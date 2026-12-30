@@ -525,7 +525,7 @@ function ProblemCardItemInternal({
                 e.stopPropagation();
                 onToggleCheck?.(prob.id);
               }}
-              className={`min-w-[40px] min-h-[40px] p-2 -ml-1.5 -my-1 rounded-xl flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 ${
+              className={`min-w-[44px] min-h-[44px] p-2 -ml-1.5 -my-1 rounded-xl flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 ${
                 isChecked
                   ? 'text-blue-600 hover:bg-blue-100/50'
                   : 'text-slate-500 hover:text-blue-600 hover:bg-slate-100/80'

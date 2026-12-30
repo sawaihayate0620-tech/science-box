@@ -1888,7 +1888,7 @@ export default memo(function ProblemCatalogTab({
                         <button
                           type="button"
                           onClick={() => setEditingFreeId(null)}
-                          className="px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-amber-100/50 rounded-xl cursor-pointer"
+                          className="min-h-[44px] px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-amber-100/50 rounded-xl cursor-pointer"
                         >
                           キャンセル
                         </button>
@@ -1903,7 +1903,7 @@ export default memo(function ProblemCatalogTab({
                             }
                             setEditingFreeId(null);
                           }}
-                          className="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
                         >
                           <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                           <span>保存する</span>
@@ -1936,7 +1936,7 @@ export default memo(function ProblemCatalogTab({
                       <button
                         type="button"
                         onClick={() => { setEditingFreeId(m.id); setEditingFreeText(m.text); }}
-                        className="px-3 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 hover:border-amber-400 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                        className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 hover:border-amber-400 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5 text-amber-700" />
                         <span>メモを編集</span>
@@ -1948,7 +1948,7 @@ export default memo(function ProblemCatalogTab({
                         onClick={async () => {
                           if (await confirmDialog({ message: 'この気づきを削除しますか？', confirmText: '削除する', danger: true })) onDeleteFreeInsight(m.id);
                         }}
-                        className="px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 hover:border-red-300 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                        className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 hover:border-red-300 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>削除</span>
@@ -2025,7 +2025,7 @@ export default memo(function ProblemCatalogTab({
             <p className="mt-1 text-xs sm:text-sm font-bold text-slate-600">問題を解く → 解説を読む → ミスを残す → 巡回が提案する</p>
           </div>
           <span data-testid="catalog-home-version" aria-label={`バージョン ${APP_VERSION}`}
-            className="shrink-0 rounded-full bg-teal-700 px-3 py-1.5 text-sm font-black text-white shadow-sm">
+            className="min-h-[44px] shrink-0 rounded-full bg-teal-700 px-3 py-1.5 text-sm font-black text-white shadow-sm">
             v{APP_VERSION}
           </span>
         </div>
@@ -2229,7 +2229,7 @@ export default memo(function ProblemCatalogTab({
                     type="button"
                     id="catalog-aside-collapse-btn"
                     onClick={() => setIsMobileFolderDrawerOpen(false)}
-                    className="p-1 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1 text-[11px] font-semibold cursor-pointer"
+                    className="min-h-[44px] p-1 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1 text-[11px] font-semibold cursor-pointer"
                     title="フォルダ一覧を閉じる"
                   >
                     <PanelLeftClose className="w-3.5 h-3.5" />
@@ -2533,7 +2533,7 @@ export default memo(function ProblemCatalogTab({
                     <button
                       type="button"
                       onClick={() => handleOpenEditFolder(activeFolder)}
-                      className="px-2.5 min-h-[32px] text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer"
+                      className="min-h-[44px] px-2.5 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5 text-slate-500" />
                       <span>フォルダ編集</span>
@@ -2541,7 +2541,7 @@ export default memo(function ProblemCatalogTab({
                     <button
                       type="button"
                       onClick={() => handleDeleteFolderClick(activeFolder)}
-                      className="px-2.5 min-h-[32px] text-[11px] font-bold text-red-600 bg-white hover:bg-red-50 border border-red-300 rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer"
+                      className="min-h-[44px] px-2.5 text-[11px] font-bold text-red-600 bg-white hover:bg-red-50 border border-red-300 rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-red-500" />
                       <span>フォルダ削除</span>
@@ -2649,7 +2649,7 @@ export default memo(function ProblemCatalogTab({
                           type="button"
                           data-testid={`catalog-grid-columns-${cols}`}
                           onClick={() => handleSetGridColumns(cols)}
-                          className={`px-2 py-1.5 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
+                          className={`min-h-[44px] px-2 py-1.5 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
                             gridColumns === cols ? 'bg-white text-blue-600 shadow-2xs' : 'hover:text-slate-900'
                           }`}
                           title={`${cols}列で表示`}
@@ -2703,7 +2703,7 @@ export default memo(function ProblemCatalogTab({
                       type="button"
                       id={`catalog-scope-${scope}-btn`}
                       onClick={() => handleScopeChange(scope)}
-                      className={`px-2 py-1 rounded-lg font-bold transition-colors shrink-0 cursor-pointer ${
+                      className={`min-h-[44px] px-2 py-1 rounded-lg font-bold transition-colors shrink-0 cursor-pointer ${
                         searchScope === scope
                           ? 'bg-slate-200 text-slate-800 ring-1 ring-slate-400'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2721,7 +2721,7 @@ export default memo(function ProblemCatalogTab({
                       type="button"
                       id="catalog-manage-sources-btn"
                       onClick={onOpenSourceManagement}
-                      className="flex items-center space-x-1 px-2 py-1 rounded-lg font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200 hover:border-blue-200 transition-colors shrink-0 cursor-pointer"
+                      className="min-h-[44px] flex items-center space-x-1 px-2 py-1 rounded-lg font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200 hover:border-blue-200 transition-colors shrink-0 cursor-pointer"
                       title="大学・出典マスターの管理と一括置換"
                     >
                       <School className="w-3 h-3 text-blue-600" />
@@ -2733,7 +2733,7 @@ export default memo(function ProblemCatalogTab({
                       type="button"
                       id="catalog-edit-tags-btn"
                       onClick={() => setIsEditTagsModalOpen(true)}
-                      className="flex items-center space-x-1 px-2 py-1 rounded-lg font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition-colors shrink-0 cursor-pointer"
+                      className="min-h-[44px] flex items-center space-x-1 px-2 py-1 rounded-lg font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition-colors shrink-0 cursor-pointer"
                     >
                       <Tag className="w-3 h-3" />
                       <span>タグ編集</span>
@@ -2790,7 +2790,7 @@ export default memo(function ProblemCatalogTab({
                       key={term}
                       type="button"
                       onClick={() => handleExecuteSearch(term)}
-                      className="px-2 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-amber-800 cursor-pointer hover:bg-amber-100"
+                      className="min-h-[44px] px-2 py-0.5 bg-white border border-amber-300 rounded-full font-bold text-amber-800 cursor-pointer hover:bg-amber-100"
                     >
                       {term}
                     </button>
@@ -2902,7 +2902,7 @@ export default memo(function ProblemCatalogTab({
                   <button
                     type="button"
                     onClick={() => setFieldMatchMode('all')}
-                    className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${
+                    className={`min-h-[44px] px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${
                       fieldMatchMode === 'all'
                         ? 'bg-blue-100 text-blue-800 font-extrabold ring-1 ring-blue-300'
                         : 'text-slate-600 hover:text-slate-900'
@@ -2914,7 +2914,7 @@ export default memo(function ProblemCatalogTab({
                   <button
                     type="button"
                     onClick={() => setFieldMatchMode('any')}
-                    className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${
+                    className={`min-h-[44px] px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${
                       fieldMatchMode === 'any'
                         ? 'bg-blue-100 text-blue-800 font-extrabold ring-1 ring-blue-300'
                         : 'text-slate-600 hover:text-slate-900'
@@ -2928,7 +2928,7 @@ export default memo(function ProblemCatalogTab({
                 <button
                   type="button"
                   onClick={() => handleToggleField('すべて')}
-                  className={`px-2.5 py-1 rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all ${
+                  className={`min-h-[44px] px-2.5 py-1 rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all ${
                     selectedFields.length === 0
                       ? 'bg-blue-100 text-blue-800 font-extrabold ring-1 ring-blue-300'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2943,7 +2943,7 @@ export default memo(function ProblemCatalogTab({
                       key={tag}
                       type="button"
                       onClick={() => handleToggleField(tag)}
-                      className={`px-2.5 py-1 rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all flex items-center gap-1 ${
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all flex items-center gap-1 ${
                         isSelected
                           ? 'bg-blue-100 text-blue-800 font-extrabold ring-1 ring-blue-300'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2967,7 +2967,7 @@ export default memo(function ProblemCatalogTab({
                       type="button"
                       data-testid={`catalog-record-filter-${o.key}`}
                       onClick={() => handleToggleRecordFilter(o.key)}
-                      className={`px-2.5 py-1 rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all flex items-center gap-1 ${
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg font-bold text-xs shrink-0 cursor-pointer transition-all flex items-center gap-1 ${
                         isSelected
                           ? 'bg-rose-100 text-rose-800 font-extrabold ring-1 ring-rose-300'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2989,7 +2989,7 @@ export default memo(function ProblemCatalogTab({
                   id="catalog-filter-export-btn"
                   onClick={handleExportFilteredProblems}
                   disabled={filteredProblems.length === 0}
-                  className="px-2.5 py-1 text-xs font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-all active:scale-95"
+                  className="min-h-[44px] px-2.5 py-1 text-xs font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-all active:scale-95"
                   title="現在絞り込まれている問題をNotebookLM/Gemini用Markdownファイルとして一括出力"
                 >
                   <FileText className="w-3.5 h-3.5 text-emerald-600" />
@@ -3002,7 +3002,7 @@ export default memo(function ProblemCatalogTab({
                   id="catalog-ai-studio-export-btn"
                   onClick={() => handleOpenAiStudioExport(filteredProblems, currentFilterInfo)}
                   disabled={filteredProblems.length === 0}
-                  className="px-2.5 py-1 text-xs font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-all active:scale-95 border border-indigo-200"
+                  className="min-h-[44px] px-2.5 py-1 text-xs font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-all active:scale-95 border border-indigo-200"
                   title="Google AI Studio用に出力（軽量ダイジェスト・JSONL・Part分割・プロンプト一体型）"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
@@ -3013,7 +3013,7 @@ export default memo(function ProblemCatalogTab({
                   <button
                     type="button"
                     onClick={onOpenExternalAiImport}
-                    className="px-2.5 py-1 text-xs font-extrabold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 cursor-pointer border border-slate-300"
+                    className="min-h-[44px] px-2.5 py-1 text-xs font-extrabold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 cursor-pointer border border-slate-300"
                     title="外部AIの解説を取り込む（Markdown）"
                   >
                     <Bot className="w-3.5 h-3.5 text-slate-600" />
@@ -3094,7 +3094,7 @@ export default memo(function ProblemCatalogTab({
                     <button
                       type="button"
                       onClick={handleAddTag}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg flex items-center cursor-pointer"
+                      className="min-h-[44px] px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg flex items-center cursor-pointer"
                     >
                       <Plus className="w-3 h-3 mr-0.5" />
                       <span>追加</span>
@@ -3103,7 +3103,7 @@ export default memo(function ProblemCatalogTab({
                   <button
                     type="button"
                     onClick={() => setIsEditTagsModalOpen(false)}
-                    className="mt-3 w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-all cursor-pointer"
+                    className="min-h-[44px] mt-3 w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-all cursor-pointer"
                   >
                     完了
                   </button>

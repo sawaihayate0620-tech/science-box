@@ -221,7 +221,7 @@ export default function HomeTab({
                 type="button"
                 data-testid="home-problem-intake-btn"
                 onClick={onOpenProblemIntake}
-                className="flex-1 min-w-0 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
+                className="min-h-[44px] flex-1 min-w-0 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
               >
                 問題を放り込む
               </button>
@@ -231,7 +231,7 @@ export default function HomeTab({
                 type="button"
                 data-testid="home-explanation-import-btn"
                 onClick={onOpenExplanationImport}
-                className="flex-1 min-w-0 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
+                className="min-h-[44px] flex-1 min-w-0 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
               >
                 解説を取り込む
               </button>
@@ -242,7 +242,7 @@ export default function HomeTab({
               type="button"
               data-testid="home-hokudai-import-btn"
               onClick={onOpenHokudaiImport}
-              className="w-full mt-2.5 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-white hover:bg-teal-50 border border-teal-700 text-teal-800 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
+              className="min-h-[44px] w-full mt-2.5 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-white hover:bg-teal-50 border border-teal-700 text-teal-800 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
             >
               北大過去問を取り込む
             </button>
