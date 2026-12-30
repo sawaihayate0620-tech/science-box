@@ -83,6 +83,17 @@ export type SmallUnitStatus = 'unseen' | 'ok' | 'vague' | 'impossible';
 /** 化学の双方向めくり。無い旧単位は方向なし（従来通り1方向）で読める。 */
 export type SmallUnitDirection = 'forward' | 'reverse' | 'both';
 
+/**
+ * 小さい単位の種類（科目ごと）。無い旧単位は種類なしで読める。
+ * 化学=反応/計算、生物=部位/実験差/論述、物理=モデル化/法則条件、地学=読み始め/軸の罠。
+ * 定義・問い文は lib/smallUnits.ts。
+ */
+export type SmallUnitKind =
+  | 'reaction' | 'calculation'
+  | 'part' | 'experiment' | 'discourse'
+  | 'modeling' | 'law-condition'
+  | 'reading-start' | 'axis-trap';
+
 /** 図の隠す場所（相対座標0-1）。素材の項目として保存・同期に乗る。 */
 export interface FigureMask {
   id: string;
@@ -119,6 +130,8 @@ export interface SubjectPayload {
   // 生物
   part?: string;          // 部位
   control?: string;       // 対照
+  difference?: string;    // 対照との差（実験単位の裏）
+  discourseKeywords?: string; // 論述キーワード（実験・論述単位の裏）
   // 物理
   law?: string;           // 法則
   applicability?: string; // 適用条件
@@ -138,6 +151,9 @@ export interface SmallUnit {
   answer: string;
   trap: string;
   status: SmallUnitStatus;
+  /** 科目。無い旧単位は subjectPayload.subject／親の分野タグから読む */
+  subject?: ScienceSubject;
+  kind?: SmallUnitKind;
   direction?: SmallUnitDirection;
   subjectPayload?: SubjectPayload;
   createdAt: string;
@@ -188,6 +204,10 @@ export interface MathProblem {
   /** 図の隠す場所・ピン（相対座標。旧データには無い） */
   figureMasks?: FigureMask[];
   figurePins?: FigurePin[];
+  /** 解説側の図（正解図）。素材の図の上に半透明で重ねる切替用。既定は隠す。旧データには無い */
+  answerFigureFile?: FilePayload | null;
+  /** answerFigureFile の最終変更時刻。同期合体はこの時刻で新しい方を取る（消去も伝わる） */
+  answerFigureUpdatedAt?: string;
 }
 
 /** AI添削（Google AI Studio）の結果を問題ごとに切り分けたセクション */

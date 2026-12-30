@@ -240,6 +240,7 @@ import RandomQuizConfigModal from './components/RandomQuizConfigModal';
 import InsightMemoSection from './components/InsightMemoSection';
 import SmallUnitsSection from './components/SmallUnitsSection';
 import FigureMaskImage from './components/FigureMaskImage';
+import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
 import { selectSmallUnitsForReview } from './lib/smallUnits';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
@@ -380,13 +381,13 @@ const InactiveTabFreeze = memo(
 export default function App() {
   countRender('App');
 
-  // Navigation active tab. アプリを開いた時は必ずホームから始める
-  // （2026-11-21 ユーザー指示：開いた時に表示され、いつでも戻ってこれる
-  // ホーム画面を作る）。前回のタブ復元は廃止した。
-  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  // Navigation active tab. 理科版は開いた直後から「今日の仕分け」を前面に出す
+  // （2026-12-30 追加指示「もっと大胆に変えていいよ」）。
+  // ホームは今日の仕分けと素材追加だけの入口として下タブに残る。
+  const [activeTab, setActiveTab] = useState<AppTab>('review');
   // ホーム「対応待ち」から経験則ノートの提案受信箱を開く合図（v365）
   const [proposalInboxOpenSignal, setProposalInboxOpenSignal] = useState(0);
-  const [reviewViewSignal, setReviewViewSignal] = useState<{ view: 'today' | 'stuck'; nonce: number } | null>(null);
+  const [reviewViewSignal, setReviewViewSignal] = useState<{ view: 'today' | 'stuck'; nonce: number } | null>({ view: 'today', nonce: 1 });
   const [catalogFieldFilter, setCatalogFieldFilter] = useState<{ field: string; nonce: number } | null>(null);
   const [lastNotesTab, setLastNotesTab] = useState<AppTab>('crossNotes');
 
@@ -482,7 +483,7 @@ export default function App() {
 
   // Lazy tab mounting tracker: don't mount tabs in DOM until visited at least once
   const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>(() => ({
-    home: true,
+    review: true,
   }));
 
   useEffect(() => {
@@ -879,6 +880,7 @@ export default function App() {
     handleUpdateProblemSimilar,
     handleUpdateProblemSmallUnits,
     handleUpdateProblemFigureAnnotations,
+    handleUpdateProblemAnswerFigure,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
@@ -5004,6 +5006,8 @@ export default function App() {
                         alt={activeProblem.problemFile.name || activeProblem.title || '素材'}
                         masks={activeProblem.figureMasks}
                         pins={activeProblem.figurePins}
+                        overlaySrc={activeProblem.answerFigureFile?.data || undefined}
+                        overlayAlt={activeProblem.answerFigureFile?.name || '正解図'}
                         onChangeAnnotations={handleUpdateProblemFigureAnnotations}
                         onOpenLightbox={() => {
                           setLightboxImage(activeProblem.problemFile!.data);
@@ -5011,28 +5015,41 @@ export default function App() {
                         }}
                       />
                     </div>
+                    <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+                      <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
+                        {activeProblem.answerFigureFile?.data ? '解説側の図（正解図）を差し替える' : '解説側の図（正解図）を入れる'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          data-testid="answer-figure-input"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            try {
+                              const payload = await compressAndResizeImage(file, file.name || '正解図.jpg', 1600, 0.8);
+                              handleUpdateProblemAnswerFigure(activeProblem.id, payload);
+                            } catch {
+                              // 読み込めない画像は入れない（素材そのものはそのまま）
+                            }
+                          }}
+                        />
+                      </label>
+                      {activeProblem.answerFigureFile?.data && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateProblemAnswerFigure(activeProblem.id, null)}
+                          className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200"
+                        >
+                          正解図を消す
+                        </button>
+                      )}
+                    </div>
                   </section>
                 )}
 
-                {/* Quiz & Quick Practice Action Bar */}
-                {/* 初手トレーニング（v364: 説明文を消して1行、スタートは常時） */}
-                <div data-testid="problem-quiz-card" className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-2xl border border-slate-200/90 shadow-2xs no-print">
-                  <h4 className="flex items-center gap-1.5 min-w-0 font-extrabold text-slate-600 text-xs tracking-wide">
-                    <Zap className="w-4 h-4 fill-current text-amber-500 shrink-0" />
-                    <span className="truncate">初手の想起トレーニング</span>
-                    <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded shrink-0">10秒〜3分</span>
-                  </h4>
-                  <button
-                    type="button"
-                    id="active-problem-start-quiz-btn"
-                    onClick={() => handleStartQuiz(activeProblem)}
-                    className="px-3.5 py-2 bg-amber-700 hover:bg-amber-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer min-h-[38px] shrink-0"
-                    title="この問題で初手想起クイズ（10秒〜3分）をスタート！"
-                  >
-                    <Zap className="w-3.5 h-3.5 fill-current text-amber-200" />
-                    <span>スタート</span>
-                  </button>
-                </div>
+                {/* 初手クイズは前面から消した（v14 大胆化。入口は下タブ「その他」の奥） */}
 
                 {/* 問題の画面から直接トーク（v208〜）: 問題ID付きでトークに積み、巡回が文脈付きで読む。
                     v366: 閉じている時は初手トレーニングと同じ細さの1行（px-3 py-2）でそのすぐ下に並べる。
