@@ -342,6 +342,11 @@ export function separationBranch(
   return reagent && outcome ? { reagent, outcome } : null;
 }
 
+export function hasSmallUnitBack(unit: Pick<SmallUnit, 'answer' | 'trap' | 'subjectPayload' | 'requiredPieces'>): boolean {
+  if (unit.answer?.trim() || unit.trap?.trim() || sanitizeRequiredPieces(unit.requiredPieces)) return true;
+  return !!unit.subjectPayload && Object.values(unit.subjectPayload).some((v) => typeof v === 'string' && v.trim());
+}
+
 export function isChemistryCalculationReady(
   unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload' | 'trap'>,
   parentSubject?: ScienceSubject,
@@ -894,6 +899,7 @@ export function selectSmallUnitsForReview(
     for (const unit of visibleSmallUnits(problem.smallUnits)) {
       // 論述棚（論述・実験差）は提出記録で回し、今日の仕分け上限に入れない（v25）
       if (unit.kind === 'discourse' || unit.kind === 'experiment') continue;
+      if (!hasSmallUnitBack(unit)) continue;
       // 化学計算は裏3段（手順・検算・落とし方）が空なら今日の仕分けに出さない
       if (!isChemistryCalculationReady(unit, parentSubject)) continue;
       // 物理計算は単位・次元の検算が裏に無いと今日の仕分けに出さない
