@@ -882,6 +882,21 @@ export function useProblems({
     });
   }, []);
 
+  /** 解説側の図（正解図）の差し替え・消去。消去も時刻付きで同期に伝わる。 */
+  const handleUpdateProblemAnswerFigure = useCallback((id: string, answerFigureFile: FilePayload | null) => {
+    setProblems((prevProblems) => {
+      if (!prevProblems.some((p) => p.id === id)) return prevProblems;
+      const now = new Date().toISOString();
+      const updated = prevProblems.map((p) => p.id === id
+        ? { ...p, answerFigureFile, answerFigureUpdatedAt: now, updatedAt: now }
+        : p);
+      problemsRef.current = updated;
+      lastPersistedRef.current = updated;
+      persistProblemsWithNotice(updated);
+      return updated;
+    });
+  }, []);
+
   const handleCycleMasteryStatus = useCallback((id: string) => {
     setProblems((prevProblems) => {
       const target = prevProblems.find((p) => p.id === id);
@@ -1223,6 +1238,7 @@ export function useProblems({
     handleUpdateProblemSimilar,
     handleUpdateProblemSmallUnits,
     handleUpdateProblemFigureAnnotations,
+    handleUpdateProblemAnswerFigure,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
