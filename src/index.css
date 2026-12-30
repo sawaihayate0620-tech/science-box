@@ -1,0 +1,589 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=BIZ+UDGothic:wght@400;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  /* 等幅フォントは Roboto Mono（v130）。JetBrains Mono は「0」の真ん中
+     に点が入っていて読みづらいため v129 で点なしの Cutive Mono に変えた
+     が、線が細く太字もなく数字が見にくかった。本人と実物比較のうえ、
+     0は斜線入りでも一番読みやすい Roboto Mono を採用（v130） */
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+}
+
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased selection:bg-blue-100;
+}
+
+/* スマホ幅で横にはみ出す要素があっても、ページ自体は横スクロールさせない（v253〜）。
+   選択ツールバー等のはみ出しで画面全体がずれて見えるのを防ぐ */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Notebook styling utilities */
+.notebook-bg {
+  background-image: 
+    linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+  background-size: 100% 2rem;
+  line-height: 2rem;
+}
+
+.math-font {
+  font-family: 'Space Grotesk', 'Times New Roman', serif;
+}
+
+/* Beautiful custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Lightbox Micro-Interaction Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-scaleIn {
+  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Print styling to optimize for PDF creation */
+
+@media print {
+  /* スクロール制限や高さ制限をすべて解除し、ブラウザに全ページを認識させる */
+  html, body, #root, .app-container, [class*="app-container"], main, div {
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+
+  /* 印刷時は解説エリア以外をすべて非表示にする */
+  body * {
+    visibility: hidden;
+  }
+
+  /* 解説が格納されている親要素（#explanation-section）とその中身だけを表示する */
+  #explanation-section, #explanation-section * {
+    visibility: visible !important;
+  }
+
+  /* 背景色・グラフィックスを強制的に印刷（PDF出力）させる */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* 解説エリアを用紙いっぱいに広げ、改ページを許可する */
+  #explanation-section, .capture-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    position: static !important;
+    display: block !important;
+  }
+
+  /* 印刷対象の解説エリア以外の、余計なヘッダー・操作ボタン等を完全非表示に */
+  header, footer, nav, button, input, select, .no-print, .sidebar, aside, #sidebar-backdrop, #sidebar-toggle-btn {
+    display: none !important;
+  }
+
+  /* 印刷時に不要な入力系コントロール・ボタン等を非表示にする */
+  [class*="border-dashed"],
+  .relative.overflow-hidden.border-2.border-dashed,
+  [id*="-btn"],
+  #chat-send-btn,
+  .p-3.flex.items-center.space-x-2,
+  .flex-col.border-t.border-slate-100.bg-white,
+  #chat-user-input,
+  #save-insight-memo-btn {
+    display: none !important;
+  }
+
+  /* メモ入力のテキストエリアは、入力内容（テキスト）だけをプレーンに残し、入力枠やスクロールバーを完全に消し去る */
+  textarea#insight-memo-textarea {
+    display: block !important;
+    visibility: visible !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    resize: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin-top: 8px !important;
+    color: #1e293b !important;
+  }
+
+  /* それ以外の不要な textarea は非表示 */
+  textarea:not(#insight-memo-textarea) {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+  }
+
+  /* 重要な数式ボックス（黒枠ボックス）や各セクションの途中で不自然に改ページされないようにする */
+  h1, h2, h3, .math-box, .highlight-box, [class*="math-box"], [class*="highlight-box"], .p-6, .border {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Render KaTeX slightly larger and super crisp */
+  .katex {
+    font-size: 1.15em !important;
+  }
+
+  /* Hide raw mathml completely */
+  .katex-mathml {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   iPad / Safari Text + KaTeX Continuous Selection Enhancements
+   Enables smooth touch and mouse selection across mixed Japanese text and inline formulas,
+   while suppressing iOS native text selection callout menus in drawing & memo contexts.
+   ========================================================================== */
+.katex-rendered,
+.katex-inline-wrapper,
+.katex-formula-wrapper {
+  display: inline !important; /* inline-blockだとWebKitで文章と数式の境界で選択が分断されるのを防止 */
+}
+
+/* Allow text selection in standard text containers, but do not force default callouts globally */
+:not(.no-touch-callout):not(.handwritten-canvas-modal) .katex,
+:not(.no-touch-callout):not(.handwritten-canvas-modal) .katex *,
+:not(.no-touch-callout):not(.handwritten-canvas-modal) .katex-html,
+:not(.no-touch-callout):not(.handwritten-canvas-modal) .katex-html * {
+  -webkit-user-select: text;
+  user-select: text;
+  pointer-events: auto;
+}
+
+/* Suppress iOS native callout menu (Copy/Search/Translate) in canvas, scratchpad & handwritten memo contexts */
+.no-touch-callout,
+.no-touch-callout *,
+.handwritten-canvas-modal,
+.handwritten-canvas-modal * {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* Canvas drawing area: prevent default touch panning/zooming */
+canvas,
+.canvas-container {
+  touch-action: none !important;
+}
+
+/* 経験則ノート本文の読みやすさ: 行間を広げ、箇条書き同士に間隔を持たせる（v173で行間をさらに拡大） */
+.note-reading-body p {
+  line-height: 2.2;
+}
+.note-reading-body li {
+  font-size: 15px;
+  line-height: 2.15;
+  margin-top: 0.6em;
+  margin-bottom: 0.6em;
+}
+@media (min-width: 768px) {
+  .note-reading-body li {
+    font-size: 17px;
+  }
+}
+.note-reading-body h4 {
+  margin-top: 1.1em;
+}
+
+/* 問題の解説本文の読みやすさ: スマホでも本文を小さくせず、行間と段落・箇条書きの間隔を広げて静かに読ませる。
+   文字サイズ・行間は「文字」設定（lib/readingTextSettings.ts）が CSS 変数で上書きできる。
+   未設定の間は変数が無く、従来の既定（スマホ16px / 768px以上17px）のまま。 */
+.explanation-reading-body p {
+  font-size: var(--reading-font-size, 16px);
+  line-height: var(--reading-line-height, 1.95);
+  margin-top: 0.6em;
+  margin-bottom: 0.6em;
+}
+.explanation-reading-body li {
+  font-size: var(--reading-font-size, 16px);
+  line-height: var(--reading-line-height, 1.9);
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+}
+@media (min-width: 768px) {
+  .explanation-reading-body p {
+    font-size: var(--reading-font-size, 17px);
+  }
+  .explanation-reading-body li {
+    font-size: var(--reading-font-size, 17px);
+  }
+}
+/* 表のセル・引用ブロックも本文と同じ大きさに揃える（v86で p/li だけ大きくした取り残し） */
+.explanation-reading-body td,
+.explanation-reading-body th,
+.explanation-reading-body blockquote {
+  font-size: var(--reading-font-size, 16px);
+  line-height: var(--reading-line-height, 1.95);
+}
+@media (min-width: 768px) {
+  .explanation-reading-body td,
+  .explanation-reading-body th,
+  .explanation-reading-body blockquote {
+    font-size: var(--reading-font-size, 17px);
+  }
+}
+/* 問題文も文字設定の対象（未設定時は従来の14px / sm以上16pxのまま） */
+.problem-statement-body p,
+.problem-statement-body li {
+  font-size: var(--reading-font-size, 14px);
+  line-height: var(--reading-line-height, 1.625);
+}
+@media (min-width: 640px) {
+  .problem-statement-body p,
+  .problem-statement-body li {
+    font-size: var(--reading-font-size, 16px);
+  }
+}
+/* スマホ幅では階層の箱の左右余白と箇条書きの字下げを詰めて本文を広げる
+   （色付き背景と階層は残す。iPad以上は従来通り） */
+@media (max-width: 639px) {
+  .explanation-card {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .problem-statement-box {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .explanation-reading-body .md-section-box {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .explanation-reading-body .md-quote-box {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  /* 字下げ1段: 従来 ml-1.5+pl-1.5+罫線=13px → 7px（約半分） */
+  .explanation-reading-body .md-nested-list,
+  .problem-statement-body .md-nested-list {
+    margin-left: 2px;
+    padding-left: 4px;
+  }
+}
+.explanation-reading-body h4 {
+  margin-top: 1.25em;
+}
+.explanation-reading-body h5 {
+  margin-top: 1.1em;
+}
+
+/* Modal UI controls, scrollable cards & accordion buttons: allow touch scrolling and button taps */
+.handwritten-canvas-modal button,
+.handwritten-canvas-modal input,
+.handwritten-canvas-modal select,
+.handwritten-canvas-modal .overflow-y-auto,
+.handwritten-canvas-modal .touch-pan-y {
+  touch-action: pan-y !important;
+  pointer-events: auto !important;
+}
+
+
+.katex-display,
+.katex-display > .katex {
+  display: block !important;
+  text-align: center;
+  margin: 0.65em 0 !important;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* Ensure large delimiters and braces (cases, matrices, big curly brackets) have full height and never clip */
+.katex .delimsizing,
+.katex .delimsizing.size1,
+.katex .delimsizing.size2,
+.katex .delimsizing.size3,
+.katex .delimsizing.size4 {
+  line-height: normal !important;
+}
+
+.katex .mtable {
+  vertical-align: middle !important;
+}
+
+.katex .mopen.delimcenter,
+.katex .mclose.delimcenter {
+  vertical-align: middle !important;
+}
+
+/* ==========================================================================
+   High-Clarity Math Rendering for Study & Review (Screen & Print)
+   Ensures formulas, exponents, subscripts, fractions, and square roots are bold,
+   crisp, and prominent—matching the clarity of academic textbooks and model answers.
+   ========================================================================== */
+.katex {
+  font-size: 1.08em !important;
+  color: #090d16 !important; /* High-contrast ultra-crisp slate */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.katex-display > .katex {
+  font-size: 1.14em !important;
+  color: #020617 !important;
+}
+
+/* 文章中の数式を途中で割らない: KaTeX は関係記号などの後ろで .base を分割するため、
+   そのままだと行の折り返し位置で式の途中で改行される（例: 見出しの $b>0$ が
+   「b >」と「0」に割れる）。式全体を1つの塊として扱い、入りきらない場合は
+   式ごと次の行へ送る。別行数式は従来どおり横スクロールで読む。 */
+.katex {
+  white-space: nowrap;
+}
+
+/* メタ解法カード本文: 長い数式・長い語で本文が右端で切れないようにする。
+   本文は画面幅の中で折り返し、入りきらない数式だけその場で横スクロール。 */
+.meta-rule-body {
+  overflow-wrap: anywhere;
+}
+.meta-rule-body * {
+  min-width: 0;
+  max-width: 100%;
+}
+.meta-rule-body .katex {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  scrollbar-width: thin;
+}
+.meta-rule-body .katex-display {
+  max-width: 100%;
+}
+.meta-rule-body img,
+.meta-rule-body table {
+  max-width: 100%;
+}
+.meta-rule-body table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Make fractional bars, roots, and integral/summation symbols crisp */
+.katex .frac-line {
+  border-bottom-width: 1.5px !important;
+}
+
+.katex .sqrt > .sqrt-line {
+  border-top-width: 1.5px !important;
+}
+
+/* Math block containers in chat and explanations */
+.math-formula-box {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================================================================
+   Problem Card Preview Math Styling: Prevent vertical clipping in line-clamp-2
+   Ensures fractions, square roots, and subscripts fit comfortably in preview cards
+   ========================================================================== */
+.problem-card-preview {
+  line-height: 1.625 !important;
+}
+
+.problem-card-preview .katex {
+  font-size: 0.98em !important;
+  line-height: normal !important;
+  vertical-align: baseline !important;
+}
+
+.problem-card-preview .katex-display {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.problem-card-preview .katex-inline-wrapper {
+  display: inline !important;
+  padding: 0 1px !important;
+}
+
+/* ==========================================================================
+   Problem Fullscreen Modal: Dynamic Font Scaling & True Fullscreen Presentation
+   Allows problems and KaTeX formulas to expand up to 400%+ without clipping.
+   ========================================================================== */
+.fullscreen-problem-content {
+  font-size: var(--modal-font-size, 1.75rem);
+  line-height: 1.75;
+}
+
+.fullscreen-problem-content p,
+.fullscreen-problem-content li,
+.fullscreen-problem-content div,
+.fullscreen-problem-content span:not(.katex *) {
+  font-size: inherit !important;
+  line-height: 1.75 !important;
+}
+
+.fullscreen-problem-content h2,
+.fullscreen-problem-content h3,
+.fullscreen-problem-content h4 {
+  font-size: 1.25em !important;
+  line-height: 1.4 !important;
+}
+
+/* KaTeX equations in fullscreen modal - proportionally scales with the font */
+.fullscreen-problem-content .katex {
+  font-size: 1.15em !important;
+  line-height: normal !important;
+}
+
+.fullscreen-problem-content .katex-display {
+  margin: 1.25em 0 !important;
+}
+
+.fullscreen-problem-content .katex-display > .katex {
+  font-size: 1.25em !important;
+}
+
+/* ==========================================================================
+   Heuristic Card Typography & Layout (Noto Sans JP, 18px, 1.7 line-height)
+   Ensures text starts cleanly without empty headers and scales math harmoniously
+   ========================================================================== */
+.heuristic-card-content {
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif !important;
+  font-size: 18px !important;
+  line-height: 1.7 !important;
+  font-weight: 500 !important;
+  color: #1e293b !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+.heuristic-card-content p,
+.heuristic-card-content li,
+.heuristic-card-content div,
+.heuristic-card-content span:not(.katex *) {
+  font-size: 18px !important;
+  line-height: 1.7 !important;
+  font-weight: 500 !important;
+  color: #1e293b !important;
+}
+
+.heuristic-card-content > div:first-child,
+.heuristic-card-content p:first-child,
+.heuristic-card-content ul:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.heuristic-card-content p:last-child,
+.heuristic-card-content ul:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Harmonize KaTeX math formulas with 18px text */
+.heuristic-card-content .katex {
+  font-size: 1.05em !important;
+  line-height: normal !important;
+  color: #0f172a !important;
+}
+
+.heuristic-card-content .katex-display {
+  margin: 0.8em 0 !important;
+}
+
+
+
+
+/* 付箋メモの引用ハイライト（v267〜、spanで包んで背景色。
+   CSS Highlight API は iOS 実機で数式部分にしか色が付かなかったため廃止） */
+.side-memo-quote-hl {
+  background-color: rgba(45, 212, 191, 0.28);
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.side-memo-quote-hl-unread {
+  background-color: rgba(251, 113, 133, 0.4);
+}
+
+/* 解説の中の検索で移動した文のハイライト（v241〜、CSS Highlight API） */
+::highlight(explanation-search) {
+  background-color: rgba(251, 191, 36, 0.45);
+}
+
+/* 着せ替えテーマ「シンプル」（v387）。
+   線画アイコンは PixelIcon 側で差し替え、ここでは色の役割の中身
+   （主役オレンジ→落ち着いた青）、角の丸み、影の強さだけを替える。
+   並び・余白・本文の大きさ・意味の色（amber/emerald/rose）は替えない。 */
+html[data-theme="simple"] body {
+  background-color: #ffffff;
+}
+html[data-theme="simple"] .bg-orange-50 { background-color: #eff6ff; }
+html[data-theme="simple"] .bg-orange-100 { background-color: #dbeafe; }
+html[data-theme="simple"] .bg-orange-500 { background-color: #2563eb; }
+html[data-theme="simple"] .bg-orange-600 { background-color: #1d4ed8; }
+html[data-theme="simple"] .bg-orange-700 { background-color: #1d4ed8; }
+html[data-theme="simple"] .hover\:bg-orange-50:hover { background-color: #eff6ff; }
+html[data-theme="simple"] .hover\:bg-orange-100:hover { background-color: #dbeafe; }
+html[data-theme="simple"] .hover\:bg-orange-600:hover { background-color: #1e40af; }
+html[data-theme="simple"] .hover\:bg-orange-700:hover { background-color: #1e40af; }
+html[data-theme="simple"] .hover\:bg-orange-800:hover { background-color: #1e3a8a; }
+html[data-theme="simple"] .text-orange-500 { color: #2563eb; }
+html[data-theme="simple"] .text-orange-600 { color: #1d4ed8; }
+html[data-theme="simple"] .text-orange-700 { color: #1d4ed8; }
+html[data-theme="simple"] .text-orange-800 { color: #1e40af; }
+html[data-theme="simple"] .border-orange-100 { border-color: #dbeafe; }
+html[data-theme="simple"] .border-orange-200 { border-color: #bfdbfe; }
+html[data-theme="simple"] .border-orange-300 { border-color: #93c5fd; }
+html[data-theme="simple"] .border-orange-700 { border-color: #1d4ed8; }
+html[data-theme="simple"] .ring-orange-200 { --tw-ring-color: #bfdbfe; }
+html[data-theme="simple"] .focus\:border-orange-400:focus { border-color: #60a5fa; }
+/* 丸み小さめ・影弱め（段階の数は変えない） */
+html[data-theme="simple"] .rounded-3xl { border-radius: 1rem; }
+html[data-theme="simple"] .rounded-2xl { border-radius: 0.75rem; }
+html[data-theme="simple"] .rounded-xl { border-radius: 0.625rem; }
+html[data-theme="simple"] .shadow-sm,
+html[data-theme="simple"] .shadow-md,
+html[data-theme="simple"] .shadow-lg,
+html[data-theme="simple"] .shadow-xl {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+html[data-theme="simple"] input[type="checkbox"],
+html[data-theme="simple"] input[type="radio"] { accent-color: #1d4ed8; }
