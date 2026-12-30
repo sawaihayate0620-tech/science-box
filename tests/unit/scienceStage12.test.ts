@@ -133,7 +133,7 @@ describe('生物論述の期限と今日やる論述', () => {
       smallUnits: [
         discourseUnit('d2', '2027-02-24T00:00:00.000Z'),
         discourseUnit('d1', '2027-02-20T00:00:00.000Z'),
-        { ...discourseUnit('k1', '2027-02-20T00:00:00.000Z'), kind: 'part' as const },
+        { ...discourseUnit('k1', '2027-02-20T00:00:00.000Z'), kind: 'part' as const, answer: '部位の働き' },
       ],
     });
     const entries = selectTodayDiscourse([p], 5, now, undefined);
