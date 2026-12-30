@@ -257,11 +257,11 @@ export default function AgentProposalInbox({
                   根拠：{[p.problemTitle, p.sourceSubquestionLabel && `小問${p.sourceSubquestionLabel}`, p.sourceMistakeId && 'ミス記録'].filter(Boolean).join('／')}
                 </p>
               )}
-              {(p.reason || p.noteProposal?.reason) && (
-                <p className="mt-0.5 text-sm font-bold text-slate-600 break-words">
-                  {p.reason || p.noteProposal?.reason}
-                </p>
-              )}
+              {/* 巡回提案の理由は1行だけ前面に出す（v31）。全文は中身を見る側に残る */}
+              <p className="mt-0.5 text-sm font-bold text-slate-600 truncate" data-testid={`agent-proposal-reason-${p.id}`}
+                title={p.reason || p.noteProposal?.reason || ''}>
+                理由：{(p.reason || p.noteProposal?.reason || '未記載（中身を見て判断）').replace(/\s+/g, ' ')}
+              </p>
               {p.status === 'duplicate' && (
                 <p className="mt-1 text-sm font-bold text-rose-700">
                   同じ問題文の問題が既にあります{p.duplicateTitle ? `（${p.duplicateTitle}）` : ''}。
@@ -295,7 +295,7 @@ export default function AgentProposalInbox({
                     type="button"
                     data-testid={`agent-proposal-approve-${p.id}`}
                     onClick={() => onApprove(p.id, p.kind === 'small-unit' ? (pinFor(p) || rectFor(p)) : undefined)}
-                    className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                    className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2.5 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
                   >
                     {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : p.kind === 'small-unit' ? '承認して本登録' : '承認して反映'}
                   </button>
@@ -324,7 +324,7 @@ export default function AgentProposalInbox({
                   type="button"
                   data-testid={`agent-proposal-reject-${p.id}`}
                   onClick={() => onReject(p.id)}
-                  className="px-4 py-2 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+                  className="flex-1 min-w-[110px] min-h-[44px] px-4 py-2.5 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
                 >
                   やめる
                 </button>
@@ -334,6 +334,9 @@ export default function AgentProposalInbox({
                   中身を見る
                 </summary>
                 <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
+                  {(p.reason || p.noteProposal?.reason) && (
+                    <p className="mb-2 text-sm font-bold text-slate-600 break-words">理由：{p.reason || p.noteProposal?.reason}</p>
+                  )}
                   <RenderMarkdown text={proposalPreview(p)} />
                 </div>
               </details>

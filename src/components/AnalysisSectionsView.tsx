@@ -1,7 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { RenderMarkdown } from '../lib/math';
 import { splitAnalysisSections } from '../lib/analysisSections';
+import { EXPLANATION_OPEN_ALL_EVENT, initialVisibleSectionCount, usesStagedExplanation } from '../lib/explanationStages';
 import { copyToClipboard } from '../lib/selectionQuoteUtils';
 
 interface AnalysisSectionsViewProps {
@@ -21,6 +22,16 @@ interface AnalysisSectionsViewProps {
  */
 export default function AnalysisSectionsView({ text, progressive = false }: AnalysisSectionsViewProps) {
   const sections = useMemo(() => splitAnalysisSections(text), [text]);
+  const staged = usesStagedExplanation(sections);
+  // 段階表示（v31）: まず最初の一手・方針の章だけ。続きは章ごとに開く。
+  // 隠れた章もDOMには残し、ジャンプ・検索の前に全部開くイベントを受ける。
+  const [visibleCount, setVisibleCount] = useState(() => initialVisibleSectionCount(sections));
+  useEffect(() => { setVisibleCount(initialVisibleSectionCount(sections)); }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const openAll = () => setVisibleCount(sections.length);
+    window.addEventListener(EXPLANATION_OPEN_ALL_EVENT, openAll);
+    return () => window.removeEventListener(EXPLANATION_OPEN_ALL_EVENT, openAll);
+  }, [sections.length]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -53,6 +64,7 @@ export default function AnalysisSectionsView({ text, progressive = false }: Anal
           // 省かせる。DOM自体は残るので付箋メモの位置特定・解説内検索・
           // 章ジャンプは従来どおり働く。高さは本文量からの推定で、
           // 一度描画されれば実高さが覚えられる（containIntrinsicSize の auto）。
+          hidden={staged && i >= visibleCount}
           style={progressive && i >= 1 ? {
             contentVisibility: 'auto',
             containIntrinsicSize: `auto ${Math.min(9000, Math.max(320, Math.round(section.text.length / 22) * 32))}px`,
@@ -87,6 +99,38 @@ export default function AnalysisSectionsView({ text, progressive = false }: Anal
           )}
         </div>
       ))}
+      {staged && visibleCount < sections.length && (
+        <div className="no-print mt-3 flex flex-wrap gap-2" data-testid="explanation-stage-controls">
+          <button
+            type="button"
+            data-testid="explanation-stage-next"
+            onClick={() => setVisibleCount((c) => Math.min(sections.length, c + 1))}
+            className="flex-1 min-w-0 min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold cursor-pointer active:scale-[0.98] transition-all"
+          >
+            次の章を開く{sections[visibleCount]?.title ? `：${sections[visibleCount].title}` : ''}（残り{sections.length - visibleCount}章）
+          </button>
+          <button
+            type="button"
+            data-testid="explanation-stage-all"
+            onClick={() => setVisibleCount(sections.length)}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-blue-300 text-blue-700 text-sm font-extrabold cursor-pointer active:scale-[0.98] transition-all"
+          >
+            全部開く
+          </button>
+        </div>
+      )}
+      {staged && visibleCount >= sections.length && sections.length > initialVisibleSectionCount(sections) && (
+        <div className="no-print mt-3" data-testid="explanation-stage-controls">
+          <button
+            type="button"
+            data-testid="explanation-stage-collapse"
+            onClick={() => setVisibleCount(initialVisibleSectionCount(sections))}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-600 text-sm font-extrabold cursor-pointer active:scale-[0.98] transition-all"
+          >
+            最初の一手だけに戻す
+          </button>
+        </div>
+      )}
     </div>
   );
 }

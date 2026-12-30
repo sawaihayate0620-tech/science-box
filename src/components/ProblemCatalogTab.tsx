@@ -207,6 +207,9 @@ interface ProblemCatalogTabProps {
   todayRecommendationCount?: number;
   ownReviewCount?: number;
   onOpenToday?: () => void;
+  /** 電車での軽い入口（v31）: 候補箱の承認待ち件数と入口。0件なら出さない */
+  candidateWaitingCount?: number;
+  onOpenCandidates?: () => void;
 }
 
 export type CatalogSortOrder = 'memo_newest' | 'newest' | 'oldest' | 'university' | 'weak';
@@ -264,7 +267,9 @@ export default memo(function ProblemCatalogTab({
   returnAnchor,
   todayRecommendationCount = 0,
   ownReviewCount = 0,
-  onOpenToday
+  onOpenToday,
+  candidateWaitingCount = 0,
+  onOpenCandidates
 }: ProblemCatalogTabProps) {
   const [filterMastery, setFilterMastery] = useState<MasteryFilter>(() => {
     try {
@@ -2012,6 +2017,18 @@ export default memo(function ProblemCatalogTab({
                 ? `巡回のおすすめ ${todayRecommendationCount}件・自分の復習リスト ${ownReviewCount}件`
                 : '問題を解いて、解説を読んで、ミスを残す'}
             </span>
+          </span>
+          <span className="shrink-0 text-sm font-black">開く ›</span>
+        </button>
+      )}
+      {/* 電車での軽い入口（v31）: 解かずに済む判断だけを起動画面から1タップで。
+          候補箱の承認・却下は理由1行で決められる形にしてある */}
+      {onOpenCandidates && candidateWaitingCount > 0 && (
+        <button type="button" data-testid="catalog-candidates-strip" onClick={onOpenCandidates}
+          className="w-full flex items-center justify-between gap-3 rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3.5 text-left text-amber-900 shadow-sm hover:bg-amber-100 cursor-pointer active:scale-[0.99] transition-all">
+          <span className="min-w-0">
+            <span className="block text-base font-black">候補箱を判断する（{candidateWaitingCount}件）</span>
+            <span className="block text-xs font-bold text-amber-800 mt-0.5">巡回の提案を理由1行で承認・却下する。解く作業なし</span>
           </span>
           <span className="shrink-0 text-sm font-black">開く ›</span>
         </button>

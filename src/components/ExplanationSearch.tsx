@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { findExplanationMatches } from '../lib/explanationSearch';
+import { requestExplanationOpenAll } from '../lib/explanationStages';
 import { renderBoldAndMathInline } from '../lib/math';
 import { locateQuoteInExplanation, scrollRangeIntoView } from './SideMemoAnchors';
 
@@ -84,6 +85,8 @@ export default function ExplanationSearch({ problemId, text }: ExplanationSearch
     setCurrent(wrapped);
     setNotFound(false);
     const match = matches[wrapped];
+    // 解説の段階表示（v31）で畳んだ章の中の一致へも飛べるよう全部開く
+    requestExplanationOpenAll();
     stopJumpRetries();
     // 解説は段階描画されることがあるため、位置が特定できるまで少し試し続ける
     let tries = 0;

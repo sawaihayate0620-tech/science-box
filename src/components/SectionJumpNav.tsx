@@ -21,6 +21,7 @@ ChevronRight,
 type LucideIcon,
 } from 'lucide-react';
 import { chatAnswerHeadingLabel } from '../lib/chatExchangeTitle';
+import { requestExplanationOpenAll } from '../lib/explanationStages';
 
 // 問題詳細のフローティングボタン群に追加する「セクションへ移動」ナビ。
 // 対象セクションは見出しテキストから動的に発見するので、問題ごとに
@@ -136,6 +137,8 @@ setOpen((v) =>!v);
 
 const jump = (entry: JumpEntry) => {
 setOpen(false);
+// 解説の段階表示（v31）で畳んだ章へも飛べるよう全部開く
+requestExplanationOpenAll();
 const el = entry.el;
 requestAnimationFrame(() => {
 try {
