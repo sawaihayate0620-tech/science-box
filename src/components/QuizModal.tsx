@@ -103,7 +103,7 @@ interface QuizModalProps {
   onToggleFavorite?: (problemId: string) => void;
   onSetMasteryStatus?: (problemId: string, status: MasteryStatus) => void;
   onCycleMasteryStatus?: (problemId: string) => void;
-  /** 初手の想起チェックの自己判定を「詰まり」履歴へ記録する（できた=recalled / 出来なかった=missed） */
+  /** 読み始めの想起チェックの自己判定を「詰まり」履歴へ記録する（できた=recalled / 出来なかった=missed） */
   onQuizSelfEval?: (problemId: string, result: 'recalled' | 'missed') => void;
   hasMultipleAvailable: boolean;
   onOpenImageLightbox?: (imgData: string, title: string) => void;
@@ -357,7 +357,7 @@ export default function QuizModal({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight truncate">
-                  ⚡ {timerDuration === 0 ? 'マイペース' : `${formatTimeShort(timerDuration)}`}「初手アプローチ」筋トレ
+                  ⚡ {timerDuration === 0 ? 'マイペース' : `${formatTimeShort(timerDuration)}`}「読み始め」想起トレーニング
                 </h3>
                 <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
                   timerDuration === 180
@@ -371,8 +371,8 @@ export default function QuizModal({
               </div>
               <p className="text-[11px] text-slate-500 truncate">
                 {timerDuration >= 180
-                  ? '問題文の条件から「解法の初手・筋道・概略計算」を3分でじっくり組み立てよ'
-                  : '問題文の条件から「解法の第一歩（初手）」を素早く想起せよ'}
+                  ? '素材の図・条件から「読み始め・手順の筋道・概略計算」を3分でじっくり組み立てよ'
+                  : '素材の図・条件から「読み始め（最初に見る所）」を素早く想起せよ'}
               </p>
             </div>
           </div>
@@ -757,7 +757,7 @@ export default function QuizModal({
                   )}
                 </button>
                 <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full hidden sm:inline-block">
-                  まずは初手をイメージ
+                  まずは読み始めをイメージ
                 </span>
               </div>
             </div>
@@ -769,7 +769,7 @@ export default function QuizModal({
               </div>
             ) : (
               <div className="p-3 bg-white/80 rounded-xl border border-blue-100 text-slate-600 text-xs text-center">
-                <p>問題文や思考の引き出しから初手アプローチを想起してください。</p>
+                <p>素材の図・条件から、最初に見る所を想起してください。</p>
               </div>
             )}
           </div>
@@ -789,7 +789,7 @@ export default function QuizModal({
                         {formatTimeShort(timerDuration)}の思考時間が終了しました！
                       </span>
                       <span className="text-[11px] text-red-900/80">
-                        初手の方針・突破口は整理できましたか？解答を確認するか、時間を延長してもう少し考えましょう。
+                        読み始めと手順は整理できましたか？解答を確認するか、時間を延長してもう少し考えましょう。
                       </span>
                     </div>
                   </div>
@@ -829,7 +829,7 @@ export default function QuizModal({
                 className="w-full py-3.5 px-4 bg-amber-700 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
               >
                 <Lightbulb className="w-4 h-4 fill-current text-amber-200" />
-                <span>答え・突破口を明かす！💡</span>
+                <span>答え・合図を明かす！💡</span>
               </button>
 
               {/* Optional Early Memo Toggle */}
@@ -858,7 +858,7 @@ export default function QuizModal({
                     isSaved={!!memoText}
                     theme="amber"
                     title="📝 この問題の気づきメモ（問題解説に自動保存）"
-                    placeholder="【初手の反省・着眼点】なぜ初手が見えなかったか、次に見るべきサインや反省点をメモ..."
+                    placeholder="【読み始めの反省・着眼点】なぜ読み始めが見えなかったか、次に見るべき合図や反省点をメモ..."
                     problemInfo={scratchpadProblemInfo}
                   />
                 </div>
@@ -870,7 +870,7 @@ export default function QuizModal({
               <div className="bg-amber-50/70 p-4 sm:p-5 rounded-2xl border-2 border-amber-300 shadow-sm space-y-3">
                 <div className="flex items-center space-x-1.5 text-amber-900 font-extrabold text-xs sm:text-sm pb-1.5 border-b border-amber-200">
                   <PixelIcon name="key" size={24} />
-                  <span>突破口ポイント（ここさえ分かれば解ける急所）</span>
+                  <span>合図ポイント（ここさえ分かれば進める急所）</span>
                 </div>
                 <div className="text-slate-800 text-xs sm:text-sm leading-relaxed font-sans">
                   <RenderMarkdown text={effectiveBreakthrough} />
@@ -882,7 +882,7 @@ export default function QuizModal({
               <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                    <span>🎯 初手の想起チェック（習得状況を記録）:</span>
+                    <span>🎯 読み始めの想起チェック（習得状況を記録）:</span>
                   </span>
                   <span className="text-[11px] font-bold text-slate-500">
                     現在の状態: <strong className={masteryCfg.textColor}>{masteryCfg.label}</strong>
@@ -902,7 +902,7 @@ export default function QuizModal({
                         ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-300 shadow-xs'
                         : 'bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
                     }`}
-                    title="自力で初手・方針を想起できた！"
+                    title="自力で読み始め・手順を想起できた！"
                   >
                     <span className="font-mono text-sm">〇</span>
                     <span>できた！</span>
@@ -920,7 +920,7 @@ export default function QuizModal({
                         ? 'bg-rose-600 text-white border-rose-600 ring-2 ring-rose-300 shadow-xs'
                         : 'bg-rose-50/70 hover:bg-rose-100 text-rose-800 border-rose-300'
                     }`}
-                    title="初手が出なかった・要復習としてマーク"
+                    title="読み始めが出なかった・要復習としてマーク"
                   >
                     <span className="font-mono text-sm">✕</span>
                     <span>出来なかった</span>
@@ -954,7 +954,7 @@ export default function QuizModal({
                   isSaved={!!memoText}
                   theme="amber"
                   title="📝 この問題の気づきメモ（問題解説に自動保存）"
-                  placeholder="【初手の反省・着眼点】なぜ初手が見えなかったか、次に見るべきサインや反省点をメモ..."
+                  placeholder="【読み始めの反省・着眼点】なぜ読み始めが見えなかったか、次に見るべき合図や反省点をメモ..."
                   problemInfo={scratchpadProblemInfo}
                 />
 
@@ -1024,7 +1024,7 @@ export default function QuizModal({
         isScratchpad={true}
         initialImage={scratchpadImage}
         initialStrokesData={scratchpadStrokes}
-        title={`📐 手書き計算用紙（下書き）: ${problem.university || '10秒初手クイズ'}`}
+        title={`📐 手書き計算用紙（下書き）: ${problem.university || '10秒想起クイズ'}`}
         subtitle="Apple Pencil / スタイラスで途中式やグラフを自由に殴り書き（※ 一時的な下書き用紙です。気づきメモには保存されません）"
         problemInfo={scratchpadProblemInfo}
         onOpenProblemStudio={handleGoToExplanation}
