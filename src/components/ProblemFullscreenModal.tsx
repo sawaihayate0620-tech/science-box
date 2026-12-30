@@ -260,7 +260,7 @@ export default function ProblemFullscreenModal({
                   key={p.idx}
                   type="button"
                   onClick={() => setZoomIndex(p.idx)}
-                  className={`px-2 py-1 rounded-lg transition-all cursor-pointer text-[11px] font-mono ${
+                  className={`min-h-[44px] px-2 py-1 rounded-lg transition-all cursor-pointer text-[11px] font-mono ${
                     zoomIndex === p.idx
                       ? 'bg-blue-600 text-white shadow-2xs font-bold'
                       : 'text-slate-600 hover:bg-white hover:text-blue-700'
@@ -278,7 +278,7 @@ export default function ProblemFullscreenModal({
                 type="button"
                 onClick={handleZoomOut}
                 disabled={zoomIndex === 0}
-                className="p-1 sm:px-2.5 sm:py-1 hover:bg-white rounded-lg transition-colors disabled:opacity-30 cursor-pointer flex items-center gap-0.5"
+                className="min-h-[44px] p-1 sm:px-2.5 sm:py-1 hover:bg-white rounded-lg transition-colors disabled:opacity-30 cursor-pointer flex items-center gap-0.5"
                 title="文字を小さく ( - キー )"
               >
                 <ZoomOut className="w-3.5 h-3.5 text-slate-600" />
@@ -288,7 +288,7 @@ export default function ProblemFullscreenModal({
               <button
                 type="button"
                 onClick={handleResetZoom}
-                className="px-2 py-1 font-mono text-xs font-extrabold text-blue-700 hover:bg-white rounded-lg transition-colors cursor-pointer"
+                className="min-h-[44px] px-2 py-1 font-mono text-xs font-extrabold text-blue-700 hover:bg-white rounded-lg transition-colors cursor-pointer"
                 title="標準拡大率 (200%) にリセット ( 0 キー )"
               >
                 {currentPreset.label}
@@ -298,7 +298,7 @@ export default function ProblemFullscreenModal({
                 type="button"
                 onClick={handleZoomIn}
                 disabled={zoomIndex === ZOOM_PRESETS.length - 1}
-                className="p-1 sm:px-2.5 sm:py-1 hover:bg-white rounded-lg transition-colors disabled:opacity-30 cursor-pointer flex items-center gap-0.5"
+                className="min-h-[44px] p-1 sm:px-2.5 sm:py-1 hover:bg-white rounded-lg transition-colors disabled:opacity-30 cursor-pointer flex items-center gap-0.5"
                 title="文字をもっと大きく ( + キー )"
               >
                 <ZoomIn className="w-3.5 h-3.5 text-blue-700" />
@@ -310,7 +310,7 @@ export default function ProblemFullscreenModal({
             <button
               type="button"
               onClick={cycleSizeMode}
-              className={`[@media(orientation:landscape)_and_(max-height:900px)]:hidden px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border shadow-2xs ${
+              className={`min-h-[44px] [@media(orientation:landscape)_and_(max-height:900px)]:hidden px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border shadow-2xs ${
                 sizeMode === 'edgetoedge'
                   ? 'bg-indigo-600 text-white border-indigo-600'
                   : sizeMode === 'ultrawide'
@@ -341,7 +341,7 @@ export default function ProblemFullscreenModal({
             <button
               type="button"
               onClick={toggleNativeFullscreen}
-              className={`[@media(orientation:landscape)_and_(max-height:900px)]:hidden p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border shadow-2xs ${
+              className={`min-h-[44px] [@media(orientation:landscape)_and_(max-height:900px)]:hidden p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border shadow-2xs ${
                 isNativeFullscreen
                   ? 'bg-slate-900 text-amber-300 border-slate-800'
                   : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
@@ -356,7 +356,7 @@ export default function ProblemFullscreenModal({
             <button
               type="button"
               onClick={() => setIsZenMode((prev) => !prev)}
-              className={`[@media(orientation:landscape)_and_(max-height:900px)]:hidden p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border shadow-2xs ${
+              className={`min-h-[44px] [@media(orientation:landscape)_and_(max-height:900px)]:hidden p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border shadow-2xs ${
                 isZenMode
                   ? 'bg-purple-600 text-white border-purple-600'
                   : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
@@ -371,7 +371,7 @@ export default function ProblemFullscreenModal({
             <button
               type="button"
               onClick={handleCopyText}
-              className={`[@media(orientation:landscape)_and_(max-height:900px)]:hidden px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs border ${
+              className={`min-h-[44px] [@media(orientation:landscape)_and_(max-height:900px)]:hidden px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs border ${
                 isCopied
                   ? 'bg-emerald-600 text-white border-emerald-600'
                   : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-700 border-slate-200'
@@ -485,7 +485,7 @@ export default function ProblemFullscreenModal({
               <button
                 type="button"
                 onClick={() => setShowEmbeddedImage((prev) => !prev)}
-                className={`px-3 py-1 rounded-xl font-bold transition-all cursor-pointer border text-xs ${
+                className={`min-h-[44px] px-3 py-1 rounded-xl font-bold transition-all cursor-pointer border text-xs ${
                   showEmbeddedImage
                     ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
                     : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
@@ -502,7 +502,7 @@ export default function ProblemFullscreenModal({
                       problem.problemFile!.name || problem.title || '原本写真'
                     )
                   }
-                  className="px-3 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold transition-all cursor-pointer shadow-2xs active:scale-95 text-xs"
+                  className="min-h-[44px] px-3 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold transition-all cursor-pointer shadow-2xs active:scale-95 text-xs"
                 >
                   別窓で拡大
                 </button>
@@ -524,7 +524,7 @@ export default function ProblemFullscreenModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="min-h-[44px] px-5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
             >
               閉じる
             </button>

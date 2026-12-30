@@ -223,14 +223,14 @@ export const CorrectionQASection: React.FC<CorrectionQASectionProps> = ({
                               if (editText.trim()) onEditMessage(msg.id, editText.trim());
                               setEditingId(null);
                             }}
-                            className="px-3 py-1.5 min-h-[36px] rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-black cursor-pointer active:scale-95"
+                            className="px-3 py-1.5 min-h-[44px] rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-black cursor-pointer active:scale-95"
                           >
                             保存
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95 flex items-center gap-1"
+                            className="px-3 py-1.5 min-h-[44px] rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-black cursor-pointer active:scale-95 flex items-center gap-1"
                           >
                             <X className="w-3 h-3" />
                             やめる
@@ -261,7 +261,7 @@ export const CorrectionQASection: React.FC<CorrectionQASectionProps> = ({
                     setTemplateId(tpl.id);
                     setQuestion(tpl.defaultQuestion);
                   }}
-                  className={`px-2.5 py-1.5 min-h-[36px] rounded-full border text-[11px] font-bold cursor-pointer active:scale-95 transition-all ${
+                  className={`px-2.5 py-1.5 min-h-[44px] rounded-full border text-[11px] font-bold cursor-pointer active:scale-95 transition-all ${
                     templateId === tpl.id
                       ? 'bg-teal-600 border-teal-600 text-white'
                       : 'bg-white border-teal-300 text-teal-700 hover:bg-teal-50'
@@ -281,7 +281,7 @@ export const CorrectionQASection: React.FC<CorrectionQASectionProps> = ({
                       type="button"
                       data-testid={`${testIdPrefix}-qa-quote-clear`}
                       onClick={onClearQuotes}
-                      className="ml-auto inline-flex items-center gap-1 px-2 py-1 min-h-[28px] rounded-lg bg-white border border-teal-300 text-teal-700 text-[10px] font-black cursor-pointer active:scale-95"
+                      className="ml-auto inline-flex items-center gap-1 px-2 py-1 min-h-[44px] rounded-lg bg-white border border-teal-300 text-teal-700 text-[10px] font-black cursor-pointer active:scale-95"
                     >
                       <X className="w-3 h-3" />
                       <span>引用をすべて外す</span>
@@ -302,7 +302,7 @@ export const CorrectionQASection: React.FC<CorrectionQASectionProps> = ({
                           data-testid={`${testIdPrefix}-qa-quote-remove`}
                           data-index={idx}
                           onClick={() => onRemoveQuote(idx)}
-                          className="ml-auto inline-flex items-center gap-1 px-2 py-1 min-h-[28px] rounded-lg bg-white border border-teal-300 text-teal-700 text-[10px] font-black cursor-pointer active:scale-95"
+                          className="ml-auto inline-flex items-center gap-1 px-2 py-1 min-h-[44px] rounded-lg bg-white border border-teal-300 text-teal-700 text-[10px] font-black cursor-pointer active:scale-95"
                         >
                           <X className="w-3 h-3" />
                           <span>外す</span>
@@ -350,7 +350,7 @@ export const CorrectionQASection: React.FC<CorrectionQASectionProps> = ({
                 data-testid={`${testIdPrefix}-qa-model`}
                 value={aiModelName}
                 onChange={(e) => setAiModelName(e.target.value)}
-                className="px-2.5 py-2 min-h-[40px] rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer"
+                className="px-2.5 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer"
               >
                 {EXTERNAL_AI_SERVICES.map((s) => (
                   <option key={s.id} value={s.name}>

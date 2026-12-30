@@ -79,7 +79,7 @@ export const CollapsibleMarkdown: React.FC<{
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="mt-1.5 inline-flex items-center px-3 py-1.5 rounded-lg border border-indigo-200 bg-white text-[11px] font-black text-indigo-600 hover:bg-indigo-50 cursor-pointer active:scale-95"
+        className="min-h-[44px] mt-1.5 inline-flex items-center px-3 py-1.5 rounded-lg border border-indigo-200 bg-white text-[11px] font-black text-indigo-600 hover:bg-indigo-50 cursor-pointer active:scale-95"
         data-testid={testIdPrefix ? `${testIdPrefix}-toggle` : undefined}
       >
         {open ? '閉じる' : '続きを開く'}

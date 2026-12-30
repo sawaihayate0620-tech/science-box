@@ -544,7 +544,7 @@ export default function ChatSection({
             <button
               type="button"
               onClick={() => handleCopyMessage(chat.id, chat.text)}
-              className="px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-blue-700 bg-white hover:bg-blue-50 border border-slate-200/90 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
+              className="min-h-[44px] px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-blue-700 bg-white hover:bg-blue-50 border border-slate-200/90 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
               title="本文をコピー"
             >
               {copiedMessageId === chat.id ? (
@@ -564,7 +564,7 @@ export default function ChatSection({
               <button
                 type="button"
                 onClick={() => handleStartEdit(chat)}
-                className="px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
+                className="min-h-[44px] px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
                 title="内容を編集"
               >
                 <Edit2 className="w-3 h-3" />
@@ -576,7 +576,7 @@ export default function ChatSection({
               <button
                 type="button"
                 onClick={() => setConfirmDeleteId(chat.id)}
-                className="px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 bg-white hover:bg-rose-50 border border-slate-200/90 hover:border-rose-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
+                className="min-h-[44px] px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 bg-white hover:bg-rose-50 border border-slate-200/90 hover:border-rose-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
                 title={isUser ? '質問を削除' : '返答を削除'}
               >
                 <Trash2 className="w-3 h-3 text-rose-500" />
@@ -600,14 +600,14 @@ export default function ChatSection({
                   onDeleteMessage?.(chat.id);
                   setConfirmDeleteId(null);
                 }}
-                className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-lg shadow-2xs transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-lg shadow-2xs transition-colors cursor-pointer"
               >
                 削除する
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteId(null)}
-                className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-600 font-bold rounded-lg border border-slate-200 transition-colors cursor-pointer"
+                className="min-h-[44px] px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-600 font-bold rounded-lg border border-slate-200 transition-colors cursor-pointer"
               >
                 キャンセル
               </button>
@@ -630,14 +630,14 @@ export default function ChatSection({
               <button
                 type="button"
                 onClick={() => setEditingMessageId(null)}
-                className="px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                className="min-h-[44px] px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 キャンセル
               </button>
               <button
                 type="button"
                 onClick={() => handleSaveEdit(chat.id)}
-                className="px-3 py-1 text-xs font-black bg-blue-600 text-white hover:bg-blue-700 rounded-lg flex items-center gap-1 shadow-2xs cursor-pointer"
+                className="min-h-[44px] px-3 py-1 text-xs font-black bg-blue-600 text-white hover:bg-blue-700 rounded-lg flex items-center gap-1 shadow-2xs cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>保存する</span>
@@ -723,7 +723,7 @@ export default function ChatSection({
                       (e.currentTarget.closest('[data-chat-exchange-card]') as HTMLElement | null)
                     )
                   }
-                  className="flex-1 min-w-0 text-left px-3 py-2 flex items-center gap-2 cursor-pointer"
+                  className="min-h-[44px] flex-1 min-w-0 text-left px-3 py-2 flex items-center gap-2 cursor-pointer"
                   title={isOpen ? 'このQ&Aを閉じる' : 'このQ&Aを開く'}
                 >
                   {isOpen ? (
@@ -796,7 +796,7 @@ export default function ChatSection({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(`exchange_${exchange.id}`)}
-                        className="text-[11px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-1 rounded hover:bg-rose-50 flex items-center gap-0.5 transition-colors cursor-pointer"
+                        className="min-h-[44px] text-[11px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-1 rounded hover:bg-rose-50 flex items-center gap-0.5 transition-colors cursor-pointer"
                         title="この質問と返答の両方を一括削除"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -925,7 +925,7 @@ export default function ChatSection({
                   setQuestionIntent('doubt');
                   setFormError(null);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
                   questionIntent === 'doubt'
                     ? 'bg-white text-blue-700 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -942,7 +942,7 @@ export default function ChatSection({
                   setQuestionIntent('alternative_solution');
                   setFormError(null);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
                   questionIntent === 'alternative_solution'
                     ? 'bg-indigo-600 text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -959,7 +959,7 @@ export default function ChatSection({
                   setQuestionIntent('my_alternative_solution');
                   setFormError(null);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
                   questionIntent === 'my_alternative_solution'
                     ? 'bg-emerald-600 text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -992,7 +992,7 @@ export default function ChatSection({
                         setExternalQuestion(chip.text);
                         setFormError(null);
                       }}
-                      className="px-2 py-1 bg-white hover:bg-indigo-100/80 text-indigo-900 font-bold text-[10px] rounded-lg border border-indigo-200 transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1"
+                      className="min-h-[44px] px-2 py-1 bg-white hover:bg-indigo-100/80 text-indigo-900 font-bold text-[10px] rounded-lg border border-indigo-200 transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1"
                     >
                       {'icon' in chip && chip.icon ? <PixelIcon name={chip.icon} size={14} /> : null}
                       {chip.label}
@@ -1023,7 +1023,7 @@ export default function ChatSection({
                         setExternalQuestion(chip.text);
                         setFormError(null);
                       }}
-                      className="px-2 py-1 bg-white hover:bg-emerald-100/80 text-emerald-900 font-bold text-[10px] rounded-lg border border-emerald-200 transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1"
+                      className="min-h-[44px] px-2 py-1 bg-white hover:bg-emerald-100/80 text-emerald-900 font-bold text-[10px] rounded-lg border border-emerald-200 transition-colors cursor-pointer shadow-2xs inline-flex items-center gap-1"
                     >
                       {'icon' in chip && chip.icon ? <PixelIcon name={chip.icon} size={14} /> : null}
                       {chip.label}
@@ -1139,7 +1139,7 @@ export default function ChatSection({
               type="button"
               id="copy-external-ai-prompt-btn"
               onClick={handleCopyExternalPrompt}
-              className={`px-4 py-2 text-white font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+              className={`min-h-[44px] px-4 py-2 text-white font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
                 questionIntent === 'alternative_solution'
                   ? 'bg-indigo-600 hover:bg-indigo-700'
                   : questionIntent === 'my_alternative_solution'
@@ -1235,7 +1235,7 @@ export default function ChatSection({
               id="save-external-response-btn"
               disabled={!externalResponse.trim()}
               onClick={handleSaveExternalExchange}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95"
+              className="min-h-[44px] px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95"
             >
               <Save className="w-3.5 h-3.5" />
               <span>対話ログに保存する</span>
@@ -1302,7 +1302,7 @@ export default function ChatSection({
                   <button
                     type="button"
                     onClick={() => setConfirmClearAll(true)}
-                    className="text-[11px] text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-colors font-bold flex items-center gap-1 cursor-pointer border border-transparent hover:border-rose-200"
+                    className="min-h-[44px] text-[11px] text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-colors font-bold flex items-center gap-1 cursor-pointer border border-transparent hover:border-rose-200"
                     title="この問題の対話ログを全削除"
                   >
                     <Trash2 className="w-3 h-3" />
@@ -1383,7 +1383,7 @@ export default function ChatSection({
                 <button
                   type="button"
                   onClick={() => setIsExpanded(false)}
-                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl transition-all text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   title="元のサイズに戻す (Esc)"
                 >
                   <Minimize2 className="w-3.5 h-3.5 text-slate-600" />
