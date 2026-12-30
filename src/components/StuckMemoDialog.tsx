@@ -93,7 +93,7 @@ export default function StuckMemoDialog({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 p-1.5 text-slate-500 hover:text-slate-600 cursor-pointer"
+            className="shrink-0 w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-600 cursor-pointer"
             aria-label="閉じる"
           >
             <X className="w-5 h-5" />
@@ -104,7 +104,7 @@ export default function StuckMemoDialog({
           <div className="space-y-2">
             <div className="flex flex-wrap gap-1.5" data-testid="stuck-memo-subject-hints">
               {hints.map((hint) => (
-                <button key={hint} type="button" onClick={() => setDraft((d) => d.includes(hint) ? d : `${d}${d && !d.endsWith('\n') ? '\n' : ''}${hint}`)} className="px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 cursor-pointer active:scale-95">{hint}</button>
+                <button key={hint} type="button" onClick={() => setDraft((d) => d.includes(hint) ? d : `${d}${d && !d.endsWith('\n') ? '\n' : ''}${hint}`)} className="min-h-[44px] px-3 py-2 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 cursor-pointer active:scale-95">{hint}</button>
               ))}
               <span className="text-[11px] text-slate-500 self-center">合図は任意。使わなくても保存できる。</span>
             </div>
@@ -141,7 +141,7 @@ export default function StuckMemoDialog({
             </div>
           </div>
           <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" data-testid="stuck-memo-context">
-            <summary className="text-xs font-extrabold text-slate-600 cursor-pointer">問題文と今までのミス記録を見る</summary>
+            <summary className="min-h-[44px] flex items-center text-xs font-extrabold text-slate-600 cursor-pointer">問題文と今までのミス記録を見る</summary>
             <div className="mt-3 space-y-3">
           {problemText && (
             <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base leading-relaxed text-slate-800">
@@ -175,7 +175,7 @@ export default function StuckMemoDialog({
                           if (ok) onDeleteMemo(m.id);
                         })();
                       }}
-                      className="px-2 py-0.5 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-3 py-2 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 rounded-md text-[10px] font-extrabold flex items-center gap-0.5 cursor-pointer active:scale-95"
                       title="このメモを削除する"
                     >
                       <Trash2 className="w-3 h-3" /> 削除

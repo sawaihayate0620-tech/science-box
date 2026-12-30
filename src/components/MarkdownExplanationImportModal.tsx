@@ -1666,14 +1666,14 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
                     setBulkNewTagInput('');
                     setBatchEditWarning(null);
                   }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
                 >
                   別のファイルを取り込む
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-1.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer"
                 >
                   問題一覧を確認する
                 </button>
@@ -1780,7 +1780,7 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
                 id="batch-files-select-btn"
                 onClick={() => batchFileInputRef.current?.click()}
                 disabled={isReadingBatch}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="min-h-[44px] px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <Files className="w-4 h-4" />
                 <span>📁 複数Markdownファイルを選択</span>
@@ -1790,7 +1790,7 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
                 id="batch-zip-select-btn"
                 onClick={() => batchZipInputRef.current?.click()}
                 disabled={isReadingBatch}
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="min-h-[44px] px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <FolderArchive className="w-4 h-4" />
                 <span>📦 ZIPファイルを選択 (.zip)</span>
@@ -1809,7 +1809,7 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
               <button
                 type="button"
                 onClick={() => setShowFrontmatterGuide(!showFrontmatterGuide)}
-                className="w-full px-4 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-between transition-colors cursor-pointer"
+                className="min-h-[44px] w-full px-4 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-between transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2 font-extrabold">
                   <Info className="w-4 h-4 text-blue-600" />
@@ -2923,7 +2923,7 @@ tags: 化学, 反応と計算
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="閉じる"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
@@ -2959,7 +2959,7 @@ tags: 化学, 反応と計算
                 setNewFolderIds([]);
                 setNewProblemText('');
               }}
-              className={`w-full py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-start gap-2 cursor-pointer ${
+              className={`min-h-[44px] w-full py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-start gap-2 cursor-pointer ${
                 mode === 'new'
                   ? 'bg-blue-600 text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -2980,7 +2980,7 @@ tags: 化学, 反応と計算
                 setMode('batch');
                 setSaveError(null);
               }}
-              className={`w-full py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-start gap-2 cursor-pointer ${
+              className={`min-h-[44px] w-full py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-start gap-2 cursor-pointer ${
                 mode === 'batch'
                   ? 'bg-blue-600 text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -3002,7 +3002,7 @@ tags: 化学, 反応と計算
                 setSaveError(null);
               }}
               disabled={!targetProblem && problems.length === 0}
-              className={`w-full py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-start gap-2 cursor-pointer ${
+              className={`min-h-[44px] w-full py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-start gap-2 cursor-pointer ${
                 mode === 'update'
                   ? 'bg-blue-600 text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 disabled:opacity-40'
@@ -3198,7 +3198,7 @@ tags: 化学, 反応と計算
                 1.問題
               </span>
               <span className={`px-1.5 py-0.5 rounded ${sectionStats.hasSection2 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>
-                2.突破口
+                2.読み始め
               </span>
               <span className={`px-1.5 py-0.5 rounded ${sectionStats.hasSection3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>
                 3.独り言
@@ -3760,7 +3760,7 @@ tags: 化学, 反応と計算
               type="button"
               onClick={onClose}
               disabled={isSaving || isRegisteringBatch}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 border border-slate-300 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 border border-slate-300 transition-colors cursor-pointer"
             >
               キャンセル
             </button>
@@ -3771,7 +3771,7 @@ tags: 化学, 反応と計算
                 id="execute-batch-register-footer-btn"
                 onClick={handleExecuteBatchRegister}
                 disabled={validBatchCount === 0 || isRegisteringBatch || isReadingBatch}
-                className={`px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
                   validBatchCount === 0 || isRegisteringBatch || isReadingBatch
                     ? 'bg-slate-400 cursor-not-allowed opacity-60'
                     : 'bg-blue-600 hover:bg-blue-700 active:scale-95 shadow-blue-500/20'
@@ -3795,7 +3795,7 @@ tags: 化学, 反応と計算
                 id="save-markdown-explanation-btn"
                 onClick={handleUpdateClick}
                 disabled={!cleanedText || isSaving}
-                className={`px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
                   !cleanedText || isSaving
                     ? 'bg-slate-400 cursor-not-allowed opacity-60'
                     : 'bg-indigo-600 hover:bg-indigo-700 active:scale-95 shadow-indigo-500/20'
@@ -3821,7 +3821,7 @@ tags: 化学, 反応と計算
                 id="create-markdown-problem-footer-btn"
                 onClick={handleCreateNewProblemClick}
                 disabled={!newProblemText.trim() || isSaving}
-                className={`px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer ${
                   !newProblemText.trim() || isSaving
                     ? 'bg-slate-400 cursor-not-allowed opacity-60'
                     : 'bg-emerald-600 hover:bg-emerald-700 active:scale-95 shadow-emerald-500/20'
@@ -3871,7 +3871,7 @@ tags: 化学, 反応と計算
                 <div className="text-[11px] text-amber-800 bg-white/60 p-2 rounded-lg border border-amber-200/60 space-y-0.5">
                   <div className="font-bold">🛡️ データ保護の確認:</div>
                   <div>・問題文、大学名、分野・タグは変更されません</div>
-                  <div>・学習履歴、初手クイズ結果、対話ログ、メモはすべて保持されます</div>
+                  <div>・学習履歴、読み始めクイズ結果、対話ログ、ミス記録はすべて保持されます</div>
                   <div>・問題IDは変更されません</div>
                 </div>
               </div>
@@ -3881,7 +3881,7 @@ tags: 化学, 反応と計算
                   type="button"
                   onClick={() => setShowOverwriteConfirm(false)}
                   disabled={isSaving}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 transition-colors cursor-pointer"
                 >
                   キャンセル
                 </button>
@@ -3890,7 +3890,7 @@ tags: 化学, 反応と計算
                   id="confirm-overwrite-save-btn"
                   onClick={executeUpdateExisting}
                   disabled={isSaving}
-                  className="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                 >
                   {isSaving ? (
                     <>

@@ -361,7 +361,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="閉じる"
-            className="w-8 h-8 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -427,14 +427,14 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
               placeholder="問題文を貼り付けても入れられます"
               rows={3}
               data-testid="intake-paste-input"
-              className="w-full border border-slate-300 rounded-2xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"
+              className="min-h-[44px] w-full border border-slate-300 rounded-2xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"
             />
             <button
               type="button"
               onClick={addPaste}
               disabled={!pasteText.trim()}
               data-testid="intake-paste-add"
-              className="w-full px-3 py-2.5 bg-slate-800 disabled:opacity-40 text-white text-sm font-extrabold rounded-xl cursor-pointer active:scale-[0.99] transition-all"
+              className="min-h-[44px] w-full px-3 py-2.5 bg-slate-800 disabled:opacity-40 text-white text-sm font-extrabold rounded-xl cursor-pointer active:scale-[0.99] transition-all"
             >
               貼り付けた問題文を入れる
             </button>
@@ -510,7 +510,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                       type="button"
                       onClick={() => retryItem(item)}
                       data-testid="intake-item-retry"
-                      className="shrink-0 px-3 py-1.5 bg-blue-600 text-white text-xs font-extrabold rounded-lg cursor-pointer active:scale-95"
+                      className="min-h-[44px] shrink-0 px-3 py-2 bg-blue-600 text-white text-xs font-extrabold rounded-lg cursor-pointer active:scale-95"
                     >
                       再試行
                     </button>
@@ -520,7 +520,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                     onClick={() => removeItem(item.id)}
                     aria-label="この取り込み待ちを消す"
                     data-testid="intake-item-remove"
-                    className="shrink-0 w-8 h-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                    className="shrink-0 w-11 h-11 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -547,7 +547,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                           setOpenProblemId(openProblemId === p.id ? null : p.id)
                         }
                         data-testid="intake-problem-toggle"
-                        className="shrink-0 px-2.5 py-1 bg-white border border-slate-300 text-slate-700 text-xs font-extrabold rounded-lg cursor-pointer active:scale-95"
+                        className="min-h-[44px] shrink-0 px-2.5 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-extrabold rounded-lg cursor-pointer active:scale-95"
                       >
                         {openProblemId === p.id ? '閉じる' : '確認する'}
                       </button>
@@ -608,7 +608,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                               onChange={(e) =>
                                 patchProblem(item.id, p.id, { statement: e.target.value })
                               }
-                              className="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-blue-400"
+                              className="min-h-[44px] w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white focus:outline-none focus:border-blue-400"
                             />
                             {p.figureConditions && (
                               <p className="text-xs text-slate-600 mt-1">
@@ -626,7 +626,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                               onChange={(e) =>
                                 patchProblem(item.id, p.id, { title: e.target.value })
                               }
-                              className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-normal text-slate-800 bg-white focus:outline-none focus:border-blue-400"
+                              className="mt-1 min-h-[44px] w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-normal text-slate-800 bg-white focus:outline-none focus:border-blue-400"
                             />
                           </label>
                           <label className="text-[11px] font-extrabold text-slate-500">
@@ -638,7 +638,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                               onChange={(e) =>
                                 patchProblem(item.id, p.id, { fieldCandidate: e.target.value })
                               }
-                              className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-normal text-slate-800 bg-white focus:outline-none focus:border-blue-400"
+                              className="mt-1 min-h-[44px] w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-normal text-slate-800 bg-white focus:outline-none focus:border-blue-400"
                             />
                           </label>
                           <label className="text-[11px] font-extrabold text-slate-500">
@@ -650,7 +650,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                               onChange={(e) =>
                                 patchProblem(item.id, p.id, { sourceCandidate: e.target.value })
                               }
-                              className="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-normal text-slate-800 bg-white focus:outline-none focus:border-blue-400"
+                              className="mt-1 min-h-[44px] w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-normal text-slate-800 bg-white focus:outline-none focus:border-blue-400"
                             />
                           </label>
                         </div>
@@ -672,7 +672,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                                     setConfirmProblemId(null);
                                     void generateOne(item, p);
                                   }}
-                                  className="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-lg cursor-pointer active:scale-[0.98]"
+                                  className="min-h-[44px] flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-lg cursor-pointer active:scale-[0.98]"
                                 >
                                   生成する
                                 </button>
@@ -680,7 +680,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                                   type="button"
                                   data-testid="intake-generate-confirm-no"
                                   onClick={() => setConfirmProblemId(null)}
-                                  className="flex-1 px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-extrabold rounded-lg cursor-pointer active:scale-[0.98]"
+                                  className="min-h-[44px] flex-1 px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-extrabold rounded-lg cursor-pointer active:scale-[0.98]"
                                 >
                                   やめる
                                 </button>
@@ -694,7 +694,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
                                 setUsageToday(loadExplanationApiUsageToday());
                                 setConfirmProblemId(p.id);
                               }}
-                              className="w-full px-3 py-2.5 bg-blue-600 text-white text-sm font-extrabold rounded-xl flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                              className="min-h-[44px] w-full px-3 py-2.5 bg-blue-600 text-white text-sm font-extrabold rounded-xl flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                             >
                               <Sparkles className="w-4 h-4" />
                               {p.status === 'failed' ? 'もう一度生成する' : 'APIで解説を作る'}

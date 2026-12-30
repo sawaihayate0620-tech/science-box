@@ -80,7 +80,7 @@ export default function ExplanationInboxCard({
             type="button"
             data-testid="explanation-inbox-mark-seen"
             onClick={onMarkAppliedSeen}
-            className="ml-auto px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition-all active:scale-95 cursor-pointer"
+            className="ml-auto min-h-[44px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition-all active:scale-95 cursor-pointer"
           >
             既読にする
           </button>
@@ -92,7 +92,7 @@ export default function ExplanationInboxCard({
           type="button"
           data-testid="explanation-inbox-overwrite-all"
           onClick={() => onOverwriteAll(duplicateIds)}
-          className="mt-3 w-full px-4 py-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold transition-all active:scale-95 cursor-pointer"
+          className="mt-3 min-h-[44px] w-full px-4 py-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold transition-all active:scale-95 cursor-pointer"
         >
           まとめて既存を上書き（{duplicateIds.length}件）
         </button>
@@ -141,7 +141,7 @@ export default function ExplanationInboxCard({
                       type="button"
                       data-testid="explanation-inbox-overwrite"
                       onClick={() => onOverwrite(item.id)}
-                      className="px-3.5 py-2 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold transition-all active:scale-95 cursor-pointer"
+                      className="min-h-[44px] px-3.5 py-2 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold transition-all active:scale-95 cursor-pointer"
                     >
                       既存を上書き
                     </button>
@@ -149,7 +149,7 @@ export default function ExplanationInboxCard({
                       type="button"
                       data-testid="explanation-inbox-approve"
                       onClick={() => onApprove(item.id)}
-                      className="px-3.5 py-2 rounded-lg bg-white border border-orange-300 text-orange-700 text-sm font-extrabold hover:bg-orange-50 transition-all active:scale-95 cursor-pointer"
+                      className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-orange-300 text-orange-700 text-sm font-extrabold hover:bg-orange-50 transition-all active:scale-95 cursor-pointer"
                     >
                       別問題として追加
                     </button>
@@ -159,7 +159,7 @@ export default function ExplanationInboxCard({
                   type="button"
                   data-testid="explanation-inbox-reject"
                   onClick={() => onReject(item.id)}
-                  className="px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-extrabold hover:bg-slate-100 transition-all active:scale-95 cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-extrabold hover:bg-slate-100 transition-all active:scale-95 cursor-pointer"
                 >
                   やめる
                 </button>

@@ -109,7 +109,7 @@ export default function HokudaiImportModal({
               type="button"
               data-testid="hokudai-import-template-btn"
               onClick={() => { setDoneMessage(''); setText(HOKUDAI_IMPORT_TEMPLATE); }}
-              className="mt-2 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer"
+              className="mt-2 min-h-[44px] px-3 py-2 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer"
             >
               雛形を貼る
             </button>
@@ -120,14 +120,14 @@ export default function HokudaiImportModal({
             onChange={(e) => { setDoneMessage(''); setText(e.target.value); }}
             placeholder="北大過去問のMarkdownをここへ貼る（複数問題可）"
             rows={10}
-            className="w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm font-mono"
+            className="min-h-[44px] w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm font-mono"
           />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               data-testid="hokudai-import-file-btn"
               onClick={() => fileRef.current?.click()}
-              className="px-4 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer"
             >
               .md / .txt を選ぶ
             </button>
@@ -169,14 +169,14 @@ export default function HokudaiImportModal({
               data-testid="hokudai-import-confirm"
               disabled={!canImport}
               onClick={() => void handleImport()}
-              className="px-5 py-2.5 rounded-full bg-teal-700 text-white text-sm font-extrabold shadow-2xs enabled:hover:bg-teal-800 disabled:opacity-40 enabled:cursor-pointer"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-teal-700 text-white text-sm font-extrabold shadow-2xs enabled:hover:bg-teal-800 disabled:opacity-40 enabled:cursor-pointer"
             >
               {busy ? '取り込み中…' : 'この内容で取り込む'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold cursor-pointer"
             >
               やめる
             </button>
