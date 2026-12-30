@@ -1064,7 +1064,7 @@ export default function SyncStatusBar({
               </div>
               <div className="flex items-center gap-1 text-slate-700">
                 <BookOpen className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>解法辞典: <strong>{localStats.solutionThemesCount}件</strong></span>
+                <span>手順メモ: <strong>{localStats.solutionThemesCount}件</strong></span>
               </div>
             </div>
             <div className="pt-1 border-t border-slate-200/60 flex items-center gap-1 text-[9.5px] text-emerald-800">

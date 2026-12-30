@@ -122,7 +122,7 @@ export default function BioDiscourseShelf({
           </p>
           <button type="button" onClick={() => setRevealedGuide(true)}
             data-testid="discourse-guide-reveal"
-            className="mt-1 text-xs font-extrabold text-teal-700 underline cursor-pointer">
+            className="min-h-[44px] mt-1 text-xs font-extrabold text-teal-700 underline cursor-pointer">
             書いたので採点観点・模範解答を開く
           </button>
         </div>
@@ -136,7 +136,7 @@ export default function BioDiscourseShelf({
             {latestMissed.map((keyword) => revealedMasked ? keyword : maskDiscourseKeyword(keyword)).join('・')}
           </p>
           <button type="button" onClick={() => setRevealedMasked((v) => !v)}
-            className="mt-1 text-xs font-extrabold text-rose-700 underline cursor-pointer">
+            className="min-h-[44px] mt-1 text-xs font-extrabold text-rose-700 underline cursor-pointer">
             {revealedMasked ? '伏せ直す' : '答え合わせで開く'}
           </button>
         </div>
@@ -148,7 +148,7 @@ export default function BioDiscourseShelf({
           </p>
           <button type="button"
             onClick={() => onProposeKnowledgeCards?.(problem, repeated.map((entry) => entry.keyword))}
-            className="mt-1.5 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer">
+            className="mt-1.5 min-h-[44px] rounded-full bg-amber-600 px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer">
             知識カード候補として候補箱へ
           </button>
         </div>
@@ -168,7 +168,7 @@ export default function BioDiscourseShelf({
               {resubmitting.masked.map((keyword) => maskDiscourseKeyword(keyword)).join('・') || 'なし'}
             </p>
             <button type="button" onClick={() => setResubmitting(null)}
-              className="mt-1 text-xs font-extrabold text-rose-700 underline cursor-pointer">再提出をやめる</button>
+              className="min-h-[44px] mt-1 text-xs font-extrabold text-rose-700 underline cursor-pointer">再提出をやめる</button>
           </div>
         )}
         <textarea
@@ -222,7 +222,7 @@ export default function BioDiscourseShelf({
                     value={feedbackDrafts[s.id] || ''}
                     onChange={(e) => setFeedbackDrafts((prev) => ({ ...prev, [s.id]: e.target.value }))}
                     placeholder="AIフィードバックを貼る"
-                    className="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-400"
+                    className="min-h-[44px] flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-400"
                   />
                   <button
                     type="button"
@@ -233,7 +233,7 @@ export default function BioDiscourseShelf({
                         attachDiscourseFeedback(problem.discourseSubmissions, s.id, feedbackDrafts[s.id] || ''),
                       )
                     }
-                    className="shrink-0 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold cursor-pointer disabled:opacity-40"
+                    className="min-h-[44px] shrink-0 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold cursor-pointer disabled:opacity-40"
                   >
                     付ける
                   </button>

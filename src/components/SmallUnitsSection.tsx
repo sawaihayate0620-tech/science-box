@@ -127,12 +127,12 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
         <div className="mt-2 flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold text-slate-500">種類</span>
           <button type="button" onClick={() => setKind(undefined)}
-            className={`rounded-full px-3 py-1 text-xs font-bold ${kind === undefined ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+            className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${kind === undefined ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
             種類なし
           </button>
           {SMALL_UNIT_KINDS[subject].map((k) => (
             <button key={k.value} type="button" onClick={() => setKind(k.value)}
-              className={`rounded-full px-3 py-1 text-xs font-bold ${kind === k.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${kind === k.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
               {k.label}
             </button>
           ))}
@@ -143,7 +143,7 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
           <span className="text-xs font-bold text-slate-500">めくる方向</span>
           {DIRECTIONS.map((d) => (
             <button key={d.label} type="button" onClick={() => setDirection(d.value)}
-              className={`rounded-full px-3 py-1 text-xs font-bold ${direction === d.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${direction === d.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
               {d.label}
             </button>
           ))}
@@ -200,11 +200,11 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                       <input aria-label="ピンを移す 横%" type="number" min="0" max="100" placeholder="横%"
                         value={pinDrafts[u.id]?.x ?? ''}
                         onChange={(e) => setPinDrafts((prev) => ({ ...prev, [u.id]: { x: e.target.value, y: prev[u.id]?.y ?? '' } }))}
-                        className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+                        className="min-h-[44px] w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
                       <input aria-label="ピンを移す 縦%" type="number" min="0" max="100" placeholder="縦%"
                         value={pinDrafts[u.id]?.y ?? ''}
                         onChange={(e) => setPinDrafts((prev) => ({ ...prev, [u.id]: { x: prev[u.id]?.x ?? '', y: e.target.value } }))}
-                        className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+                        className="min-h-[44px] w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
                       <button type="button"
                         disabled={!pinDrafts[u.id]?.x.trim() || !pinDrafts[u.id]?.y.trim()}
                         onClick={() => onChange(problem.id, setReadingStartPin(problem.smallUnits, u.id,
@@ -253,7 +253,7 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                     {STATUS.map((s) => (
                       <button key={s.value} type="button"
                         onClick={() => onChange(problem.id, setSmallUnitStatus(problem.smallUnits, u.id, s.value, { direction: d.direction }))}
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${d.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                        className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${d.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
                         {s.label}
                       </button>
                     ))}
@@ -266,7 +266,7 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                       onClick={() => onChange(problem.id, setSmallUnitStatus(problem.smallUnits, u.id, s.value,
                         u.direction === 'forward' || u.direction === 'reverse'
                           ? { direction: u.direction } : undefined))}
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${u.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${u.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
                       {s.label}
                     </button>
                   ))}
@@ -277,13 +277,13 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   <span className="text-xs font-bold text-slate-500">種類</span>
                   <button type="button"
                     onClick={() => onChange(problem.id, setSmallUnitKind(problem.smallUnits, u.id, undefined, subject))}
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${u.kind === undefined ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${u.kind === undefined ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
                     種類なし
                   </button>
                   {SMALL_UNIT_KINDS[subject].map((k) => (
                     <button key={k.value} type="button"
                       onClick={() => onChange(problem.id, setSmallUnitKind(problem.smallUnits, u.id, k.value, subject))}
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${u.kind === k.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${u.kind === k.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
                       {k.label}
                     </button>
                   ))}
@@ -295,7 +295,7 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   {DIRECTIONS.map((d) => (
                     <button key={d.label} type="button"
                       onClick={() => onChange(problem.id, setSmallUnitDirection(problem.smallUnits, u.id, d.value))}
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${u.direction === d.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      className={`min-h-[44px] rounded-full px-3 py-1 text-xs font-bold ${u.direction === d.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
                       {d.label}
                     </button>
                   ))}

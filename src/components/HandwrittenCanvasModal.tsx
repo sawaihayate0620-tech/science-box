@@ -1236,8 +1236,8 @@ const MemoizedProblemCard = React.memo(function MemoizedProblemCard({
                 type="button"
                 onClick={handlePeekBreakthrough}
                 aria-expanded={isBreakthroughOpen && !isProblemCardMinimized}
-                aria-label={isBreakthroughOpen ? '突破口・ヒントを隠す' : '突破口・ヒントをチラ見する'}
-                title={isBreakthroughOpen ? '突破口・ヒントを隠す' : '突破口・ヒントをチラ見する'}
+                aria-label={isBreakthroughOpen ? '読み始め・ヒントを隠す' : '読み始め・ヒントをチラ見する'}
+                title={isBreakthroughOpen ? '読み始め・ヒントを隠す' : '読み始め・ヒントをチラ見する'}
                 className={`shrink-0 flex items-center gap-1 px-2 py-2 rounded-full border text-[11px] font-extrabold leading-none cursor-pointer transition-colors ${
                   isBreakthroughOpen && !isProblemCardMinimized
                     ? 'bg-amber-300 border-amber-400 text-amber-950'
@@ -1245,7 +1245,7 @@ const MemoizedProblemCard = React.memo(function MemoizedProblemCard({
                 }`}
               >
                 <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
-                突破口
+                読み始め
               </button>
             )}
             {problemInfo.explanation && (
@@ -3966,7 +3966,7 @@ export default function HandwrittenCanvasModal({
                 ? 'bg-slate-800 text-amber-200 border-amber-500/50'
                 : 'bg-slate-800/95 text-slate-200 border-slate-700 hover:border-slate-500'
             }`}
-            title="3分思考タイマー（大学入試・初手立案トレーニング）"
+            title="3分思考タイマー（大学入試・読み始め立案トレーニング）"
           >
             <button
               type="button"

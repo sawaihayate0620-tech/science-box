@@ -225,7 +225,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                   }
                 }}
                 disabled={memos.length === 0}
-                className="px-2.5 py-1.5 bg-amber-700 hover:bg-amber-700 disabled:opacity-50 text-slate-950 font-black text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                className="min-h-[44px] px-2.5 py-1.5 bg-amber-700 hover:bg-amber-700 disabled:opacity-50 text-slate-950 font-black text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                 title="全画面で高速にパラパラ見返す刷り込みモード"
               >
                 <Zap className="w-4 h-4 text-slate-950 fill-current" />
@@ -236,7 +236,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                 type="button"
                 onClick={handleCopyAsList}
                 disabled={memos.length === 0}
-                className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
+                className="min-h-[44px] px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95"
                 title="箇条書きテキストとしてコピー"
               >
                 {copySuccess ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
@@ -257,7 +257,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
             <button
               type="button"
               onClick={() => setIsBatchModalOpen(true)}
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+              className="min-h-[44px] text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
             >
               <List className="w-3.5 h-3.5" />
               <span>一括登録</span>
@@ -304,7 +304,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
               <button
                 type="button"
                 onClick={() => setPriority('high')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
                   priority === 'high' ? 'bg-amber-500 text-slate-950 font-black shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -314,7 +314,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
               <button
                 type="button"
                 onClick={() => setPriority('normal')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer ${
                   priority === 'normal' ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -354,7 +354,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
           <button
             type="button"
             onClick={() => setFilterCategory('all')}
-            className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
+            className={`min-h-[44px] px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
               filterCategory === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-200/80'
             }`}
           >
@@ -368,7 +368,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                 key={cat}
                 type="button"
                 onClick={() => setFilterCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                   filterCategory === cat ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-200/80'
                 }`}
               >
@@ -423,7 +423,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
               <FileText className="w-6 h-6" />
             </div>
             <h3 className="text-sm font-bold text-slate-700">該当する刷り込みメモが見つかりません</h3>
-            <p className="text-xs text-slate-500">上の入力欄から自分に刷り込みたい思考の鉄則を追加してみましょう。</p>
+            <p className="text-xs text-slate-500">上の入力欄から自分に刷り込みたい思考の手順を追加してみましょう。</p>
           </div>
         ) : (
           filteredMemos.map((memo, idx) => {
@@ -485,14 +485,14 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl"
+                        className="min-h-[44px] px-3 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl"
                       >
                         キャンセル
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSaveEdit(memo.id)}
-                        className="px-4 py-1.5 text-xs font-black bg-blue-600 text-white rounded-xl shadow-xs"
+                        className="min-h-[44px] px-4 py-1.5 text-xs font-black bg-blue-600 text-white rounded-xl shadow-xs"
                       >
                         保存
                       </button>
@@ -557,7 +557,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                         <button
                           type="button"
                           onClick={() => handleMove(originalIndex, 'up')}
-                          className="p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                           title="上に移動" aria-label="上に移動"
                         >
                           <ChevronUp className="w-4 h-4" />
@@ -567,7 +567,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                         <button
                           type="button"
                           onClick={() => handleMove(originalIndex, 'down')}
-                          className="p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                           title="下に移動" aria-label="下に移動"
                         >
                           <ChevronDown className="w-4 h-4" />
@@ -577,7 +577,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                       <button
                         type="button"
                         onClick={() => handleStartEdit(memo)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer"
                         title="編集" aria-label="編集"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -590,7 +590,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
                             deleteMemo(memo.id);
                           }
                         }}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
                         title="削除" aria-label="削除"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -695,7 +695,7 @@ export default function SubconsciousMemoTab({ hook }: SubconsciousMemoTabProps) 
               {/* Category & Status Badges */}
               <div className="flex items-center gap-2 flex-wrap justify-center">
                 <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300 shadow-2xs">
-                  {memos[flashIndex]?.category || '刷り込み鉄則'}
+                  {memos[flashIndex]?.category || '刷り込み手順'}
                 </span>
 
                 {memos[flashIndex]?.priority === 'high' && (

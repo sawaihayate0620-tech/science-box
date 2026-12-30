@@ -1179,7 +1179,7 @@ export default function StuckPointsView({
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
           取り込んだパターンと照らして、各問題に「君がミスる状況」が含まれているかをアプリ内AI（Gemini Decision・無料枠）が判定します。
-          判定には問題文・突破口・その問題の第6章ルールを送ります。いずれかのパターンが70%以上で「ミスりそう」です。
+          判定には問題文・読み始め・その問題の第6章ルールを送ります。いずれかのパターンが70%以上で「ミスりそう」です。
         </p>
         {!patternDoc || patternDoc.patterns.length === 0 ? (
           <p className="text-[11px] text-slate-500">

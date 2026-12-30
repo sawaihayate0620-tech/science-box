@@ -171,7 +171,7 @@ export function CrossNoteEditor({
           <button
             type="button"
             onClick={() => setEditorViewMode('edit')}
-            className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 ${
+            className={`min-h-[44px] px-2 py-0.5 rounded-md transition-all flex items-center gap-1 ${
               editorViewMode === 'edit' ? 'bg-white text-blue-700 shadow-2xs font-extrabold' : 'text-slate-600'
             }`}
           >
@@ -181,7 +181,7 @@ export function CrossNoteEditor({
           <button
             type="button"
             onClick={() => setEditorViewMode('split')}
-            className={`px-2 py-0.5 rounded-md transition-all hidden lg:flex items-center gap-1 ${
+            className={`min-h-[44px] px-2 py-0.5 rounded-md transition-all hidden lg:flex items-center gap-1 ${
               editorViewMode === 'split' ? 'bg-white text-blue-700 shadow-2xs font-extrabold' : 'text-slate-600'
             }`}
           >
@@ -191,7 +191,7 @@ export function CrossNoteEditor({
           <button
             type="button"
             onClick={() => setEditorViewMode('preview')}
-            className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 ${
+            className={`min-h-[44px] px-2 py-0.5 rounded-md transition-all flex items-center gap-1 ${
               editorViewMode === 'preview' ? 'bg-white text-blue-700 shadow-2xs font-extrabold' : 'text-slate-600'
             }`}
           >
@@ -203,7 +203,7 @@ export function CrossNoteEditor({
         <button
           type="button"
           onClick={handleManualSave}
-          className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+          className="min-h-[44px] px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
         >
           {saveToast ? (
             <>
@@ -285,7 +285,7 @@ export function CrossNoteEditor({
             <button
               type="button"
               onClick={() => setEditorInputType('structured')}
-              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
+              className={`min-h-[44px] px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
                 editorInputType === 'structured'
                   ? 'bg-blue-600 text-white shadow-2xs font-extrabold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -297,7 +297,7 @@ export function CrossNoteEditor({
             <button
               type="button"
               onClick={() => setEditorInputType('free')}
-              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
+              className={`min-h-[44px] px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
                 editorInputType === 'free'
                   ? 'bg-blue-600 text-white shadow-2xs font-extrabold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -410,7 +410,7 @@ export function CrossNoteEditor({
                 />
                 {/* Quick Chips for Action */}
                 <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                  <span className="text-[10px] font-extrabold text-blue-900/80">鉄則定型句:</span>
+                  <span className="text-[10px] font-extrabold text-blue-900/80">手順の定型句:</span>
                   {[
                     '反応式の係数と物質量の表を先に置け',
                     '過不足を判定して限界試薬から追え',
@@ -568,7 +568,7 @@ export function CrossNoteEditor({
           <button
             type="button"
             onClick={() => setIsProblemPickerOpen(true)}
-            className="text-[11px] bg-indigo-600 text-white px-2 py-1 rounded font-bold hover:bg-indigo-700"
+            className="min-h-[44px] text-[11px] bg-indigo-600 text-white px-2 py-1 rounded font-bold hover:bg-indigo-700"
           >
             紐付け設定
           </button>

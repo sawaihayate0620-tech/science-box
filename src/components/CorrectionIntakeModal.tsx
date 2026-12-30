@@ -396,7 +396,7 @@ export const CorrectionIntakeModal: React.FC<CorrectionIntakeModalProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 leading-relaxed">
-                コーチを選んで、下でメモ写真を選んでから送信してください。指示文と5問の問題文・突破口はアプリから自動で送ります（解説全文は送りません）。
+                コーチを選んで、下でメモ写真を選んでから送信してください。指示文と5問の問題文・読み始めはアプリから自動で送ります（解説全文は送りません）。
                 無料枠では送った内容がGoogleの製品改善に使われる条件が付きます。
               </p>
               <div className="space-y-1.5">

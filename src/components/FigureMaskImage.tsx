@@ -271,7 +271,7 @@ export default function FigureMaskImage({
   };
 
   const selectedPin = pins.find((p) => p.id === selectedPinId) || null;
-  const btn = 'px-3 py-1 rounded-xl font-bold transition-all cursor-pointer border text-xs active:scale-95';
+  const btn = 'min-h-[44px] px-3 py-1 rounded-xl font-bold transition-all cursor-pointer border text-xs active:scale-95';
   const btnIdle = `${btn} bg-white hover:bg-slate-100 text-slate-700 border-slate-200`;
   const btnActive = `${btn} bg-blue-600 text-white border-blue-600`;
 
@@ -391,7 +391,7 @@ export default function FigureMaskImage({
           {selectedPin.note && <p className="mt-0.5 text-sm text-slate-700">{selectedPin.note}</p>}
           {mode === 'pin' && (
             <button type="button" onClick={() => removePin(selectedPin.id)}
-              className="mt-1 text-xs font-bold text-rose-600 underline cursor-pointer">
+              className="min-h-[44px] mt-1 text-xs font-bold text-rose-600 underline cursor-pointer">
               このピンを消す
             </button>
           )}
