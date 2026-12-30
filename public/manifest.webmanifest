@@ -1,1 +1,16 @@
-{"background_color":"#1e1b4b","description":"難関大学の二次記述対策に特化した数学的思考回路インストールシステム","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"/icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"any","src":"/icon.svg","type":"image/svg+xml"}],"lang":"ja","name":"理科の箱","scope":"/","short_name":"思考回路","start_url":"/","theme_color":"#1e1b4b"}
+{
+  "name": "理科の箱",
+  "short_name": "理科の箱",
+  "description": "二次試験に向けて化学・生物・物理・地学の素材・図・論述をためて仕分ける理科の箱",
+  "lang": "ja",
+  "start_url": "/science-box/",
+  "scope": "/science-box/",
+  "display": "standalone",
+  "background_color": "#172554",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/science-box/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/science-box/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/science-box/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
