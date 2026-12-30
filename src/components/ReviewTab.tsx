@@ -54,9 +54,10 @@ interface ReviewTabProps {
   onProposeMissedPieceUnits?: (problem: MathProblem, missed: { unitId: string; piece: string; count: number; subject: '化学' | '物理'; kind?: string }[]) => void;
   /** 物理の白図描画（補助の仕分けでも描ける。問題への書き込みとして保存） */
   onChangeFigureAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[], strokes: FigureStroke[]) => void;
-  /** 空の今日画面から素材追加・北大過去問取り込みへ */
+  /** 空の今日画面から問題追加・北大過去問取り込み・問題一覧へ */
   onOpenProblemIntake?: () => void;
   onOpenHokudaiImport?: () => void;
+  onOpenProblemList?: () => void;
   /** ミス記録の目印から解説の該当箇所へ（v417） */
   onOpenExplanationAnchor?: (problemId: string, anchor: { explanationSectionTitle?: string; explanationQuote?: string }) => void;
   /** 巡回のおすすめ（Museのミスノートと同じデータ。巡回ごとに入れ替わる） */
@@ -189,6 +190,7 @@ export default function ReviewTab({
   onChangeFigureAnnotations,
   onOpenProblemIntake,
   onOpenHokudaiImport,
+  onOpenProblemList,
   onOpenExplanationAnchor,
   recommendations = [],
   recommendationsUpdatedAt = null,
@@ -493,6 +495,41 @@ export default function ReviewTab({
               </label>
               </details>
             </div>
+
+            {/* 空の今日画面で止まらない（v41）: おすすめも復習リストも無い時は
+                問題一覧から選んで解く／問題を入れる入口を前面に出す。
+                巡回のおすすめは、解いてミスを残した後に付く。 */}
+            {recommendations.length === 0 && ownReviewItems.length === 0 && (
+              <section aria-label="今日の次の一手" data-testid="review-empty-next"
+                className="bg-teal-50 rounded-xl border border-teal-200 shadow-2xs p-4 space-y-3">
+                <p className="text-sm font-black text-slate-800">
+                  {problems.length === 0 ? 'まず問題を入れて解く' : '問題一覧から選んで解く'}
+                </p>
+                <p className="text-xs font-bold text-slate-500">
+                  解いて解説を読んでミスを残すと、巡回がおすすめと提案を付ける。
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {problems.length > 0 && onOpenProblemList && (
+                    <button type="button" data-testid="review-empty-open-problems" onClick={onOpenProblemList}
+                      className="min-h-[44px] flex-1 min-w-[150px] rounded-full bg-teal-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-teal-800 active:scale-[0.98] cursor-pointer">
+                      問題一覧から選んで解く
+                    </button>
+                  )}
+                  {onOpenProblemIntake && (
+                    <button type="button" data-testid="review-empty-add-problem" onClick={onOpenProblemIntake}
+                      className={`min-h-[44px] flex-1 min-w-[150px] rounded-full px-4 py-2.5 text-sm font-extrabold active:scale-[0.98] cursor-pointer ${problems.length === 0 ? 'bg-teal-700 text-white hover:bg-teal-800' : 'border border-teal-300 bg-white text-teal-800 hover:bg-teal-100'}`}>
+                      問題を入れる
+                    </button>
+                  )}
+                  {onOpenHokudaiImport && (
+                    <button type="button" data-testid="review-empty-hokudai" onClick={onOpenHokudaiImport}
+                      className="min-h-[44px] flex-1 min-w-[150px] rounded-full border border-teal-300 bg-white px-4 py-2.5 text-sm font-extrabold text-teal-800 hover:bg-teal-100 active:scale-[0.98] cursor-pointer">
+                      北大過去問を取り込む
+                    </button>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* 巡回のおすすめ */}
             <div className="bg-white rounded-xl border border-teal-200 shadow-2xs p-4 space-y-3" data-testid="review-recommendations">

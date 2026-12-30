@@ -2037,10 +2037,26 @@ export default memo(function ProblemCatalogTab({
           </button>
           <button type="button" data-testid="catalog-home-vault" onClick={onOpenVault} disabled={!onOpenVault}
             className="min-h-[76px] rounded-2xl border border-slate-300 bg-slate-50 px-3 py-3 text-left text-slate-900 shadow-sm hover:bg-slate-100 cursor-pointer active:scale-[0.99] transition-all disabled:cursor-default disabled:opacity-60">
-            <span className="block text-base font-black">保管庫</span>
-            <span className="mt-1 block text-xs font-bold text-slate-600">写真・記録を見返す</span>
+            <span className="block text-base font-black">保管庫（1問の記録）</span>
+            <span className="mt-1 block text-xs font-bold text-slate-600">答案写真・採点を見返す</span>
           </button>
         </div>
+        {problems.length === 0 && (onCreateNewProblem || onOpenProblemIntake) && (
+          <div className="flex flex-wrap gap-2" data-testid="catalog-home-zero-next">
+            {onCreateNewProblem && (
+              <button type="button" data-testid="catalog-home-create-problem" onClick={onCreateNewProblem}
+                className="min-h-[44px] flex-1 min-w-[150px] rounded-full bg-teal-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-teal-800 active:scale-[0.98] cursor-pointer">
+                設定なしで問題を入れる
+              </button>
+            )}
+            {onOpenProblemIntake && (
+              <button type="button" data-testid="catalog-home-intake-problem" onClick={onOpenProblemIntake}
+                className="min-h-[44px] flex-1 min-w-[150px] rounded-full border border-teal-300 bg-white px-4 py-2.5 text-sm font-extrabold text-teal-800 hover:bg-teal-50 active:scale-[0.98] cursor-pointer">
+                写真・文章を放り込む
+              </button>
+            )}
+          </div>
+        )}
       </section>
       {onApproveExplanationInbox && onOverwriteExplanationInbox && onRejectExplanationInbox && (
         <ExplanationInboxCard

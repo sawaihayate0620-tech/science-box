@@ -224,7 +224,19 @@ export default function AgentProposalInbox({
             </details>
           )}
           {waiting.length === 0 && (
-            <p className="text-sm font-bold text-slate-500">承認待ちの提案はありません。</p>
+            <div className="space-y-3" data-testid="agent-proposal-empty">
+              <p className="text-sm font-bold text-slate-500">
+                承認待ちの提案はありません。問題を解いてミスを残すと、巡回がここへ提案する。
+              </p>
+              <button
+                type="button"
+                data-testid="agent-proposal-empty-to-today"
+                onClick={onClose}
+                className="min-h-[44px] w-full rounded-full bg-teal-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-teal-800 active:scale-[0.98] cursor-pointer"
+              >
+                今日のおすすめ問題へ
+              </button>
+            </div>
           )}
           {waiting.map((p) => (
             <article
@@ -289,6 +301,17 @@ export default function AgentProposalInbox({
               {(p.status === 'error' || p.status === 'pending') && p.errorReason && (
                 <p className="mt-1 text-sm font-bold text-rose-700">{p.errorReason}</p>
               )}
+              <details className="mt-2" open data-testid={`agent-proposal-preview-${p.id}`}>
+                <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
+                  中身（承認前に確認）
+                </summary>
+                <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
+                  {(p.reason || p.noteProposal?.reason) && (
+                    <p className="mb-2 text-sm font-bold text-slate-600 break-words">理由：{p.reason || p.noteProposal?.reason}</p>
+                  )}
+                  <RenderMarkdown text={proposalPreview(p)} />
+                </div>
+              </details>
               <div className="mt-3 flex flex-wrap gap-2">
                 {p.status === 'pending' && (
                   <button
@@ -306,7 +329,7 @@ export default function AgentProposalInbox({
                       type="button"
                       data-testid={`agent-proposal-overwrite-${p.id}`}
                       onClick={() => onOverwrite(p.id)}
-                      className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                      className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2.5 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
                     >
                       既存を上書き
                     </button>
@@ -314,7 +337,7 @@ export default function AgentProposalInbox({
                       type="button"
                       data-testid={`agent-proposal-asnew-${p.id}`}
                       onClick={() => onApproveAsNew(p.id)}
-                      className="px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
+                      className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2.5 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
                     >
                       別問題として追加
                     </button>
@@ -329,17 +352,6 @@ export default function AgentProposalInbox({
                   やめる
                 </button>
               </div>
-              <details className="mt-2" open data-testid={`agent-proposal-preview-${p.id}`}>
-                <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
-                  中身（承認前に確認）
-                </summary>
-                <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
-                  {(p.reason || p.noteProposal?.reason) && (
-                    <p className="mb-2 text-sm font-bold text-slate-600 break-words">理由：{p.reason || p.noteProposal?.reason}</p>
-                  )}
-                  <RenderMarkdown text={proposalPreview(p)} />
-                </div>
-              </details>
               {p.kind === 'small-unit' && p.status === 'pending' && rectFor(p) && (
                 <details className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-rect-${p.id}`}>
                   <summary className="cursor-pointer text-xs font-extrabold text-slate-700">補助：隠す場所をずらす</summary>
