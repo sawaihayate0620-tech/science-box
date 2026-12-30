@@ -21,19 +21,19 @@ export function composeSolutionMarkdown(slots: SolutionThemeSlots): string {
   const parts: string[] = [];
 
   if (slots.questionOverview.trim()) {
-    parts.push(`### 📝 典型的な問題文・式の形\n${slots.questionOverview.trim()}`);
+    parts.push(`### 📝 見る所と図の読み順\n${slots.questionOverview.trim()}`);
   }
 
   if (slots.algorithmFlow.trim()) {
-    parts.push(`### 💎 解法定石・ステップ手順（アルゴリズム）\n${slots.algorithmFlow.trim()}`);
+    parts.push(`### 💎 手順\n${slots.algorithmFlow.trim()}`);
   }
 
   if (slots.typeBranches.trim()) {
-    parts.push(`### 🌿 出題タイプの分岐・場合分け\n${slots.typeBranches.trim()}`);
+    parts.push(`### 🌿 条件で変わる所\n${slots.typeBranches.trim()}`);
   }
 
   if (slots.pointAndTraps.trim()) {
-    parts.push(`### ⚠️ 答案の減点防止チェック・落とし穴\n${slots.pointAndTraps.trim()}`);
+    parts.push(`### ⚠️ 落とし方\n${slots.pointAndTraps.trim()}`);
   }
 
   return parts.join('\n\n');
@@ -52,11 +52,11 @@ export function extractSolutionFromMarkdown(text: string): SolutionThemeSlots {
     };
   }
 
-  // Check for explicit headers like ### 📝 典型的な問題文, ### 💎 解法定石・ステップ手順, etc.
-  const overviewMatch = text.match(/(?:^|\n)#{1,4}\s*(?:📝|1\.)?\s*(?:典型的な問題文|問題文|問題概要|式の形|典型例)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
-  const algoMatch = text.match(/(?:^|\n)#{1,4}\s*(?:💎|2\.)?\s*(?:解法定石|ステップ手順|アルゴリズム|解法手順|定石|解法|手順)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
-  const branchMatch = text.match(/(?:^|\n)#{1,4}\s*(?:🌿|3\.)?\s*(?:出題タイプの分岐|タイプ分岐|場合分け|分岐|タイプ)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
-  const trapMatch = text.match(/(?:^|\n)#{1,4}\s*(?:⚠️|4\.)?\s*(?:答案の減点防止チェック|減点防止|落とし穴|注意点|ミス|注意)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
+  // 見出し判定。新見出し（見る所と図の読み順／手順／条件で変わる所／落とし方）と旧見出しの両方を受ける。
+  const overviewMatch = text.match(/(?:^|\n)#{1,4}\s*(?:📝|1\.)?\s*(?:見る所と図の読み順|見る所|図の読み順|典型的な問題文|問題文|問題概要|式の形|典型例)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
+  const algoMatch = text.match(/(?:^|\n)#{1,4}\s*(?:💎|2\.)?\s*(?:手順|解法定石|ステップ手順|アルゴリズム|解法手順|定石|解法)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
+  const branchMatch = text.match(/(?:^|\n)#{1,4}\s*(?:🌿|3\.)?\s*(?:条件で変わる所|条件|出題タイプの分岐|タイプ分岐|場合分け|分岐|タイプ)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
+  const trapMatch = text.match(/(?:^|\n)#{1,4}\s*(?:⚠️|4\.)?\s*(?:落とし方|答案の減点防止チェック|減点防止|落とし穴|注意点|ミス|注意)[^\n]*\n([\s\S]*?)(?=(?:\n#{1,4}\s*|$))/i);
 
   if (overviewMatch || algoMatch || branchMatch || trapMatch) {
     return {
