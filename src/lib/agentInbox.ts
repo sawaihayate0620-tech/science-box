@@ -27,7 +27,7 @@ import {
 import { isSideMemoHelpPending, type SideMemo } from './sideMemos';
 import type { CrossProblemNote, MathProblem, ReadingStartPin, ScienceSubject, SmallUnitDirection, SmallUnitKind, SubjectPayload } from '../types';
 import { isScienceSubject, sanitizeSubjectPayload } from './subjectPayload';
-import { sanitizeReadingStartPin, sanitizeSmallUnitKind } from './smallUnits';
+import { sanitizeReadingStartPin, sanitizeRequiredPieces, sanitizeSmallUnitKind } from './smallUnits';
 
 // ---------------------------------------------------------------------------
 // 提案受け口（agent_inbox.json）
@@ -71,6 +71,33 @@ export function smallUnitProposalFingerprint(input: {
 }): string {
   const norm = (v?: string) => (v || '').replace(/\s+/g, ' ').trim().toLowerCase();
   return `${input.problemId || ''}|${norm(input.unitPrompt)}|${norm(input.unitAnswer)}`;
+}
+
+export const SMALL_UNIT_CANDIDATE_CAPS: Record<string, number> = {
+  '生物': 8, '地学': 6, '化学': 8, '物理': 8,
+};
+export function smallUnitCandidateCap(subject?: ScienceSubject): number {
+  return subject ? SMALL_UNIT_CANDIDATE_CAPS[subject] ?? 6 : 6;
+}
+
+/**
+ * 素材ごとの候補上限（v24）。承認待ちの小さい単位候補だけ数え、
+ * 古い順に上限まで残す。超えた分は候補箱へ入れない（次回巡回で出す）。
+ */
+export function capSmallUnitProposals(proposals: AgentProposal[]): AgentProposal[] {
+  const counts = new Map<string, number>();
+  const sorted = [...proposals].sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  const keep = new Set<string>();
+  for (const p of sorted) {
+    if (p.kind !== 'small-unit' || p.status !== 'pending' || !p.problemId) { keep.add(p.id); continue; }
+    const cap = smallUnitCandidateCap(p.unitSubject);
+    const n = counts.get(p.problemId) || 0;
+    if (n >= cap) continue;
+    counts.set(p.problemId, n + 1);
+    keep.add(p.id);
+  }
+  return proposals.filter((p) => keep.has(p.id));
 }
 
 export function sanitizeProposalFigureRect(raw: unknown): ProposalFigureRect | undefined {
@@ -134,6 +161,11 @@ export interface AgentProposal {
   unitSubjectPayload?: SubjectPayload;
   /** 地学の読み始めピン候補（相対座標。承認前にずらせる） */
   readingStartPin?: ProposalFigurePoint;
+  /** 必須ピース2〜4個（v24） */
+  unitRequiredPieces?: string[];
+  /** 大問の誘導での順序・条件変化（v24） */
+  unitGuidanceOrder?: number;
+  unitConditionChange?: string;
   /** 却下・反映済みとの突き合わせ用（整形時に計算） */
   unitFingerprint?: string;
   // 反映結果の書き戻し（書き手が後から確認できる）
@@ -355,6 +387,12 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
             ...(figureRect ? { figureRect } : {}),
             ...(unitSubjectPayload ? { unitSubjectPayload } : {}),
             ...(readingStartPin ? { readingStartPin } : {}),
+            ...(sanitizeRequiredPieces(r.unitRequiredPieces)
+              ? { unitRequiredPieces: sanitizeRequiredPieces(r.unitRequiredPieces) } : {}),
+            ...(typeof r.unitGuidanceOrder === 'number' && Number.isFinite(r.unitGuidanceOrder) && r.unitGuidanceOrder >= 1
+              ? { unitGuidanceOrder: Math.floor(r.unitGuidanceOrder) } : {}),
+            ...(asString(r.unitConditionChange).trim()
+              ? { unitConditionChange: asString(r.unitConditionChange).trim().slice(0, 120) } : {}),
           }),
       unitFingerprint:
         asString(r.unitFingerprint) ||
@@ -428,7 +466,7 @@ export function sanitizeAgentInboxDoc(raw: unknown): AgentInboxDoc | null {
     return true;
   });
   proposals.length = 0;
-  proposals.push(...deduped);
+  proposals.push(...capSmallUnitProposals(deduped));
   proposals.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id.localeCompare(b.id)));
   return {
     versionId: typeof d.versionId === 'string' && d.versionId ? d.versionId : createAgentId('aiv'),
@@ -475,7 +513,7 @@ export function pruneAgentProposals(
         : p.kind === 'problem-fix'
           ? { ...p, markdown: undefined, oldProblemText: undefined, newProblemText: undefined }
           : p.kind === 'small-unit'
-            ? { ...p, unitPrompt: undefined, unitAnswer: undefined, unitTrap: undefined, figureRect: undefined, unitSubjectPayload: undefined, readingStartPin: undefined }
+            ? { ...p, unitPrompt: undefined, unitAnswer: undefined, unitTrap: undefined, figureRect: undefined, unitSubjectPayload: undefined, readingStartPin: undefined, unitRequiredPieces: undefined, unitGuidanceOrder: undefined, unitConditionChange: undefined }
             : p
     );
   const dropped = done.slice(AGENT_PROPOSAL_HISTORY_LIMIT);
@@ -504,7 +542,7 @@ export function mergeAgentInboxDocs(
   ]);
   const pruned = new Set(prunedProposalIds);
   const merged = pruneAgentProposals(
-    Array.from(byId.values()).filter((p) => !pruned.has(p.id)),
+    capSmallUnitProposals(Array.from(byId.values()).filter((p) => !pruned.has(p.id))),
     prunedProposalIds
   );
   const newer = (cloud.updatedAt || '') > (local.updatedAt || '') ? cloud : local;
@@ -527,6 +565,19 @@ export function agentProposalTitle(p: AgentProposal): string {
   if (p.kind === 'problem-meta') return p.problemTitle || '登録情報の提案';
   if (p.kind === 'small-unit') return p.unitPrompt || p.problemTitle || '小さい単位候補';
   return p.problemTitle || 'ミス記録の提案';
+}
+
+/** 候補箱の前面に出す1行提案（v24）。長い本文は折りたたみ側で見る。 */
+export function agentProposalOneLine(p: AgentProposal): string {
+  const one = (v?: string) => (v || '').replace(/\s+/g, ' ').trim();
+  let text = '';
+  if (p.kind === 'small-unit') {
+    text = [one(p.problemTitle), one(p.unitPrompt) && one(p.unitAnswer)
+      ? `${one(p.unitPrompt)} → ${one(p.unitAnswer)}` : one(p.unitPrompt)].filter(Boolean).join('：');
+  } else {
+    text = [one(agentProposalTitle(p)), one(p.reason) || one(p.body).split('。')[0]].filter(Boolean).join('：');
+  }
+  return text.length > 90 ? `${text.slice(0, 89)}…` : text;
 }
 
 /** 解説提案を既存の取り込み計画（planExplanationInboxImport）へ渡す形にする */

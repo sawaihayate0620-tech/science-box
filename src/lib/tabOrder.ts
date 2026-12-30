@@ -16,28 +16,30 @@
 export const TAB_ORDER_STORAGE_KEY = 'science_tab_order';
 export const TAB_ORDER_UPDATED_AT_STORAGE_KEY = 'science_tab_order_updated_at';
 
-/** 理科版の主タブ（ホームを入れて6つ）。保存・設定に出るのはこの5つ＋ホーム。 */
-export const PRIMARY_TAB_ORDER: string[] = ['today', 'materials', 'review', 'notes', 'vault'];
+/** 理科版の主タブは4つだけ（v26）。数学アプリに寄せ、問題一覧と今日のおすすめ問題を前面に出す。 */
+export const PRIMARY_TAB_ORDER: string[] = ['materials', 'today', 'candidates', 'vault'];
 export const DEFAULT_TAB_ORDER: string[] = [...PRIMARY_TAB_ORDER];
 
 /**
  * 旧13タブの移行先。画面部品の内部IDは残し、保存済みの並び順・下タブ設定だけを
- * 主タブへ寄せる。旧「今日の復習」は今日、素材一覧・解説は素材、ノート類・演習はノート。
+ * 主タブへ寄せる。旧ホーム・問題一覧・解説は問題一覧、旧「今日の復習」は今日のおすすめ、ノート類・演習は問題一覧側の補助へ寄せる。
  */
 export const LEGACY_TAB_ID_MAP: Record<string, string> = {
+  home: 'materials',
   problems: 'materials',
   catalog: 'materials',
   review: 'today',
-  memoExercise: 'notes',
-  examSet: 'notes',
-  crossNotes: 'notes',
-  myRules: 'notes',
-  metaRules: 'notes',
-  principles: 'notes',
-  solutionDict: 'notes',
-  triggerCards: 'notes',
-  subconsciousMemo: 'notes',
-  museNote: 'notes',
+  notes: 'materials',
+  memoExercise: 'materials',
+  examSet: 'materials',
+  crossNotes: 'materials',
+  myRules: 'materials',
+  metaRules: 'materials',
+  principles: 'materials',
+  solutionDict: 'materials',
+  triggerCards: 'materials',
+  subconsciousMemo: 'materials',
+  museNote: 'materials',
   examVault: 'vault',
 };
 
@@ -46,21 +48,23 @@ export function mapLegacyTabId(id: string): string {
 }
 
 /**
- * 設定の移行用。'review' は旧「今日の復習」と新主タブ「復習」の両方に使うため、
- * 旧IDが混ざる保存値では今日へ寄せ、新主タブだけの保存値では復習のまま受ける。
+ * 設定の移行用（v26）。旧ホームは問題一覧へ、旧復習は今日のおすすめへ、旧ノート類は問題一覧側の補助へ寄せる。
+ * 内部画面ID自体は残すので、素材側の入口から中身には届く。
  */
-function mapTabIdForSettings(id: string, legacyContext: boolean): string {
-  if (id === 'review') return legacyContext ? 'today' : 'review';
+function mapTabIdForSettings(id: string, _legacyContext?: boolean): string {
   return mapLegacyTabId(id);
 }
 function hasLegacyOnlyTab(raw: unknown): boolean {
-  return Array.isArray(raw) && raw.some((id) => typeof id === 'string' && id !== 'review' && id in LEGACY_TAB_ID_MAP);
+  return Array.isArray(raw) && raw.some((id) => typeof id === 'string' && id in LEGACY_TAB_ID_MAP);
 }
 
 /** 主タブID。内部画面IDも AppTab に残し、既存画面を壊さず主タブへ畳む。 */
-export type PrimaryTab = 'home' | 'today' | 'materials' | 'review' | 'notes' | 'vault';
+export type PrimaryTab = 'today' | 'candidates' | 'materials' | 'vault';
 export type AppTab =
   | PrimaryTab
+  | 'home'
+  | 'review'
+  | 'notes'
   | 'problems'
   | 'catalog'
   | 'principles'
@@ -77,23 +81,25 @@ export type AppTab =
 
 /** 内部画面IDから主タブを引く（下タブの点灯用）。 */
 export function primaryTabFor(tab: string): PrimaryTab {
-  if (tab === 'home' || tab === 'today' || tab === 'materials' || tab === 'review' || tab === 'notes' || tab === 'vault') return tab;
+  if (tab === 'today' || tab === 'candidates' || tab === 'materials' || tab === 'vault') return tab;
   const mapped = mapLegacyTabId(tab);
-  return (mapped === 'today' || mapped === 'materials' || mapped === 'notes' || mapped === 'vault' ? mapped : 'home') as PrimaryTab;
+  return (mapped === 'today' || mapped === 'candidates' || mapped === 'materials' || mapped === 'vault'
+    ? mapped : 'today') as PrimaryTab;
 }
 
-export const BOTTOM_BAR_TAB_IDS: AppTab[] = ['home', 'today', 'materials', 'review', 'notes', 'vault'];
+export const BOTTOM_BAR_TAB_IDS: AppTab[] = ['materials', 'today', 'candidates', 'vault'];
 
 export const TAB_LABELS: Record<string, string> = {
   home: 'ホーム',
-  today: '今日',
-  materials: '素材',
+  today: '今日のおすすめ',
+  candidates: '候補箱',
+  materials: '問題一覧',
   review: '復習',
   notes: 'ノート',
   vault: '保管庫',
   // 内部画面名（ノート内切替・戻る表示用）
-  problems: '素材の解説',
-  catalog: '素材一覧',
+  problems: '問題・解説',
+  catalog: '問題一覧',
   myRules: 'マイルール',
   crossNotes: '型メモ',
   memoExercise: '演習',
@@ -106,7 +112,7 @@ export const TAB_LABELS: Record<string, string> = {
 };
 
 /** 並び順を検証・補完する。未知IDを除き、不足分は既定順で後ろに補う。
- * 素材は隠せない固定タブ。並び自体は保存順を保つ。 */
+ * 問題一覧は隠せない固定タブ。並び自体は保存順を保つ。 */
 export const PINNED_TAB_ID = 'materials';
 
 export function sanitizeTabOrder(raw: unknown): string[] {
@@ -174,9 +180,9 @@ export function saveHiddenTabs(hidden: string[]): void {
 
 export const BOTTOM_BAR_TABS_STORAGE_KEY = 'science_bottom_bar_tabs';
 /** 下タブバーに出せるタブの上限（ホーム＋その他を除く。これ以上はボタンが小さくなりすぎる） */
-export const MAX_BOTTOM_BAR_TABS = 5;
+export const MAX_BOTTOM_BAR_TABS = 4;
 /** 既定の下タブバーの顔ぶれ（v160までの固定表示と同じ並び） */
-export const DEFAULT_BOTTOM_BAR_TABS: string[] = ['today', 'materials', 'review', 'notes', 'vault'];
+export const DEFAULT_BOTTOM_BAR_TABS: string[] = ['materials', 'today', 'candidates', 'vault'];
 
 /** 下タブバーに出すタブ一覧を検証する（未知ID・重複を除き、上限で切る。並びは保存した順） */
 export function sanitizeBottomBarTabs(raw: unknown): string[] {
@@ -187,7 +193,7 @@ export function sanitizeBottomBarTabs(raw: unknown): string[] {
   if (Array.isArray(raw)) {
     for (const rawId of raw) {
       if (typeof rawId !== 'string') continue;
-      if (rawId !== 'review' && rawId in LEGACY_TAB_ID_MAP) sawLegacy = true;
+      if (rawId in LEGACY_TAB_ID_MAP) sawLegacy = true;
       const id = mapTabIdForSettings(rawId, hasLegacyOnlyTab(raw));
       if (known.has(id) && !seen.has(id)) {
         seen.add(id);

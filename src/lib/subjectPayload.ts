@@ -24,6 +24,36 @@ export const ISOMER_KINDS = ['構造異性体', '幾何異性体', '光学異性
 export const PATHWAY_ARROWS = ['酵素', '場所', '生成物', '調節', 'エネルギー'] as const;
 /** 地学の図表の型（v23）。型で読み始めと軸の罠が違う。 */
 export const EARTH_CHART_TYPES = ['走時曲線', 'H-R図', '天気図', '地質柱状図'] as const;
+export type EarthChartType = typeof EARTH_CHART_TYPES[number];
+
+/** 地学の図表型ごとの読み始めの型（v25）。起点・軸の罠・順序の根拠を型ごとに1つ固定する。 */
+export interface EarthReadingPattern { start: string; trap: string; conclusion: string }
+export const EARTH_CHART_READING_PATTERNS: Record<EarthChartType, EarthReadingPattern> = {
+  '走時曲線': {
+    start: '原点（震央距離0・走時0）から、近い側の直線の傾きを読む',
+    trap: '折れ点の先は別の波。切片を震源の深さと直結しない',
+    conclusion: '傾きの逆数が速さ。折れ点と切片から層の境目を言う',
+  },
+  'H-R図': {
+    start: '横軸は左が高温。まず主系列の帯の位置を見る',
+    trap: '温度軸が左右逆。明るさと大きさを混同しない',
+    conclusion: '位置から進化段階（主系列・巨星・白色矮星）を言う',
+  },
+  '天気図': {
+    start: '低気圧の中心と前線の位置から読む',
+    trap: '前線の記号の向きと、等圧線の間隔（風の強さ）を見落とさない',
+    conclusion: '中心まわりの風向きと、通過後の天気変化を言う',
+  },
+  '地質柱状図': {
+    start: '鍵層を先に見つけ、柱同士を鍵層でそろえる',
+    trap: '不整合の上下で新旧が跳ぶ。厚さだけで比べない',
+    conclusion: '鍵層と不整合を根拠に、地層の新旧の順序を言う',
+  },
+};
+export function earthReadingPattern(type: unknown): EarthReadingPattern | undefined {
+  return typeof type === 'string' && (EARTH_CHART_TYPES as readonly string[]).includes(type)
+    ? EARTH_CHART_READING_PATTERNS[type as EarthChartType] : undefined;
+}
 
 export const SUBJECT_PAYLOAD_CHOICES: Partial<Record<SubjectPayloadKey, readonly string[]>> = {
   bioField: BIO_FIELDS,

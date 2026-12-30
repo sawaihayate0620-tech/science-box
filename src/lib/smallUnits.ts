@@ -2,7 +2,7 @@ import type {
   FigureRect, MathProblem, ReadingStartPin, ReadingStartPinHistoryEntry, ScienceSubject, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitReviewHistoryEntry,
   SmallUnitStatus, SubjectPayload,
 } from '../types';
-import { isScienceSubject, sanitizeSubjectPayload, subjectFromFields } from './subjectPayload';
+import { earthReadingPattern, isScienceSubject, sanitizeSubjectPayload, subjectFromFields } from './subjectPayload';
 import { parseProblemFields } from './tagUtils';
 import { capDueAt, storedExamDate } from './examSchedule';
 
@@ -277,6 +277,120 @@ export function isChemistryCalculationReady(
   return !isChemistryCalculationUnit(unit, parentSubject) || !!chemistryCalculationBack(unit);
 }
 
+/** 必須ピース（v24）: 2〜4個の短い文。1個以下・壊れた値は項目だけ落とす。 */
+export function sanitizeRequiredPieces(raw: unknown): string[] | undefined {
+  const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(/[\n、,／/・|]+/) : [];
+  const out: string[] = [];
+  for (const item of list) {
+    const text = String(item || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (text && !out.includes(text)) out.push(text);
+    if (out.length >= 4) break;
+  }
+  return out.length >= 2 ? out : undefined;
+}
+
+export function sanitizeMissedPieces(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: string[] = [];
+  for (const item of raw) {
+    const text = String(item || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (text && !out.includes(text)) out.push(text);
+    if (out.length >= 4) break;
+  }
+  return out.length ? out : undefined;
+}
+
+/** 必須ピースが無い旧単位への既定（科目・種類ごと2〜4個）。 */
+export function defaultRequiredPieces(
+  subject: ScienceSubject | undefined,
+  kind?: SmallUnitKind,
+): string[] {
+  if (subject === '化学') {
+    if (kind === 'calculation') return ['反応式の骨格', '物質量の表', '単位・有効数字', '検算'];
+    if (kind === 'structure-isomer') return ['官能基の位置', '骨格の数え方', '異性体の種類'];
+    if (kind === 'separation') return ['加える試薬', '沈殿・色変化', 'ろ液に残るもの'];
+    if (kind === 'graph-reading') return ['読み取る点', '近似が使える条件', '単位'];
+    return ['反応・条件', '生成物', '係数・過不足'];
+  }
+  if (subject === '生物') {
+    if (kind === 'experiment' || kind === 'discourse') return ['対照との差', '因果の向き', '必須キーワード'];
+    if (kind === 'pathway-arrow') return ['酵素・場所', '生成物', '止まるとたまるもの'];
+    return ['部位の名前', '働き', '隣との違い'];
+  }
+  if (subject === '物理') {
+    if (kind === 'physics-calculation') return ['変数・軸の定義', '立式', '単位・次元の検算'];
+    if (kind === 'law-condition') return ['法則の適用条件', '崩れる場面', '向き・符号'];
+    return ['図（力・軸・向き）', '法則の選び方', '適用条件'];
+  }
+  if (subject === '地学') return ['読み始め', '軸・凡例の向き', '根拠になる値・位置'];
+  return ['問いへの答え', '落とし方'];
+}
+
+/** 地学の3連鎖（v25）: 読み始め→罠→結論に限る。型が無ければ既定の型で読む。 */
+export interface EarthReadingStep { key: 'start' | 'trap' | 'conclusion'; label: string; text: string }
+export function earthReadingChain(
+  unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload' | 'trap' | 'answer'>,
+  parentSubject?: ScienceSubject,
+): EarthReadingStep[] | undefined {
+  if (effectiveSmallUnitSubject(unit, parentSubject) !== '地学') return undefined;
+  const pattern = earthReadingPattern(unit.subjectPayload?.earthChartType);
+  return [
+    { key: 'start', label: '読み始め', text: pattern?.start || '題・軸・凡例を見て、読む起点を決める' },
+    { key: 'trap', label: '罠', text: unit.subjectPayload?.axisTrap?.trim() || unit.trap?.trim() || pattern?.trap || '軸・凡例の向きを確かめる' },
+    { key: 'conclusion', label: '結論', text: pattern?.conclusion || unit.answer?.trim() || '根拠になる値・位置から結論を言う' },
+  ];
+}
+
+/** 地学で直近に間違えた段（v25）。仕分け履歴の抜けたピースから引く。無ければ undefined。 */
+export function earthFailedStep(
+  unit: Pick<SmallUnit, 'subject' | 'kind' | 'subjectPayload' | 'reviewHistory' | 'reviewHistoryDeletedIds'>,
+  parentSubject?: ScienceSubject,
+): EarthReadingStep['key'] | undefined {
+  if (effectiveSmallUnitSubject(unit, parentSubject) !== '地学') return undefined;
+  const history = relevantHistory(unit).filter((e) => e.status !== 'ok');
+  for (let i = history.length - 1; i >= 0; i--) {
+    for (const piece of history[i].missedPieces || []) {
+      if (/読み始め|起点/.test(piece)) return 'start';
+      if (/軸|凡例|罠/.test(piece)) return 'trap';
+      if (/根拠|結論|値・位置/.test(piece)) return 'conclusion';
+    }
+  }
+  return undefined;
+}
+
+/**
+ * 化学・物理で同じ必須ピースを2回以上抜かした単位（v25）。
+ * 候補箱に「そのピースだけの単位」を出す対象。承認するまで本登録しない。
+ */
+export function repeatedMissedRequiredPieces(
+  problem: Pick<MathProblem, 'id' | 'smallUnits' | 'field' | 'subjectPayload'>,
+): { unitId: string; piece: string; count: number; subject: '化学' | '物理'; kind?: SmallUnitKind }[] {
+  const parent = problemSubject(problem);
+  const out: { unitId: string; piece: string; count: number; subject: '化学' | '物理'; kind?: SmallUnitKind }[] = [];
+  for (const unit of visibleSmallUnits(problem.smallUnits)) {
+    const subject = effectiveSmallUnitSubject(unit, parent);
+    if (subject !== '化学' && subject !== '物理') continue;
+    const counts = new Map<string, number>();
+    for (const entry of relevantHistory(unit)) {
+      for (const piece of new Set(entry.missedPieces || [])) {
+        counts.set(piece, (counts.get(piece) || 0) + 1);
+      }
+    }
+    for (const [piece, count] of counts) {
+      if (count >= 2) out.push({ unitId: unit.id, piece, count, subject, ...(unit.kind ? { kind: unit.kind } : {}) });
+    }
+  }
+  return out.sort((a, b) => b.count - a.count || a.piece.localeCompare(b.piece, 'ja'));
+}
+
+export function effectiveRequiredPieces(
+  unit: Pick<SmallUnit, 'requiredPieces' | 'subject' | 'kind' | 'subjectPayload'>,
+  parentSubject?: ScienceSubject,
+): string[] {
+  return sanitizeRequiredPieces(unit.requiredPieces)
+    || defaultRequiredPieces(effectiveSmallUnitSubject(unit, parentSubject), sanitizeSmallUnitKind(unit.kind, effectiveSmallUnitSubject(unit, parentSubject)));
+}
+
 // ----------------------------------------------------------------------------
 // 仕分け履歴と期限（v16）
 // 分かった=7日後（連続2回目14日・3回目以降30日）、曖昧=2日後、無理=当日。
@@ -328,6 +442,7 @@ export function sanitizeSmallUnitReviewHistory(raw: unknown): SmallUnitReviewHis
       status: e.status as SmallUnitSortStatus,
       dueAt: e.dueAt,
       ...(e.direction === 'forward' || e.direction === 'reverse' ? { direction: e.direction } : {}),
+      ...(sanitizeMissedPieces(e.missedPieces) ? { missedPieces: sanitizeMissedPieces(e.missedPieces) } : {}),
     });
   }
   entries.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
@@ -438,7 +553,7 @@ export function createSmallUnit(
   trap: string,
   subjectPayload?: SubjectPayload,
   direction?: SmallUnitDirection,
-  meta?: { subject?: ScienceSubject; kind?: SmallUnitKind; readingStartPin?: ReadingStartPin; figureRect?: FigureRect },
+  meta?: { subject?: ScienceSubject; kind?: SmallUnitKind; readingStartPin?: ReadingStartPin; figureRect?: FigureRect; requiredPieces?: string[]; guidanceOrder?: number; conditionChange?: string },
 ): SmallUnit {
   const now = new Date().toISOString();
   const subject = isScienceSubject(meta?.subject)
@@ -457,6 +572,10 @@ export function createSmallUnit(
     ...(direction ? { direction } : {}),
     ...(sanitizeSubjectPayload(subjectPayload) ? { subjectPayload: sanitizeSubjectPayload(subjectPayload) } : {}),
     ...(sanitizeFigureRect(meta?.figureRect) ? { figureRect: sanitizeFigureRect(meta?.figureRect) } : {}),
+    ...(sanitizeRequiredPieces(meta?.requiredPieces) ? { requiredPieces: sanitizeRequiredPieces(meta?.requiredPieces) } : {}),
+    ...(typeof meta?.guidanceOrder === 'number' && Number.isFinite(meta.guidanceOrder) && meta.guidanceOrder >= 1
+      ? { guidanceOrder: Math.floor(meta.guidanceOrder) } : {}),
+    ...(meta?.conditionChange?.trim() ? { conditionChange: meta.conditionChange.trim().slice(0, 120) } : {}),
     ...(sanitizeReadingStartPin(meta?.readingStartPin)
       ? {
           readingStartPin: sanitizeReadingStartPin(meta?.readingStartPin),
@@ -480,7 +599,7 @@ export function setSmallUnitStatus(
   units: SmallUnit[] | undefined,
   id: string,
   status: SmallUnitStatus,
-  options?: { direction?: 'forward' | 'reverse'; now?: Date; examDate?: string },
+  options?: { direction?: 'forward' | 'reverse'; now?: Date; examDate?: string; missedPieces?: string[] },
 ): SmallUnit[] {
   if (status === 'unseen') return undoSmallUnitSort(units, id, options);
   const nowDate = options?.now || new Date();
@@ -494,6 +613,7 @@ export function setSmallUnitStatus(
       status,
       dueAt: capDueAt(addLocalDays(nowDate, intervalDaysFor(status, prior)), options?.examDate ?? storedExamDate(), localDateKey(nowDate)),
       ...(options?.direction ? { direction: options.direction } : {}),
+      ...(sanitizeMissedPieces(options?.missedPieces) ? { missedPieces: sanitizeMissedPieces(options?.missedPieces) } : {}),
     };
     const deleted = new Set(u.reviewHistoryDeletedIds || []);
     const history = [...(sanitizeSmallUnitReviewHistory(u.reviewHistory) || []).filter((e) => !deleted.has(e.id)), entry];
@@ -644,6 +764,11 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       ...(payload ? { subjectPayload: payload } : {}),
       ...(sanitizeReadingStartPin(u.readingStartPin) ? { readingStartPin: sanitizeReadingStartPin(u.readingStartPin) } : {}),
       ...(sanitizeFigureRect(u.figureRect) ? { figureRect: sanitizeFigureRect(u.figureRect) } : {}),
+      ...(sanitizeRequiredPieces(u.requiredPieces) ? { requiredPieces: sanitizeRequiredPieces(u.requiredPieces) } : {}),
+      ...(typeof u.guidanceOrder === 'number' && Number.isFinite(u.guidanceOrder) && u.guidanceOrder >= 1
+        ? { guidanceOrder: Math.floor(u.guidanceOrder) } : {}),
+      ...(typeof u.conditionChange === 'string' && u.conditionChange.trim()
+        ? { conditionChange: u.conditionChange.trim().slice(0, 120) } : {}),
       ...(sanitizeReadingStartPinHistory(u.readingStartPinHistory)
         ? { readingStartPinHistory: sanitizeReadingStartPinHistory(u.readingStartPinHistory) } : {}),
       ...(reviewHistory?.length ? { reviewHistory } : {}),
@@ -664,6 +789,7 @@ export interface SmallUnitReviewEntry {
   dueAt: string;
   /** 化学の双方向めくり。both の単位は forward / reverse の2件として出る。方向なし旧単位は undefined */
   direction?: 'forward' | 'reverse';
+  parentSubject?: ScienceSubject;
 }
 
 const REVIEW_STATUS_ORDER: Record<SmallUnitStatus, number> = {
@@ -690,7 +816,8 @@ export function selectSmallUnitsForReview(
       ? problemSubject(problem as Pick<MathProblem, 'field' | 'subjectPayload'>)
       : undefined;
     for (const unit of visibleSmallUnits(problem.smallUnits)) {
-      if (unit.kind === 'discourse') continue;
+      // 論述棚（論述・実験差）は提出記録で回し、今日の仕分け上限に入れない（v25）
+      if (unit.kind === 'discourse' || unit.kind === 'experiment') continue;
       // 化学計算は裏3段（手順・検算・落とし方）が空なら今日の仕分けに出さない
       if (!isChemistryCalculationReady(unit, parentSubject)) continue;
       // 物理計算は単位・次元の検算が裏に無いと今日の仕分けに出さない
@@ -706,6 +833,7 @@ export function selectSmallUnitsForReview(
           unit,
           dueAt: smallUnitDueAt(unit, direction, now),
           ...(direction ? { direction } : {}),
+          ...(parentSubject ? { parentSubject } : {}),
         });
       }
     }
@@ -717,6 +845,10 @@ export function selectSmallUnitsForReview(
       latestSmallUnitReview(e.unit, e.direction)?.status || e.unit.status;
     const byStatus = REVIEW_STATUS_ORDER[statusOf(a)] - REVIEW_STATUS_ORDER[statusOf(b)];
     if (byStatus !== 0) return byStatus;
+    // 地学は間違えた段がある単位を次回優先する（その段だけ先に出す。v25）
+    const earthPriority = (e: SmallUnitReviewEntry) => (earthFailedStep(e.unit, e.parentSubject) ? 0 : 1);
+    const byEarth = earthPriority(a) - earthPriority(b);
+    if (byEarth !== 0) return byEarth;
     const byUpdated = (a.unit.updatedAt || '').localeCompare(b.unit.updatedAt || '');
     if (byUpdated !== 0) return byUpdated;
     const byCreated = (a.unit.createdAt || '').localeCompare(b.unit.createdAt || '');

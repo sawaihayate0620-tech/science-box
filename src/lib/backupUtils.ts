@@ -71,6 +71,8 @@ export function stripImagesFromProblem(problem: MathProblem): MathProblem {
     // 「消した」扱いになって元の図を消さないようにする。
     answerFigureFile: null,
     answerFigureUpdatedAt: undefined,
+    whiteOutputPhotoFile: null,
+    whiteOutputPhotoUpdatedAt: undefined,
     chatHistory: (problem.chatHistory || []).map((chat) => ({
       ...chat,
       attachedFile: null,

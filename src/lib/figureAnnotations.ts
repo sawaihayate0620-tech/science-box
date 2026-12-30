@@ -140,6 +140,31 @@ export function mergeProblemAnswerFigure(
   };
 }
 
+/** 白紙出力から戻した写真の検証（v25）。正解図と同じ形。壊れたものは項目だけ落とす。 */
+export const sanitizeWhiteOutputPhotoFile = sanitizeAnswerFigureFile;
+
+/** 同期合体（白紙出力の写真）: whiteOutputPhotoUpdatedAt の新しい方。消去も伝わる。 */
+export function mergeProblemWhiteOutputPhoto(
+  local: Pick<MathProblem, 'whiteOutputPhotoFile' | 'whiteOutputPhotoUpdatedAt'>,
+  cloud: Pick<MathProblem, 'whiteOutputPhotoFile' | 'whiteOutputPhotoUpdatedAt'>,
+): Pick<MathProblem, 'whiteOutputPhotoFile' | 'whiteOutputPhotoUpdatedAt'> {
+  const localTime = local.whiteOutputPhotoUpdatedAt || '';
+  const cloudTime = cloud.whiteOutputPhotoUpdatedAt || '';
+  if (localTime || cloudTime) {
+    const winner = cloudTime >= localTime ? cloud : local;
+    return {
+      whiteOutputPhotoFile: sanitizeWhiteOutputPhotoFile(winner.whiteOutputPhotoFile) ?? null,
+      whiteOutputPhotoUpdatedAt: winner.whiteOutputPhotoUpdatedAt,
+    };
+  }
+  return {
+    whiteOutputPhotoFile: sanitizeWhiteOutputPhotoFile(local.whiteOutputPhotoFile)
+      ?? sanitizeWhiteOutputPhotoFile(cloud.whiteOutputPhotoFile)
+      ?? undefined,
+    whiteOutputPhotoUpdatedAt: undefined,
+  };
+}
+
 /** 旧・端末内保存の隠す場所を読む（移行用。無ければ空）。 */
 export function loadLegacyFigureMasks(problemId: string): FigureMask[] {
   try {

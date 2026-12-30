@@ -26,7 +26,8 @@ import { mergeStuckEvents, sanitizeStuckEvents, type StuckEvent } from './stuckE
 import { mergeMistakeRecords, sanitizeMistakeRecords, type MistakeRecord } from './mistakeRecords';
 import { mergeSelectedMistakes, sanitizeSelectedMistakes, type SelectedMistake } from './selectedMistakes';
 import { mergeSmallUnits } from './smallUnits';
-import { mergeFigureMasks, mergeFigurePins, mergeFigureStrokes, mergeProblemAnswerFigure } from './figureAnnotations';
+import { mergeFigureMasks, mergeFigurePins, mergeFigureStrokes, mergeProblemAnswerFigure, mergeProblemWhiteOutputPhoto } from './figureAnnotations';
+import { mergeGuidanceChain } from './guidanceChain';
 import { mergeDiscourseSubmissions } from './discourseShelf';
 import { mergeProblemSubjectPayload } from './subjectPayload';
 import { mergeSideMemos, sanitizeSideMemos, type SideMemo } from './sideMemos';
@@ -3086,7 +3087,20 @@ export function mergeProblem(
     figurePins: mergeFigurePins(local.figurePins, cloud.figurePins),
     figureStrokes: mergeFigureStrokes(local.figureStrokes, cloud.figureStrokes),
     discourseSubmissions: mergeDiscourseSubmissions(local.discourseSubmissions, cloud.discourseSubmissions),
+    // 誘導連鎖: 全消し（新しい guidanceChainUpdatedAt で空）は伝わり、通常は段ごとの和集合
+    ...((local.guidanceChainUpdatedAt || '') > (cloud.guidanceChainUpdatedAt || '')
+      && !(local.guidanceChain || []).length
+      ? { guidanceChain: undefined, guidanceChainUpdatedAt: local.guidanceChainUpdatedAt }
+      : (cloud.guidanceChainUpdatedAt || '') > (local.guidanceChainUpdatedAt || '')
+        && !(cloud.guidanceChain || []).length
+        ? { guidanceChain: undefined, guidanceChainUpdatedAt: cloud.guidanceChainUpdatedAt }
+        : {
+            guidanceChain: mergeGuidanceChain(local.guidanceChain, cloud.guidanceChain),
+            guidanceChainUpdatedAt: [local.guidanceChainUpdatedAt, cloud.guidanceChainUpdatedAt]
+              .filter(Boolean).sort().pop(),
+          }),
     ...mergeProblemAnswerFigure(local, cloud),
+    ...mergeProblemWhiteOutputPhoto(local, cloud),
     ...mergeProblemSubjectPayload(local, cloud),
   };
 }

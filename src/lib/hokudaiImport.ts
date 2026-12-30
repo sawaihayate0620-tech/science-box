@@ -35,11 +35,11 @@ import type {
   FilePayload, MathProblem, ScienceSubject, SmallUnitDirection, SmallUnitKind, SubjectPayload,
 } from '../types';
 import {
-  sanitizeProposalFigureRect, smallUnitProposalFingerprint,
+  sanitizeProposalFigureRect, smallUnitCandidateCap, smallUnitProposalFingerprint,
   type AgentProposal, type ProposalFigurePoint, type ProposalFigureRect,
 } from './agentInbox';
 import { sanitizeSubjectPayload } from './subjectPayload';
-import { problemSubject, sanitizeReadingStartPin, sanitizeSmallUnitKind, SMALL_UNIT_KINDS } from './smallUnits';
+import { problemSubject, sanitizeReadingStartPin, sanitizeRequiredPieces, sanitizeSmallUnitKind, SMALL_UNIT_KINDS } from './smallUnits';
 
 // ---------------------------------------------------------------------------
 // 型
@@ -55,6 +55,9 @@ export interface HokudaiUnitCandidateDraft {
   payloadValues: Record<string, string>;
   pinText?: string;
   rectText?: string;
+  requiredPiecesText?: string;
+  guidanceOrderText?: string;
+  conditionChange?: string;
   warnings: string[];
 }
 
@@ -85,6 +88,9 @@ export interface PlannedHokudaiUnit {
   subjectPayload?: SubjectPayload;
   figureRect?: ProposalFigureRect;
   readingStartPin?: ProposalFigurePoint;
+  requiredPieces?: string[];
+  guidanceOrder?: number;
+  conditionChange?: string;
 }
 
 export interface PlannedHokudaiMaterial {
@@ -243,6 +249,9 @@ function parseUnitLine(line: string): HokudaiUnitCandidateDraft | null {
     else if (key === '向き' || key === 'direction') { draft.directionLabel = value; sawKey = true; }
     else if (key === 'ピン' || key === '読み始めピン') { draft.pinText = value; sawKey = true; }
     else if (key === '隠す場所' || key === '座標') { draft.rectText = value; sawKey = true; }
+    else if (key === '必須ピース' || key === 'ピース') { draft.requiredPiecesText = value; sawKey = true; }
+    else if (key === '順序' || key === '設問順') { draft.guidanceOrderText = value; sawKey = true; }
+    else if (key === '条件変化') { draft.conditionChange = value; sawKey = true; }
     else if (PAYLOAD_LABELS[key]) { draft.payloadValues[key] = value; sawKey = true; }
     else if (!draft.prompt) draft.prompt = part;
   }
@@ -346,6 +355,9 @@ export function parseHokudaiMarkdown(markdown: string): HokudaiMaterialDraft[] {
           else if (key === '向き') lastUnit.directionLabel = value;
           else if (key === 'ピン' || key === '読み始めピン') lastUnit.pinText = value;
           else if (key === '隠す場所' || key === '座標') lastUnit.rectText = value;
+          else if (key === '必須ピース' || key === 'ピース') lastUnit.requiredPiecesText = value;
+          else if (key === '順序' || key === '設問順') lastUnit.guidanceOrderText = value;
+          else if (key === '条件変化') lastUnit.conditionChange = value;
           else if (PAYLOAD_LABELS[key]) lastUnit.payloadValues[key] = value;
           else lastUnit.warnings.push(`読めない項目「${key}」は取り込まない`);
         }
@@ -449,6 +461,12 @@ export function planHokudaiImport(
     }
   }
 
+  const existingPendingByProblem = new Map<string, number>();
+  for (const proposal of existingProposals) {
+    if (proposal.kind === 'small-unit' && proposal.status === 'pending' && proposal.problemId) {
+      existingPendingByProblem.set(proposal.problemId, (existingPendingByProblem.get(proposal.problemId) || 0) + 1);
+    }
+  }
   const seenMaterialFingerprints = new Set<string>();
   const seenUnitFingerprints = new Set<string>();
   const materials: PlannedHokudaiMaterial[] = [];
@@ -490,6 +508,8 @@ export function planHokudaiImport(
       seenMaterialFingerprints.add(fingerprint);
     }
 
+    let newCandidateCount = existingPendingByProblem.get(problemId) || 0;
+    const candidateCap = smallUnitCandidateCap(draft.subject);
     const units: PlannedHokudaiUnit[] = draft.units.map((unitDraft) => {
       const unitReasons: string[] = [...unitDraft.warnings];
       const fingerprint = smallUnitProposalFingerprint({
@@ -551,10 +571,13 @@ export function planHokudaiImport(
       ) {
         unitStatus = 'duplicate';
         unitReasons.push('既にある単位・候補と同じため取り込まない');
+      } else if (newCandidateCount >= candidateCap) {
+        unitStatus = 'invalid';
+        unitReasons.push(`素材ごとの候補上限（${draft.subject || '科目不明'}は${candidateCap}件）に達したため候補に入れない。承認・却下して空いたら次回入れる`);
       } else {
         unitStatus = 'new';
       }
-      if (unitStatus === 'new') seenUnitFingerprints.add(fingerprint);
+      if (unitStatus === 'new') { seenUnitFingerprints.add(fingerprint); newCandidateCount += 1; }
 
       return {
         draft: unitDraft,
@@ -566,6 +589,11 @@ export function planHokudaiImport(
         ...(subjectPayload ? { subjectPayload } : {}),
         ...(rect ? { figureRect: rect } : {}),
         ...(pin ? { readingStartPin: pin } : {}),
+        ...(sanitizeRequiredPieces(unitDraft.requiredPiecesText)
+          ? { requiredPieces: sanitizeRequiredPieces(unitDraft.requiredPiecesText) } : {}),
+        ...(unitDraft.guidanceOrderText && Number(unitDraft.guidanceOrderText.replace(/[^0-9]/g, '')) >= 1
+          ? { guidanceOrder: Number(unitDraft.guidanceOrderText.replace(/[^0-9]/g, '')) } : {}),
+        ...(unitDraft.conditionChange?.trim() ? { conditionChange: unitDraft.conditionChange.trim() } : {}),
       };
     });
 
@@ -655,6 +683,21 @@ export function buildHokudaiImport(
         metaSolutionRule: '',
         chatHistory: [],
         smallUnits: [],
+        ...(material.units.some((u) => u.guidanceOrder)
+          ? {
+              guidanceChain: material.units
+                .filter((u) => u.guidanceOrder)
+                .map((u) => ({
+                  id: `step_hokudai_${hokudaiHash(u.fingerprint)}`,
+                  order: u.guidanceOrder as number,
+                  label: `(${u.guidanceOrder})`,
+                  ...(u.conditionChange ? { conditionChange: u.conditionChange } : {}),
+                  unitId: `unit_hokudai-unit-${hokudaiHash(u.fingerprint)}`,
+                  updatedAt: now,
+                })),
+              guidanceChainUpdatedAt: now,
+            }
+          : {}),
       });
     }
     if (material.status === 'invalid') continue;
@@ -678,6 +721,9 @@ export function buildHokudaiImport(
         ...(unit.figureRect ? { figureRect: unit.figureRect } : {}),
         ...(unit.subjectPayload ? { unitSubjectPayload: unit.subjectPayload } : {}),
         ...(unit.readingStartPin ? { readingStartPin: unit.readingStartPin } : {}),
+        ...(unit.requiredPieces ? { unitRequiredPieces: unit.requiredPieces } : {}),
+        ...(unit.guidanceOrder ? { unitGuidanceOrder: unit.guidanceOrder } : {}),
+        ...(unit.conditionChange ? { unitConditionChange: unit.conditionChange } : {}),
         unitFingerprint: unit.fingerprint,
       });
     }

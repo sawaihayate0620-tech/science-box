@@ -104,6 +104,28 @@ export function normalizeSubjectMistakeCategory(
   return found.value;
 }
 
+/** 落ちた層（v24）。任意項目で、無い旧記録は層なしで読める。 */
+export type MistakeDroppedLayer =
+  | 'modeling' | 'condition-switch' | 'equation-calculation' | 'discourse-elements';
+
+export const MISTAKE_DROPPED_LAYER_LABELS: Record<MistakeDroppedLayer, string> = {
+  modeling: 'モデル化・図示',
+  'condition-switch': '誘導・条件切替',
+  'equation-calculation': '立式・計算・近似',
+  'discourse-elements': '論述の要素・因果抜け',
+};
+
+export function normalizeMistakeDroppedLayer(raw: string): MistakeDroppedLayer | undefined {
+  const t = (raw || '').trim();
+  if (!t) return undefined;
+  if (t in MISTAKE_DROPPED_LAYER_LABELS) return t as MistakeDroppedLayer;
+  if (/モデル化|図示|図に落と|白図/.test(t)) return 'modeling';
+  if (/誘導|条件切替|条件の切替|条件変化/.test(t)) return 'condition-switch';
+  if (/立式|計算|近似|単位|次元/.test(t)) return 'equation-calculation';
+  if (/論述|要素|因果|キーワード/.test(t)) return 'discourse-elements';
+  return undefined;
+}
+
 export interface MistakeRecord {
   id: string;
   /** 取り込み日時 ISO */
@@ -120,6 +142,8 @@ export interface MistakeRecord {
   subject?: ScienceSubject;
   /** 科目ごとのミス分類（任意。旧記録には無い） */
   subjectCategory?: SubjectMistakeCategory;
+  /** 落ちた層（任意。旧記録には無い） */
+  droppedLayer?: MistakeDroppedLayer;
   /** 何を間違えたか（短文） */
   whatWrong: string;
   /** 本当はどうすべきだったか（短文） */
@@ -234,6 +258,8 @@ export function sanitizeMistakeRecords(raw: unknown): MistakeRecord[] {
       kind: normalizeMistakeKind(typeof r.kind === 'string' ? r.kind : ''),
       ...(subject ? { subject } : {}),
       ...(subjectCategory ? { subjectCategory } : {}),
+      ...(normalizeMistakeDroppedLayer(typeof r.droppedLayer === 'string' ? r.droppedLayer : '')
+        ? { droppedLayer: normalizeMistakeDroppedLayer(r.droppedLayer as string) } : {}),
       whatWrong,
       shouldHave: typeof r.shouldHave === 'string' ? r.shouldHave.trim() : '',
       relatedSignals: signals,
@@ -258,9 +284,12 @@ export function mergeMistakeRecords(
     if (!r || typeof r.id !== 'string' || !r.id) continue;
     const cur = byId.get(r.id);
     // 後勝ち（local優先）。ただし片側だけの科目分類は合体で落とさない
-    byId.set(r.id, cur?.subjectCategory && !r.subjectCategory
-      ? { ...r, subject: cur.subject, subjectCategory: cur.subjectCategory }
-      : r);
+    byId.set(r.id, {
+      ...r,
+      ...(cur?.subjectCategory && !r.subjectCategory
+        ? { subject: cur.subject, subjectCategory: cur.subjectCategory } : {}),
+      ...(cur?.droppedLayer && !r.droppedLayer ? { droppedLayer: cur.droppedLayer } : {}),
+    });
   }
   const deleted = deletedIds || new Set<string>();
   return sortMistakeRecords(Array.from(byId.values()).filter((r) => !deleted.has(r.id)));
@@ -303,6 +332,7 @@ export interface MistakeRecordDraft {
   kind: MistakeKind;
   subject?: ScienceSubject;
   subjectCategory?: SubjectMistakeCategory;
+  droppedLayer?: MistakeDroppedLayer;
   whatWrong: string;
   shouldHave: string;
   relatedSignals: string[];
@@ -310,7 +340,7 @@ export interface MistakeRecordDraft {
   occurredAt?: string;
 }
 
-type DraftFieldKey = 'problemTitle' | 'source' | 'kind' | 'subject' | 'subjectCategory' | 'whatWrong' | 'shouldHave' | 'signals' | 'field' | 'occurredAt';
+type DraftFieldKey = 'problemTitle' | 'source' | 'kind' | 'subject' | 'subjectCategory' | 'droppedLayer' | 'whatWrong' | 'shouldHave' | 'signals' | 'field' | 'occurredAt';
 
 /** 項目ラベルの表記ゆれ。長いものから照合する（「関係する合図・ルール」を「合図」より先に） */
 const FIELD_LABELS: { key: DraftFieldKey; label: string }[] = [
@@ -326,6 +356,9 @@ const FIELD_LABELS: { key: DraftFieldKey; label: string }[] = [
   { key: 'subjectCategory', label: '科目別分類' },
   { key: 'subjectCategory', label: '科目ごとの分類' },
   { key: 'subjectCategory', label: '分類' },
+  { key: 'droppedLayer', label: '落ちた層' },
+  { key: 'droppedLayer', label: 'どこで落ちたか' },
+  { key: 'droppedLayer', label: '層' },
   { key: 'whatWrong', label: '間違えたこと' },
   { key: 'whatWrong', label: '何を間違えたか' },
   { key: 'whatWrong', label: 'ミスの内容' },
@@ -461,6 +494,8 @@ function parseMistakeBlock(lines: string[]): { draft: MistakeRecordDraft | null;
       kind: normalizeMistakeKind(values.kind || ''),
       ...(subject ? { subject } : {}),
       ...(subjectCategory ? { subjectCategory } : {}),
+      ...(normalizeMistakeDroppedLayer(values.droppedLayer || '')
+        ? { droppedLayer: normalizeMistakeDroppedLayer(values.droppedLayer || '') } : {}),
       whatWrong,
       shouldHave: (values.shouldHave || '').trim(),
       relatedSignals: splitSignals(values.signals || ''),
@@ -567,6 +602,7 @@ export function buildImportedMistakeRecords(
     kind: d.kind,
     ...(subject ? { subject } : {}),
     ...(subjectCategory ? { subjectCategory } : {}),
+    ...(d.droppedLayer ? { droppedLayer: d.droppedLayer } : {}),
     whatWrong: d.whatWrong,
     shouldHave: d.shouldHave,
     relatedSignals: d.relatedSignals,
@@ -590,6 +626,7 @@ export const MISTAKE_RECORD_INSTRUCTION = `【お願い：ミス記録の出力�
 ・分からない項目は行ごと省略してよい。推測で埋めない。
 ・「ミスの種類」は、次の6つから1つだけ選ぶ：合図の見落とし／方針ミス／計算ミス／条件の読み落とし／時間切れ／その他
 ・「科目」は化学／生物／物理／地学から1つ。「科目別分類」は科目に合うものだけを1つ選ぶ。化学：過不足／係数／物質量表。生物：部位混同／因果の向き／対照分離／キーワード落とし。物理：力の落とし／向き逆／保存則と運動方程式の選び／単位。地学：軸の向き／鍵層・不整合の見落とし／折れ点混同。合うものが無ければ行ごと省略する
+・「落ちた層」は、モデル化・図示／誘導・条件切替／立式・計算・近似／論述の要素・因果抜け から、最初に崩れた所を1つ選ぶ。分からなければ省略する
 ・「合図」は、その問題で効いていた合図・ルールを短く書く。複数あれば「、」で区切る。
 ・ブロックの外に説明文を書かない。
 
@@ -600,6 +637,7 @@ export const MISTAKE_RECORD_INSTRUCTION = `【お願い：ミス記録の出力�
 ミスの種類：（上の6つから1つ）
 科目：（化学／生物／物理／地学）
 科目別分類：（科目に合う分類を1つ。無ければ省略）
+落ちた層：（モデル化・図示／誘導・条件切替／立式・計算・近似／論述の要素・因果抜け）
 間違えたこと：（何をどう間違えたか、1〜2文で短く）
 本当は：（どうすべきだったか、1〜2文で短く）
 合図：（関係する合図・ルール）

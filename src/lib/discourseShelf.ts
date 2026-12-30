@@ -16,8 +16,9 @@ export interface BioShelves {
   discourse: SmallUnit[];
 }
 
+/** 論述棚の単位（論述・実験差）。知識カード棚と完全に分け、今日の仕分け上限に入れない（v25）。 */
 export function isDiscourseUnit(unit: Pick<SmallUnit, 'kind'>): boolean {
-  return unit.kind === 'discourse';
+  return unit.kind === 'discourse' || unit.kind === 'experiment';
 }
 
 export function splitBioShelves(problem: Pick<MathProblem, 'smallUnits' | 'field' | 'subjectPayload'>): BioShelves {
@@ -125,6 +126,37 @@ export function repeatedMissedKeywords(
 }
 
 /** キーワードを伏せ字にする（次回確認用。長さだけ残す）。 */
+/**
+ * 論述の必須ピースは事前に用意せず、落としたキーワードから作る（v25）。
+ * よく落とす順に最大4個。1個だけなら対照・因果で補って2個にする。
+ * 落としが無ければ undefined（既定ピースのまま）。
+ */
+export function requiredPiecesFromMissedKeywords(
+  list: DiscourseSubmission[] | undefined,
+): string[] | undefined {
+  const counts = new Map<string, { keyword: string; count: number; latest: string }>();
+  for (const submission of visibleDiscourseSubmissions(list)) {
+    for (const raw of new Set(submission.missedKeywords || [])) {
+      const keyword = raw.replace(/\s+/g, ' ').trim();
+      if (!keyword) continue;
+      const key = normalizeKeyword(keyword);
+      const cur = counts.get(key);
+      counts.set(key, {
+        keyword: cur?.keyword || keyword,
+        count: (cur?.count || 0) + 1,
+        latest: cur && cur.latest > submission.submittedAt ? cur.latest : submission.submittedAt,
+      });
+    }
+  }
+  const pieces = Array.from(counts.values())
+    .sort((a, b) => b.count - a.count || b.latest.localeCompare(a.latest) || a.keyword.localeCompare(b.keyword, 'ja'))
+    .map((e) => e.keyword)
+    .slice(0, 4);
+  if (!pieces.length) return undefined;
+  if (pieces.length === 1) pieces.push('対照との差');
+  return pieces;
+}
+
 export function maskDiscourseKeyword(keyword: string): string {
   return Array.from(keyword.trim()).map((ch) => (/\s/.test(ch) ? ch : '□')).join('');
 }
@@ -218,6 +250,8 @@ export interface TodayDiscourseEntry {
   /** 直近の提出で落とした語（次回その語だけ伏せる） */
   missedKeywords: string[];
   submissionCount: number;
+  /** 落としたキーワードから作った必須ピース（v25）。無ければ undefined */
+  requiredPieces?: string[];
 }
 
 /** 「今日やる論述」の並び。期限の古い順→落とした語の多い順。最大5件。 */
@@ -241,6 +275,8 @@ export function selectTodayDiscourse(
         dueAt,
         missedKeywords: latestMissedKeywords(problem.discourseSubmissions),
         submissionCount: visibleDiscourseSubmissions(problem.discourseSubmissions).length,
+        ...(requiredPiecesFromMissedKeywords(problem.discourseSubmissions)
+          ? { requiredPieces: requiredPiecesFromMissedKeywords(problem.discourseSubmissions) } : {}),
       });
     }
   }
