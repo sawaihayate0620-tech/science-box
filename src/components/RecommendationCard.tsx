@@ -77,7 +77,9 @@ export function RecommendationCard({
             {r.displayTitle}
           </div>
         )}
-        {r.reason && <div className="text-xs text-slate-600 leading-relaxed mt-0.5">{r.reason}</div>}
+        <div className="text-xs text-slate-600 leading-relaxed mt-0.5" data-testid={`${testidPrefix}-reason-${r.problemId}`}>
+          {r.reason?.trim() ? r.reason : '理由：未記載（問題を開いて判断）'}
+        </div>
         {done && (
           <div
             className="text-[11px] font-bold text-emerald-600 mt-0.5"

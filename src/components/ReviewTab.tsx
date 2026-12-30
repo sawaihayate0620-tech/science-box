@@ -314,6 +314,18 @@ export default function ReviewTab({
     return map;
   }, [recommendations, records, recommendationsUpdatedAt]);
 
+  // やったおすすめは下へ回し、まだの問題を先に見る（v42）。未完了同士の順は巡回のまま。
+  const sortedRecommendations = useMemo(
+    () => [...recommendations].sort((a, b) =>
+      Number(recommendationDoneMap.has(a.problemId)) - Number(recommendationDoneMap.has(b.problemId))),
+    [recommendations, recommendationDoneMap],
+  );
+  const todayPendingCount =
+    recommendations.filter((r) => !recommendationDoneMap.has(r.problemId)).length +
+    ownReviewPendingItems.length;
+  const todayAllDone =
+    (recommendations.length > 0 || ownReviewItems.length > 0) && todayPendingCount === 0;
+
   // 今日の復習は巡回のおすすめと本人の復習リストで決める（v28）。期限だけでは出さない。
   const todayProblemIds = useMemo(() => new Set<string>([
     ...recommendations.filter((r)=>!recommendationDoneMap.has(r.problemId)).map((r)=>r.problemId),
@@ -531,6 +543,31 @@ export default function ReviewTab({
               </section>
             )}
 
+            {/* 今日分を全部やった後も止まらない（v42） */}
+            {todayAllDone && (
+              <section aria-label="今日分の次の一手" data-testid="review-all-done-next"
+                className="bg-emerald-50 rounded-xl border border-emerald-200 shadow-2xs p-4 space-y-3">
+                <p className="text-sm font-black text-slate-800">今日のおすすめと復習リストはやった</p>
+                <p className="text-xs font-bold text-slate-500">
+                  次は問題一覧から選んで解く。解いて解説を読んでミスを残すと、巡回が次のおすすめと提案を付ける。
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {onOpenProblemList && (
+                    <button type="button" data-testid="review-all-done-open-problems" onClick={onOpenProblemList}
+                      className="min-h-[44px] flex-1 min-w-[150px] rounded-full bg-teal-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-teal-800 active:scale-[0.98] cursor-pointer">
+                      問題一覧から選んで解く
+                    </button>
+                  )}
+                  {onOpenProblemIntake && (
+                    <button type="button" data-testid="review-all-done-add-problem" onClick={onOpenProblemIntake}
+                      className="min-h-[44px] flex-1 min-w-[150px] rounded-full border border-teal-300 bg-white px-4 py-2.5 text-sm font-extrabold text-teal-800 hover:bg-teal-100 active:scale-[0.98] cursor-pointer">
+                      問題を入れる
+                    </button>
+                  )}
+                </div>
+              </section>
+            )}
+
             {/* 巡回のおすすめ */}
             <div className="bg-white rounded-xl border border-teal-200 shadow-2xs p-4 space-y-3" data-testid="review-recommendations">
               <div className="flex items-center gap-2 flex-wrap">
@@ -552,7 +589,7 @@ export default function ReviewTab({
                 <p className="text-xs text-slate-500">まだおすすめはない</p>
               ) : (
                 <div className="space-y-3">
-                  {recommendations.map((r) => (
+                  {sortedRecommendations.map((r) => (
                     <RecommendationCard
                       key={r.problemId}
                       recommendation={r}

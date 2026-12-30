@@ -123,6 +123,10 @@ export default function AgentProposalInbox({
   onRestoreConflict,
   onDiscardConflict,
 }: AgentProposalInboxProps) {
+  // フックは開閉で数が変わらないよう、早期リターンより前に置く（v42）。
+  // モーダル版は open が切り替わるため、後ろに置くと開いた瞬間に落ちる。
+  const [rectDrafts, setRectDrafts] = useState<Record<string, ProposalFigureRect>>({});
+  const [pinDrafts, setPinDrafts] = useState<Record<string, ProposalFigurePoint>>({});
   if (!open) return null;
   const waiting = proposals.filter(
     (p) => p.status === 'pending' || p.status === 'duplicate' || p.status === 'error'
@@ -134,8 +138,6 @@ export default function AgentProposalInbox({
     (acc[p.kind] = acc[p.kind] || []).push(p.id);
     return acc;
   }, {});
-  const [rectDrafts, setRectDrafts] = useState<Record<string, ProposalFigureRect>>({});
-  const [pinDrafts, setPinDrafts] = useState<Record<string, ProposalFigurePoint>>({});
   const rectFor = (p: AgentProposal) => rectDrafts[p.id] || p.figureRect;
   const pinFor = (p: AgentProposal) => pinDrafts[p.id] || p.readingStartPin;
   const nudgePin = (p: AgentProposal, dx: number, dy: number) => {
@@ -264,11 +266,10 @@ export default function AgentProposalInbox({
                 className="mt-1.5 text-base font-extrabold text-slate-800 break-words">
                 {agentProposalOneLine(p) || agentProposalTitle(p)}
               </h4>
-              {(p.problemTitle || p.sourceSubquestionLabel || p.sourceMistakeId) && (
-                <p className="mt-0.5 text-xs font-bold text-slate-500 break-words" data-testid={`agent-proposal-source-${p.id}`}>
-                  根拠：{[p.problemTitle, p.sourceSubquestionLabel && `小問${p.sourceSubquestionLabel}`, p.sourceMistakeId && 'ミス記録'].filter(Boolean).join('／')}
-                </p>
-              )}
+              {/* 根拠が無い提案も「無い」と分かる形で出す（v42）。無いまま承認させない */}
+              <p className="mt-0.5 text-xs font-bold text-slate-500 break-words" data-testid={`agent-proposal-source-${p.id}`}>
+                根拠：{[p.problemTitle, p.sourceSubquestionLabel && `小問${p.sourceSubquestionLabel}`, p.sourceMistakeId && 'ミス記録'].filter(Boolean).join('／') || '未記載（中身を見て判断）'}
+              </p>
               {/* 巡回提案の理由は1行だけ前面に出す（v31）。全文は中身を見る側に残る */}
               <p className="mt-0.5 text-sm font-bold text-slate-600 truncate" data-testid={`agent-proposal-reason-${p.id}`}
                 title={p.reason || p.noteProposal?.reason || ''}>
@@ -300,6 +301,11 @@ export default function AgentProposalInbox({
               )}
               {(p.status === 'error' || p.status === 'pending') && p.errorReason && (
                 <p className="mt-1 text-sm font-bold text-rose-700">{p.errorReason}</p>
+              )}
+              {p.status === 'error' && (
+                <p className="mt-1 text-xs font-bold text-slate-600" data-testid={`agent-proposal-error-next-${p.id}`}>
+                  この形では取り込めません。「やめる」で閉じてください。直した提案は巡回が新しく出し直します（同じ内容の再提案だけ止まります）。
+                </p>
               )}
               <details className="mt-2" open data-testid={`agent-proposal-preview-${p.id}`}>
                 <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
