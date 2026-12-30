@@ -3921,6 +3921,7 @@ export default function App() {
                   onOpenToday={() => handleTabChange('today')}
                   candidateWaitingCount={agentProposalWaitingCount}
                   onOpenCandidates={() => handleTabChange('candidates')}
+                  onOpenVault={() => { setVaultMode('memo'); handleTabChange('vault'); }}
                   onStartQuiz={handleStartQuiz}
                   onOpenRandomQuiz={handleOpenQuizConfig}
                   onStartMemoExerciseWithFilter={handleStartMemoExerciseWithFilter}
