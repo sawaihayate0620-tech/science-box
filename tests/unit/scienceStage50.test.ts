@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 50 main route tap targets and wording', () => {
-  it('版番号は50', () => expect(APP_VERSION).toBe(58));
+  it('版番号は50', () => expect(APP_VERSION).toBe(59));
 
   it('ホームと問題一覧の主入口は44px以上で、検索対象は解説・読み始め', () => {
     const home = source('src/components/HomeTab.tsx');

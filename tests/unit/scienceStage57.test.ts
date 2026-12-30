@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 57 proposal today mistake controls', () => {
-  it('版番号は57', () => expect(APP_VERSION).toBe(58));
+  it('版番号は57', () => expect(APP_VERSION).toBe(59));
 
   it('候補箱の中身と競合の中身の開閉は44px以上', () => {
     const inbox = source('src/components/AgentProposalInbox.tsx');
