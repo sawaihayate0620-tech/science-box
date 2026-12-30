@@ -178,7 +178,7 @@ export function CrossNoteChatSection({
     } else {
       const effectiveQuestion = questionText.trim() || 
         CROSS_NOTE_QUESTION_TEMPLATES.find(t => t.id === selectedTemplateId)?.defaultQuestion || 
-        'この経験則について、想起トリガーや落とし穴、撤退基準、他分野への転用を教えてください。';
+        'この型メモについて、想起トリガーや落とし穴、撤退基準、他分野への転用を教えてください。';
 
       fullPrompt = generateCrossNoteAiPrompt({
         note,
@@ -210,7 +210,7 @@ export function CrossNoteChatSection({
       ? (freeCustomPrompt.trim() || '（自由手入力での相談）')
       : (questionText.trim() || 
          CROSS_NOTE_QUESTION_TEMPLATES.find(t => t.id === selectedTemplateId)?.defaultQuestion || 
-         '（経験則についての相談）');
+         '（型メモについての相談）');
 
     // Normalize LaTeX delimiters
     const cleanedResponse = normalizeMathDelimiters(rawAnswer);
@@ -418,7 +418,7 @@ export function CrossNoteChatSection({
                 {/* Step 1 Action: Copy Prompt Button */}
                 <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
                   <p className="text-[10px] text-slate-500 font-sans">
-                    💡 この経験則タイトル、教訓本文、関連問題リスト、KaTeX数式指示が最適化されて添付されます。
+                    💡 この型メモタイトル、教訓本文、関連問題リスト、KaTeX数式指示が最適化されて添付されます。
                   </p>
                   <button
                     type="button"
@@ -445,10 +445,10 @@ export function CrossNoteChatSection({
                 <div className="p-2.5 bg-emerald-50/60 rounded-lg border border-emerald-200/70 text-[11px] text-emerald-950 space-y-1">
                   <div className="font-extrabold flex items-center gap-1 text-emerald-900">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>手入力プロンプト ＋ この経験則ノート本文だけをシンプルに送信</span>
+                    <span>手入力プロンプト ＋ この型メモ本文だけをシンプルに送信</span>
                   </div>
                   <p className="text-[10px] text-emerald-800 font-sans leading-relaxed">
-                    余計な関連問題リストや定型フォーマットは除外され、<strong>「あなたの自由な手入力プロンプト」</strong>と<strong>「この経験則ノートのタイトル・本文」</strong>だけが外部AIに送られます。
+                    余計な関連問題リストや定型フォーマットは除外され、<strong>「あなたの自由な手入力プロンプト」</strong>と<strong>「この型メモのタイトル・本文」</strong>だけが外部AIに送られます。
                   </p>
                 </div>
 
@@ -457,9 +457,9 @@ export function CrossNoteChatSection({
                   <span className="text-[10px] font-bold text-slate-500">ワンタップで定型リクエストをセット:</span>
                   <div className="flex flex-wrap gap-1">
                     {[
-                      { label: '🎯 練習用問題の作問', text: 'この経験則（思考の型）を使って解くべき実践的な良問・練習問題を1問作成し、解説してください。' },
-                      { label: '📌 1行スローガン要約', text: 'この経験則を、入試本番で一瞬で想起できるキャッチーな「1行の標語・スローガン」に要約してください。' },
-                      { label: '❓ 思考を深める逆質問', text: 'この経験則をさらに鋭く洗練させるために、私が考えるべき「鋭い問いかけや疑問点」を3つ投げかけてください。' },
+                      { label: '🎯 練習用問題の作問', text: 'この型メモ（思考の型）を使って解くべき実践的な良問・練習問題を1問作成し、解説してください。' },
+                      { label: '📌 1行スローガン要約', text: 'この型メモを、入試本番で一瞬で想起できるキャッチーな「1行の標語・スローガン」に要約してください。' },
+                      { label: '❓ 思考を深める逆質問', text: 'この型メモをさらに鋭く洗練させるために、私が考えるべき「鋭い問いかけや疑問点」を3つ投げかけてください。' },
                       { label: '🔬 理科の背景・根拠', text: 'この思考ルールの根底にある理科の背景や法則・現象、なぜこれでうまくいくのかの根拠を教えてください。' },
                     ].map((chip, idx) => (
                       <button
@@ -488,7 +488,7 @@ export function CrossNoteChatSection({
                       setFreeCustomPrompt(e.target.value);
                       setFormError(null);
                     }}
-                    placeholder="外部AI（ChatGPT / Claude / AI Studio等）へ自由に送りたい質問・指示を入力してください...&#10;（例: この経験則を北大理系レベルの問題に適用するとしたら、どのような誘導がつきますか？）"
+                    placeholder="外部AI（ChatGPT / Claude / AI Studio等）へ自由に送りたい質問・指示を入力してください...&#10;（例: この型メモを北大理系レベルの問題に適用するとしたら、どのような誘導がつきますか？）"
                     rows={3}
                     className="w-full text-xs p-2.5 rounded-lg border border-emerald-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-sans resize-y"
                   />
@@ -497,7 +497,7 @@ export function CrossNoteChatSection({
                 {/* Free Prompt Copy Action */}
                 <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
                   <p className="text-[10px] text-slate-500 font-sans">
-                    💡 手入力プロンプト ＋ 経験則ノート本文のみ（＋数式KaTeX表示ルール）がコピーされます。
+                    💡 手入力プロンプト ＋ 型メモ本文のみ（＋数式KaTeX表示ルール）がコピーされます。
                   </p>
                   <button
                     type="button"

@@ -1837,7 +1837,7 @@ export default memo(function ProblemCatalogTab({
           </div>
         )}
         {shownFree.length === 0 ? (
-          <p className="text-xs text-amber-700/70 font-bold bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4">まだありません。短い気づきはここに置けます（経験則ノートからも移せます）。</p>
+          <p className="text-xs text-amber-700/70 font-bold bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4">まだありません。短い気づきはここに置けます（型メモからも移せます）。</p>
         ) : (
           <div className={`grid gap-4 ${
             'grid-cols-1 md:grid-cols-2'
@@ -3147,7 +3147,7 @@ export default memo(function ProblemCatalogTab({
                       type="button"
                       id="catalog-batch-export-btn"
                       onClick={handleExportSelectedProblems}
-                      className="px-2.5 py-1 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-2.5 py-1 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer active:scale-95"
                       title="選択した問題のみを1つのMarkdownファイルにまとめて出力"
                     >
                       <FileText className="w-3.5 h-3.5 text-emerald-600" />
@@ -3164,7 +3164,7 @@ export default memo(function ProblemCatalogTab({
                           count: selectedList.length,
                         });
                       }}
-                      className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95 border border-indigo-200"
+                      className="min-h-[44px] px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95 border border-indigo-200"
                       title="選択した問題をGoogle AI Studio用（軽量/JSONL/分割/プロンプト）で出力"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
@@ -3174,7 +3174,7 @@ export default memo(function ProblemCatalogTab({
                       type="button"
                       id="catalog-batch-move-btn"
                       onClick={() => handleOpenMoveModal(Array.from(selectedProblemIds))}
-                      className="px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer"
+                      className="min-h-[44px] px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer"
                     >
                       <FolderSync className="w-3.5 h-3.5" />
                       <span>{selectedProblemIds.size}件をフォルダへ移動</span>
@@ -3186,7 +3186,7 @@ export default memo(function ProblemCatalogTab({
                         onClick={() => {
                           Array.from(selectedProblemIds).forEach(id => onAddToReview(id));
                         }}
-                        className="px-2.5 py-1 bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer"
+                        className="min-h-[44px] px-2.5 py-1 bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer"
                         title="選択した問題を「今日の復習」にまとめて登録（登録済み・要復習・お気に入りはそのまま）"
                       >
                         <RefreshCcw className="w-3.5 h-3.5" />
@@ -3201,7 +3201,7 @@ export default memo(function ProblemCatalogTab({
                           onClick={() => {
                             Array.from(selectedProblemIds).forEach(id => onSetMasteryStatus(id, 'mastered'));
                           }}
-                          className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                           title="選択した問題をすべて「できるようになった」に変更"
                         >
                           〇 できた
@@ -3211,7 +3211,7 @@ export default memo(function ProblemCatalogTab({
                           onClick={() => {
                             Array.from(selectedProblemIds).forEach(id => onSetMasteryStatus(id, 'failed'));
                           }}
-                          className="px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                           title="選択した問題をすべて「出来なかった（要復習）」に変更"
                         >
                           ✕ 要復習
@@ -3221,7 +3221,7 @@ export default memo(function ProblemCatalogTab({
                           onClick={() => {
                             Array.from(selectedProblemIds).forEach(id => onSetMasteryStatus(id, 'unattempted'));
                           }}
-                          className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-extrabold cursor-pointer active:scale-95"
                           title="選択した問題をすべて「まだ挑んでない（未挑戦）」に戻す"
                         >
                           − 未挑戦
@@ -3237,7 +3237,7 @@ export default memo(function ProblemCatalogTab({
                           handleClearSelection();
                         }
                       }}
-                      className="px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer"
+                      className="min-h-[44px] px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow-2xs cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>一括削除</span>
@@ -3596,7 +3596,7 @@ export default memo(function ProblemCatalogTab({
                           e.stopPropagation();
                           handleExecuteMove(f.id);
                         }}
-                        className="text-[10px] text-slate-500 hover:text-blue-600 font-bold px-2 py-1 rounded bg-slate-100 hover:bg-blue-50 transition-colors shrink-0 cursor-pointer ml-2"
+                        className="min-h-[44px] text-[10px] text-slate-500 hover:text-blue-600 font-bold px-2 py-1 rounded bg-slate-100 hover:bg-blue-50 transition-colors shrink-0 cursor-pointer ml-2"
                         title={problemsToMove.length > 1 ? 'このフォルダを選択中の全問題に追加して閉じる' : 'このフォルダのみに設定して閉じる'}
                       >
                         {problemsToMove.length > 1 ? '+ 追加' : '単独設定'}

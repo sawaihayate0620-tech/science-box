@@ -6,14 +6,14 @@
 /**
 * マイルール (My Rules)
 *
-* 経験則ノートでピン留めしたノート（CrossProblemNote.isPinned === true）だけを
+* 型メモでピン留めしたノート（CrossProblemNote.isPinned === true）だけを
 * 集めた独立タブ。ピン留めは「移動」であり、ピン留めされたノートは
-* 経験則ノート側には表示されない。ピンは Gist 同期されるノートデータ側に
+* 型メモ側には表示されない。ピンは Gist 同期されるノートデータ側に
 * 保存されるため、端末を変えても引き継がれる。
-* ノートの編集は、経験則ノートと共通の CrossNoteEditor（3マス穴埋め／
+* ノートの編集は、型メモと共通の CrossNoteEditor（3マス穴埋め／
 * 自由記述・write-through 保存）で行う。保存は onSaveNote 経由で、
 * isPinned は true のまま維持される。
-* ノート詳細では、経験則ノートと同じ LinkedCheatSheetsSection で
+* ノート詳細では、型メモと同じ LinkedCheatSheetsSection で
 * 紐づけチートシートの閲覧・追加・編集ができる。
 */
 
@@ -55,7 +55,7 @@ tags?: string[];
 onSaveNote: (note: CrossProblemNote) => void;
 /** 紐づいた問題を押したら「次にどうする？」窓を開く（解説へ直接飛ばない。v347〜） */
 onNextAction: (problemId: string) => void;
-/** 空状態から経験則ノートタブへ移動する */
+/** 空状態から型メモタブへ移動する */
 onGoToNotes?: () => void;
 /** ノート提案（v197〜。ピン留め済みノートへの提案だけを受信箱に出す） */
 noteProposals?: MuseNoteProposal[];
@@ -155,10 +155,10 @@ problems.forEach((p) => map.set(p.id, p));
 return map;
 }, [problems]);
 
-// 所属分野（大分類）マスター: 経験則ノートと共通（CrossNoteEditor へ渡す）
+// 所属分野（大分類）マスター: 型メモと共通（CrossNoteEditor へ渡す）
 const [customFields, setCustomFields] = useState<string[]>(() => loadCrossNoteFields());
 
-// 分野（大分類）の保存・更新ハンドラ（経験則ノートと同一ロジック）
+// 分野（大分類）の保存・更新ハンドラ（型メモと同一ロジック）
 const handleSaveFields = useCallback((
 updatedFields: string[],
 renames?: Record<string, string>,
@@ -243,7 +243,7 @@ title="ノートを複数選んで、書き込み許可をまとめて付け外�
 )}
 </div>
 <p className="text-[11px] sm:text-xs text-slate-500 mb-5 ml-0.5">
-経験則ノートから移行した、あなたの正典コレクションです。ここで直接編集できます（移行したノートは経験則ノートには表示されません）。
+型メモから移行した、あなたの正典コレクションです。ここで直接編集できます（移行したノートは型メモには表示されません）。
 </p>
 
 {permResultMessage && (
@@ -321,7 +321,7 @@ onBeforeBulkApply={onBeforeBulkNoteProposalApply}
 /* ===== Focus view ===== */
 <div>
 {isEditing? (
-/* ===== Edit form: 経験則ノートと共通のエディタ ===== */
+/* ===== Edit form: 型メモと共通のエディタ ===== */
 <div className="space-y-3 flex flex-col">
 <CrossNoteEditor
 note={focusedNote}
@@ -339,7 +339,7 @@ onComplete={() => setIsEditing(false)}
 /* ===== Read view ===== */
 <>
 <h3 className="text-base sm:text-xl font-black text-slate-900 leading-snug break-words whitespace-normal mb-4">
-{focusedNote.title || '（無題の経験則メモ）'}
+{focusedNote.title || '（無題の型メモ）'}
 </h3>
 
 {/* Body (read-only, same rendering as the note detail) */}
@@ -424,7 +424,7 @@ prob
 </div>
 )}
 
-{/* Linked cheat sheets (same section as the 経験則ノート detail) */}
+{/* Linked cheat sheets (same section as the 型メモ detail) */}
 <div className="mb-5">
 <LinkedCheatSheetsSection note={focusedNote} onSaveNote={onSaveNote} />
 </div>
@@ -443,10 +443,10 @@ className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-
 type="button"
 onClick={() => handleUnpin(focusedNote)}
 className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-700 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs hover:bg-amber-50 transition-colors cursor-pointer"
-title="ピン留めを外して経験則ノートの一覧に戻します"
+title="ピン留めを外して型メモの一覧に戻します"
 >
 <PinOff className="w-3.5 h-3.5" />
-<span>経験則ノートに戻す</span>
+<span>型メモに戻す</span>
 </button>
 </div>
 
@@ -517,7 +517,7 @@ setFocusedNoteId(n.id);
 }}
 className="w-full text-left px-3.5 py-3 rounded-xl bg-white border border-amber-200 hover:bg-amber-50 text-sm font-bold text-slate-800 cursor-pointer"
 >
-{n.title || '（無題の経験則メモ）'}
+{n.title || '（無題の型メモ）'}
 </button>
 ))}
 {pinnedNotes.length <= 1 && (
@@ -538,7 +538,7 @@ className="w-full text-left px-3.5 py-3 rounded-xl bg-white border border-amber-
 まだマイルールがありません
 </p>
 <p className="text-xs text-slate-500 leading-relaxed mb-5">
-経験則ノートで大切なノートを「マイルールへ移行」すると、
+型メモで大切なノートを「マイルールへ移行」すると、
 <br />
 ここへ移動して集まります。
 </p>
@@ -573,7 +573,7 @@ selectedIds.has(note.id)
 </span>
 )}
 <h3 className="flex-1 min-w-0 truncate text-sm font-black text-slate-900 group-hover:text-amber-700 transition-colors">
-{note.title || '（無題の経験則メモ）'}
+{note.title || '（無題の型メモ）'}
 </h3>
 {openComments > 0 && (
 <span data-testid="myrules-open-comments-badge" className="shrink-0 text-[10px] font-extrabold text-amber-800 bg-yellow-100 px-1.5 py-0.5 rounded-md border border-yellow-300">

@@ -32,6 +32,7 @@ import { GistSyncStatus } from '../hooks/useGistSync';
 import { GistSyncLogEntry, PROBLEMS_PER_FILE } from '../lib/githubGistSync';
 import { isPatrolSessionActive, subscribePatrolSessionChanges } from '../lib/patrolSession';
 import type { CfIntegrityCheckResult } from '../lib/cloudflareSync';
+import { getStoredCfSyncApiBase, setStoredCfSyncApiBase } from '../lib/cloudflareSync';
 import { formatSyncBytes, getSyncTraffic, subscribeSyncTraffic, SYNC_TRAFFIC_HEAVY_SENT_BYTES } from '../lib/syncTraffic';
 
 interface SyncStatusBarProps {
@@ -128,6 +129,7 @@ export default function SyncStatusBar({
   const [openAnchor, setOpenAnchor] = useState<'bar' | 'home'>('bar');
   const [tokenInput, setTokenInput] = useState('');
   const [cfKeyInput, setCfKeyInput] = useState('');
+  const [cfApiBaseInput, setCfApiBaseInput] = useState(() => getStoredCfSyncApiBase());
   const [showCfKey, setShowCfKey] = useState(false);
   const [isCfSubmitting, setIsCfSubmitting] = useState(false);
   const [showToken, setShowToken] = useState(false);
@@ -260,6 +262,8 @@ export default function SyncStatusBar({
   const handleCfConnectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cfKeyInput.trim() || !onConnectCloudflare) return;
+    // 理科用WorkerのURLを先に保存する。使えない入力なら接続を始めない
+    if (!setStoredCfSyncApiBase(cfApiBaseInput)) return;
     setIsCfSubmitting(true);
     const success = await onConnectCloudflare(cfKeyInput.trim());
     setIsCfSubmitting(false);
@@ -272,6 +276,14 @@ export default function SyncStatusBar({
   // Cloudflare の合言葉入力フォーム（未接続パネルと同期先セクションで共用）
   const cfConnectForm = (
     <form onSubmit={handleCfConnectSubmit} className="space-y-2">
+      <input
+        type="url"
+        value={cfApiBaseInput}
+        onChange={(e) => setCfApiBaseInput(e.target.value)}
+        placeholder="理科用WorkerのURL（https://science-box-sync.…workers.dev）"
+        className="w-full min-h-[44px] text-xs font-mono px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+        disabled={isCfSubmitting}
+      />
       <div className="relative">
         <input
           type={showCfKey ? 'text' : 'password'}
@@ -291,7 +303,7 @@ export default function SyncStatusBar({
       </div>
       <button
         type="submit"
-        disabled={isCfSubmitting || !cfKeyInput.trim()}
+        disabled={isCfSubmitting || !cfKeyInput.trim() || !cfApiBaseInput.trim()}
         className="w-full py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
       >
         {isCfSubmitting ? (
@@ -304,7 +316,7 @@ export default function SyncStatusBar({
         )}
       </button>
       <p className="text-[10px] text-slate-500 leading-relaxed">
-        合言葉は Cloudflare の画面での登録が別途必要です。接続すると同期先も Cloudflare に切り替わります。
+        理科用WorkerのURLと書き込み合言葉を入れてください。合言葉は Cloudflare の画面での登録が別途必要です。接続すると同期先も Cloudflare に切り替わります。
       </p>
     </form>
   );
@@ -1060,7 +1072,7 @@ export default function SyncStatusBar({
               </div>
               <div className="flex items-center gap-1 text-slate-700">
                 <Zap className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                <span>経験則ノート: <strong>{localStats.crossNotesCount}件</strong></span>
+                <span>型メモ: <strong>{localStats.crossNotesCount}件</strong></span>
               </div>
               <div className="flex items-center gap-1 text-slate-700">
                 <BookOpen className="w-3.5 h-3.5 text-emerald-600 shrink-0" />

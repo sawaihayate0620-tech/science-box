@@ -1197,7 +1197,7 @@ export default memo(function CrossNoteTab({
                   sessionStorage.setItem(CROSSNOTE_DISPLAY_MODE_STORAGE_KEY, 'catalog');
                 } catch (_) {}
               }}
-              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
                 displayMode === 'catalog'
                   ? 'bg-white text-blue-700 shadow-2xs font-extrabold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -1215,7 +1215,7 @@ export default memo(function CrossNoteTab({
                   sessionStorage.setItem(CROSSNOTE_DISPLAY_MODE_STORAGE_KEY, 'focus');
                 } catch (_) {}
               }}
-              className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 cursor-pointer text-xs ${
                 displayMode === 'focus'
                   ? 'bg-white text-blue-700 shadow-2xs font-extrabold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -1229,7 +1229,7 @@ export default memo(function CrossNoteTab({
           <button
             type="button"
             onClick={handleCreateNewAndEdit}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+            className="min-h-[44px] px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>新規型メモを書く</span>
@@ -1238,7 +1238,7 @@ export default memo(function CrossNoteTab({
             <button
               type="button"
               onClick={onOpenSopPaste}
-              className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-800 border border-indigo-200 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-800 border border-indigo-200 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
             >
               <ClipboardPaste className="w-3.5 h-3.5" />
               <span>AI出力を貼ってノート化</span>
@@ -1276,7 +1276,7 @@ export default memo(function CrossNoteTab({
               <button
                 type="button"
                 onClick={() => setIsFieldModalOpen(true)}
-                className="px-2.5 py-1.5 rounded-lg font-bold shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 transition-all flex items-center gap-1 cursor-pointer text-xs ml-auto"
+                className="min-h-[44px] px-2.5 py-1.5 rounded-lg font-bold shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 transition-all flex items-center gap-1 cursor-pointer text-xs ml-auto"
                 title="分野（化学、生物、物理、地学など）を追加・編集・整理"
               >
                 <Folder className="w-3.5 h-3.5 text-blue-600" />
@@ -1293,7 +1293,7 @@ export default memo(function CrossNoteTab({
                     setIsNoteSelectMode(true);
                   }
                 }}
-                className={`px-2.5 py-1.5 rounded-lg font-bold shrink-0 border transition-all flex items-center gap-1 cursor-pointer text-xs ${
+                className={`min-h-[44px] px-2.5 py-1.5 rounded-lg font-bold shrink-0 border transition-all flex items-center gap-1 cursor-pointer text-xs ${
                   isNoteSelectMode
                     ? 'bg-blue-100 text-blue-800 border-blue-300'
                     : 'bg-white hover:bg-blue-50 text-slate-600 hover:text-slate-900 border-slate-200'
@@ -1347,7 +1347,7 @@ export default memo(function CrossNoteTab({
                 type="button"
                 data-testid="crossnote-bulk-select-all-btn"
                 onClick={() => setSelectedNoteIds(new Set(catalogNotes.map((n) => n.id)))}
-                className="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-700 font-bold rounded-lg text-[11px] border border-blue-200 transition-colors cursor-pointer"
+                className="min-h-[44px] px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-700 font-bold rounded-lg text-[11px] border border-blue-200 transition-colors cursor-pointer"
               >
                 表示中を全選択
               </button>
@@ -1356,7 +1356,7 @@ export default memo(function CrossNoteTab({
                 data-testid="crossnote-bulk-field-btn"
                 onClick={handleOpenBulkFieldModal}
                 disabled={selectedNoteIds.size === 0}
-                className="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 disabled:opacity-50 disabled:cursor-not-allowed text-blue-800 border border-blue-300 font-extrabold rounded-lg text-[11px] transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 bg-blue-100 hover:bg-blue-200 disabled:opacity-50 disabled:cursor-not-allowed text-blue-800 border border-blue-300 font-extrabold rounded-lg text-[11px] transition-colors cursor-pointer"
               >
                 分野を変更
               </button>
@@ -1365,7 +1365,7 @@ export default memo(function CrossNoteTab({
                 data-testid="crossnote-bulk-perm-btn"
                 onClick={() => setIsBulkPermModalOpen(true)}
                 disabled={selectedNoteIds.size === 0}
-                className="px-3 py-1.5 bg-violet-100 hover:bg-violet-200 disabled:opacity-50 disabled:cursor-not-allowed text-violet-800 border border-violet-300 font-extrabold rounded-lg text-[11px] transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 bg-violet-100 hover:bg-violet-200 disabled:opacity-50 disabled:cursor-not-allowed text-violet-800 border border-violet-300 font-extrabold rounded-lg text-[11px] transition-colors cursor-pointer"
               >
                 書き込み許可
               </button>
@@ -1373,14 +1373,14 @@ export default memo(function CrossNoteTab({
                 type="button"
                 onClick={() => setSelectedNoteIds(new Set())}
                 disabled={selectedNoteIds.size === 0}
-                className="px-2.5 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-50 text-slate-600 font-bold rounded-lg text-[11px] border border-slate-200 transition-colors cursor-pointer"
+                className="min-h-[44px] px-2.5 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-50 text-slate-600 font-bold rounded-lg text-[11px] border border-slate-200 transition-colors cursor-pointer"
               >
                 選択解除
               </button>
               <button
                 type="button"
                 onClick={handleExitNoteSelectMode}
-                className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 font-bold rounded-lg text-[11px] border border-slate-200 transition-colors cursor-pointer ml-auto"
+                className="min-h-[44px] px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 font-bold rounded-lg text-[11px] border border-slate-200 transition-colors cursor-pointer ml-auto"
               >
                 終了
               </button>
@@ -1433,7 +1433,7 @@ export default memo(function CrossNoteTab({
                       type="button"
                       data-testid="crossnote-folder-back-btn"
                       onClick={handleLeaveFieldFolder}
-                      className="px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 rounded-lg text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                      className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 rounded-lg text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>フォルダ一覧</span>
@@ -1614,7 +1614,7 @@ export default memo(function CrossNoteTab({
                   <button
                     type="button"
                     onClick={() => setIsFieldModalOpen(true)}
-                    className="px-2 py-1 rounded-lg font-bold shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 transition-all flex items-center gap-1 cursor-pointer text-[10px] ml-auto"
+                    className="min-h-[44px] px-2 py-1 rounded-lg font-bold shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 transition-all flex items-center gap-1 cursor-pointer text-[10px] ml-auto"
                     title="分野管理"
                   >
                     <Folder className="w-3 h-3 text-blue-600" />
@@ -1781,7 +1781,7 @@ export default memo(function CrossNoteTab({
                                 onMoveNoteToFreeInsight(activeNote);
                               }
                             }}
-                            className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                            className="min-h-[44px] px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
                             title="問題に紐づかない気づきとして、気づきメモ一覧へ移す"
                           >
                             <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
@@ -1794,7 +1794,7 @@ export default memo(function CrossNoteTab({
                           <button
                             type="button"
                             onClick={() => setMigratingNote(activeNote)}
-                            className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                            className="min-h-[44px] px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
                             title="この型メモを手順メモへ移行（移動/複製）"
                           >
                             <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
@@ -1806,7 +1806,7 @@ export default memo(function CrossNoteTab({
                         <button
                           type="button"
                           onClick={() => setIsEditing(true)}
-                          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                          className="min-h-[44px] px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>✏️ 編集する</span>
@@ -1863,7 +1863,7 @@ export default memo(function CrossNoteTab({
                           <button
                             type="button"
                             onClick={() => setIsBulletModalOpen(true)}
-                            className="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300 rounded-xl font-extrabold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                            className="min-h-[44px] px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300 rounded-xl font-extrabold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
                             title="まとめノート本文の箇条書きを安全にカード化"
                           >
                             <Sparkles className="w-3.5 h-3.5 text-blue-700" />
@@ -1874,7 +1874,7 @@ export default memo(function CrossNoteTab({
                           <button
                             type="button"
                             onClick={() => handleOpenCreateCard()}
-                            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl font-bold transition-all flex items-center gap-1 cursor-pointer"
+                            className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl font-bold transition-all flex items-center gap-1 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>＋ カード新規作成</span>
@@ -1884,7 +1884,7 @@ export default memo(function CrossNoteTab({
                           <button
                             type="button"
                             onClick={() => setIsThemeModalOpen(true)}
-                            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl font-bold transition-all flex items-center gap-1 cursor-pointer"
+                            className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl font-bold transition-all flex items-center gap-1 cursor-pointer"
                           >
                             <Tag className="w-3.5 h-3.5 text-slate-500" />
                             <span>テーマ管理 ({(activeNote.themes || []).length})</span>
@@ -1921,7 +1921,7 @@ export default memo(function CrossNoteTab({
                           <button
                             type="button"
                             onClick={handleToggleAllSections}
-                            className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200/90 rounded-lg text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-[44px] px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200/90 rounded-lg text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
                             title={areAllSectionsCollapsed ? 'すべてのテーマ・未分類セクションを展開' : 'すべてのテーマ・未分類セクションを折りたたむ'}
                             aria-label={areAllSectionsCollapsed ? 'すべて展開' : 'すべて折りたたみ'}
                           >
@@ -1949,7 +1949,7 @@ export default memo(function CrossNoteTab({
                               );
                               setCardsToMerge(toMerge);
                             }}
-                            className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold shadow-sm transition-all flex items-center gap-1.5 animate-pulse cursor-pointer"
+                            className="min-h-[44px] px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-extrabold shadow-sm transition-all flex items-center gap-1.5 animate-pulse cursor-pointer"
                           >
                             <Layers className="w-3.5 h-3.5" />
                             <span>選択した{selectedCardIdsForMerge.length}枚を統合</span>
@@ -2065,7 +2065,7 @@ export default memo(function CrossNoteTab({
                                 <button
                                   type="button"
                                   onClick={() => handleOpenCreateCard(theme.id)}
-                                  className="px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-200 hover:border-indigo-300 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-2xs"
+                                  className="min-h-[44px] px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-200 hover:border-indigo-300 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-2xs"
                                 >
                                   <Plus className="w-3 h-3" />
                                   <span>カード追加</span>
@@ -2153,7 +2153,7 @@ export default memo(function CrossNoteTab({
                               <button
                                 type="button"
                                 onClick={() => handleOpenCreateCard(null)}
-                                className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-2xs"
+                                className="min-h-[44px] px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 shadow-2xs"
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>カード追加</span>
@@ -2426,7 +2426,7 @@ export default memo(function CrossNoteTab({
                                               e.stopPropagation();
                                               toggleExpandProblem(prob.id);
                                             }}
-                                            className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded flex items-center gap-1 transition-colors cursor-pointer"
+                                            className="min-h-[44px] text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded flex items-center gap-1 transition-colors cursor-pointer"
                                             title={isExpanded ? '問題文プレビューを折りたたむ' : '問題文プレビューを全文表示'}
                                           >
                                             <span>{isExpanded ? '折りたたむ' : '全文表示'}</span>
@@ -2447,7 +2447,7 @@ export default memo(function CrossNoteTab({
                                         e.stopPropagation();
                                         onNextAction(prob.id);
                                       }}
-                                      className="text-[11px] font-extrabold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-all cursor-pointer active:scale-95 shadow-2xs"
+                                      className="min-h-[44px] text-[11px] font-extrabold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-all cursor-pointer active:scale-95 shadow-2xs"
                                       title="この問題を次にどうするか決める"
                                     >
                                       <span>次にどうする</span>

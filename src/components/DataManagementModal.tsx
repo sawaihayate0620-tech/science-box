@@ -399,7 +399,7 @@ export function parseImportJsonString(text: string): BackupDataFormat {
     .map((n: any, idx: number) => ({
       ...n,
       id: String(n.id || `cross_note_import_${Date.now()}_${idx}`),
-      title: String(n.title || '無題の経験則'),
+      title: String(n.title || '無題の型メモ'),
       content: String(n.content || ''),
       category: n.category ? String(n.category) : undefined,
       categories: Array.isArray(n.categories) ? n.categories.map(String) : (n.category ? [String(n.category)] : []),
@@ -887,7 +887,7 @@ export default function DataManagementModal({
         saveQuickKeywords(mergedKeywords);
       }
       const crossNoteMsg = (parsedData.crossNotes && parsedData.crossNotes.length > 0)
-        ? `、経験則ノート ${parsedData.crossNotes.length} 件`
+        ? `、型メモ ${parsedData.crossNotes.length} 件`
         : '';
       const folderMsg = (parsedData.folders && parsedData.folders.length > 0)
         ? `、フォルダ ${parsedData.folders.length} 件`
@@ -942,7 +942,7 @@ export default function DataManagementModal({
         saveQuickKeywords(parsedData.quickKeywords);
       }
       const crossNoteMsg = (parsedData.crossNotes && parsedData.crossNotes.length > 0)
-        ? `、経験則ノート ${parsedData.crossNotes.length} 件`
+        ? `、型メモ ${parsedData.crossNotes.length} 件`
         : '';
       const folderMsg = (parsedData.folders && parsedData.folders.length > 0)
         ? `、フォルダ ${parsedData.folders.length} 件`
@@ -1199,7 +1199,7 @@ export default function DataManagementModal({
                     )}
                     {parsedData.crossNotes && parsedData.crossNotes.length > 0 && (
                       <span className="text-blue-800 bg-white px-2 py-0.5 rounded-md border border-blue-200 shadow-2xs">
-                        経験則 <strong className="font-black">{parsedData.crossNotes.length}</strong> 件
+                        型メモ <strong className="font-black">{parsedData.crossNotes.length}</strong> 件
                       </span>
                     )}
                     {parsedData.triggerCards && parsedData.triggerCards.length > 0 && (

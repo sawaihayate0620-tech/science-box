@@ -6,7 +6,7 @@
 /**
  * CrossNoteEditor
  *
- * 経験則ノート（CrossProblemNote）の編集UIを、経験則ノートタブと
+ * 型メモ（CrossProblemNote）の編集UIを、型メモタブと
  * マイルールタブで共有するためのコンポーネント。
  * 元は CrossNoteTab 内にあった編集モード（3マス穴埋め If-Then /
  * 自由記述 Markdown の切替、分野管理、関連問題の紐付け）を
@@ -225,7 +225,7 @@ export function CrossNoteEditor({
           type="text"
           value={note.title}
           onChange={(e) => updateNote({ title: e.target.value })}
-          placeholder="経験則のタイトル（例: 「動くものが2つ以上ある時の絶対ルール」）"
+          placeholder="型メモのタイトル（例: 「動くものが2つ以上ある時の絶対ルール」）"
           className="w-full text-base sm:text-lg font-black text-slate-900 bg-white border border-slate-200 rounded-lg px-3 py-1.5 focus:border-blue-600 focus:outline-none transition-colors placeholder:text-slate-300 shadow-2xs"
         />
 
@@ -271,7 +271,7 @@ export function CrossNoteEditor({
               </option>
             ))}
           </select>
-          <span className="text-[11px] font-bold text-slate-500">経験則ノート一覧で、このグループの見出しの下に並びます</span>
+          <span className="text-[11px] font-bold text-slate-500">型メモ一覧で、このグループの見出しの下に並びます</span>
         </div>
 
       </div>

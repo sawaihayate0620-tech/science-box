@@ -828,7 +828,7 @@ export default function NoteBodyAnnotations({
           problems={problems}
           folders={folders}
           tags={tags}
-          activeNoteTitle={`${note.title || '経験則ノート'}｜${(pickerBlock.headText || '').slice(0, 40)}`}
+          activeNoteTitle={`${note.title || '型メモ'}｜${(pickerBlock.headText || '').slice(0, 40)}`}
           relatedProblemIds={pickerLinks.map((l) => l.problemId)}
           onToggleProblemLink={(problemId) => toggleGroupProblem(pickerBlock, problemId)}
           onClearAllLinks={() => {

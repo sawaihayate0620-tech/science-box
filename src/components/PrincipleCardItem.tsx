@@ -173,7 +173,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
           type="button"
           id={`open-problem-btn-${item.problemId}`}
           onClick={() => onOpenProblem(item.problemId)}
-          className="text-[11px] sm:text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+          className="min-h-[44px] text-[11px] sm:text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 cursor-pointer active:scale-95"
         >
           <span>本問の解説を開く</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -191,7 +191,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
                 type="button"
                 data-testid={`principle-mastery-${item.problemId}`}
                 onClick={() => onCycleMasteryStatus(item.problemId)}
-                className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95 ${cfg.badgeClass}`}
+                className={`min-h-[44px] text-[11px] font-extrabold px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95 ${cfg.badgeClass}`}
                 title={`習得状況: ${cfg.label}（タップで「未挑戦 ➔ 出来なかった ➔ できた」を切り替え）`}
               >
                 <span className="font-mono font-black">{cfg.symbol}</span>
@@ -204,7 +204,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
               type="button"
               data-testid={`principle-own-review-${item.problemId}`}
               onClick={() => onRequestAddOwnReview(item.problemId)}
-              className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95 ${
+              className={`min-h-[44px] text-[11px] font-extrabold px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95 ${
                 isInOwnReview
                   ? 'border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
                   : 'border-indigo-300 bg-white text-indigo-600 hover:bg-indigo-50'
@@ -222,7 +222,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
                 setIsPrinciplesExpanded(true);
                 handleStartEdit();
               }}
-              className="text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="min-h-[44px] text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
               <Edit3 className="w-3 h-3" />
               <span>{item.insightMemo ? 'メモを編集' : 'メモを書く'}</span>
@@ -361,7 +361,7 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
                   <button
                     type="button"
                     onClick={handleStartEdit}
-                    className="text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100/70 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
+                    className="min-h-[44px] text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100/70 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
                     title="この問題の気づきメモを直接編集"
                   >
                     <Edit3 className="w-3 h-3" />
@@ -415,14 +415,14 @@ export const PrincipleCardItem = memo(function PrincipleCardItem({
                     <button
                       type="button"
                       onClick={handleCancelEdit}
-                      className="px-2.5 py-1 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                      className="min-h-[44px] px-2.5 py-1 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-bold rounded-lg transition-colors cursor-pointer"
                     >
                       キャンセル
                     </button>
                     <button
                       type="button"
                       onClick={handleSaveMemo}
-                      className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-lg shadow-2xs transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                      className="min-h-[44px] px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-lg shadow-2xs transition-all flex items-center gap-1 cursor-pointer active:scale-95"
                     >
                       <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>メモを保存</span>
