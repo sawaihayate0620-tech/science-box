@@ -903,6 +903,15 @@ export function selectSmallUnitsForReview(
         : unit.direction === 'forward' || unit.direction === 'reverse' ? [unit.direction]
         : [undefined];
       for (const direction of directions) {
+        // 卒業済み（分かったが4回連続。卒業承認で4回目が積まれる）は
+        // 直前期の期限上限で戻ってこないよう、今日の仕分けから外す（v34）
+        const history = relevantHistory(unit, direction);
+        let okStreakCount = 0;
+        for (let i = history.length - 1; i >= 0; i--) {
+          if (history[i].status !== 'ok') break;
+          okStreakCount++;
+        }
+        if (okStreakCount >= 4) continue;
         if (!isSmallUnitDue(unit, direction, now)) continue;
         entries.push({
           problemId: problem.id,
