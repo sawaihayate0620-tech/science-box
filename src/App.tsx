@@ -2131,7 +2131,7 @@ export default function App() {
         const target = curProblems.find((pr) => pr.id === proposal.problemId);
         if (!target) {
           agentInboxHook.setProposalStatus(proposal.id, 'error', {
-            errorReason: '素材が見つかりません',
+            errorReason: '問題が見つかりません',
           });
           return done();
         }
@@ -2336,8 +2336,8 @@ export default function App() {
           const nextTitle =
             problemsForSingleRef.current.find((p) => p.id === problemId)?.title || '選んだ問題';
           const ok = await confirmDialog({
-            title: '単問演習の問題を替えますか？',
-            message: `今は「${currentTitle}」で単問演習中です。「${nextTitle}」に替えると、今のタイマーとこの端末の手書きは消えます。取り込み済みの単問の記録は残ります。`,
+            title: '1問演習の問題を替えますか？',
+            message: `今は「${currentTitle}」で1問演習中です。「${nextTitle}」に替えると、今のタイマーとこの端末の手書きは消えます。取り込み済みの1問の記録は残ります。`,
             confirmText: '替える',
             cancelText: 'やめる',
             danger: true,
@@ -4398,9 +4398,9 @@ export default function App() {
                     onClick={() => { setVisitedExerciseSingle(true); setExerciseMode('single'); }}
                     className={`relative px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
                   >
-                    単問演習
+                    1問演習
                     {exerciseMode !== 'single' && !!loadActiveSingleExerciseSession() && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-violet-600 border-2 border-white" aria-label="単問演習進行中" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-violet-600 border-2 border-white" aria-label="1問演習進行中" />
                     )}
                   </button>
                 </div>
@@ -5043,10 +5043,10 @@ export default function App() {
                           data-testid="active-problem-single-exercise-btn"
                           onClick={() => void handleStartSingleExercise(activeProblem.id)}
                           className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-white bg-violet-600 hover:bg-violet-700 border-violet-600"
-                          title="この問題で単問演習を始める（答案まで・20分、タイマーは自動では始まりません）"
+                          title="この問題で1問演習を始める（答案まで・20分、タイマーは自動では始まりません）"
                         >
                           <Zap className="w-4 h-4 text-white" />
-                          <span>単問演習</span>
+                          <span>1問演習</span>
                         </button>
 
                         {/* Next Action Button (「次にどうする？」窓を開く。旧「復習に入れる」の後継) */}
@@ -5056,7 +5056,7 @@ export default function App() {
                           data-testid="active-problem-own-review-btn"
                           onClick={() => handleAddToOwnReview(activeProblem)}
                           className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-white bg-indigo-600 hover:bg-indigo-700 border-indigo-600"
-                          title="この問題を次にどうするか決める（今すぐ単問演習／メモ・本番・単問の予約ボックス／復習ボックス／そのまま）"
+                          title="この問題を次にどうするか決める（今すぐ1問演習／設計図・本番・1問の予約ボックス／復習ボックス／そのまま）"
                         >
                           <ListPlus className="w-4 h-4 text-white" />
                           <span><NextActionLabel problemId={activeProblem.id} /></span>
