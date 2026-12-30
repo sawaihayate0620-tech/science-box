@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { MathProblem, ChatMessage, CrossProblemNote, ProblemFolder, TriggerCard, SolutionTheme, CorrectionRecord } from '../types';
 import { normalizeProblemFolderIds } from '../lib/folderUtils';
+import { sanitizeSmallUnits } from '../lib/smallUnits';
 import { DEFAULT_BOTTOM_BAR_TABS, DEFAULT_HIDDEN_TABS, DEFAULT_TAB_ORDER, MAX_BOTTOM_BAR_TABS, PINNED_TAB_ID, TAB_LABELS } from '../lib/tabOrder';
 import { loadQuickKeywords, saveQuickKeywords, DEFAULT_QUICK_KEYWORDS } from '../lib/quizUtils';
 import { parseProblemFields, serializeProblemFields } from '../lib/tagUtils';
@@ -358,6 +359,7 @@ export function parseImportJsonString(text: string): BackupDataFormat {
       masteryStatus: (item.masteryStatus === 'mastered' || item.masteryStatus === 'failed' || item.masteryStatus === 'unattempted')
         ? item.masteryStatus
         : (item.isWeak ? 'failed' : 'unattempted'),
+      smallUnits: sanitizeSmallUnits(item.smallUnits, String(item.id || '')),
       ...normalizeProblemFolderIds(item.folderIds, item.folderId),
     };
   });
