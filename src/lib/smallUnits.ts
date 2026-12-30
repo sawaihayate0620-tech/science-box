@@ -1,4 +1,4 @@
-import type { SmallUnit, SmallUnitStatus } from '../types';
+import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 
 export function createSmallUnit(parentProblemId: string, prompt: string, answer: string, trap: string): SmallUnit {
   const now = new Date().toISOString();
@@ -55,4 +55,44 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       ...(u.deletedAt ? { deletedAt: String(u.deletedAt) } : {}),
     }));
   return units.length ? units : undefined;
+}
+
+export interface SmallUnitReviewEntry {
+  problemId: string;
+  unit: SmallUnit;
+}
+
+const REVIEW_STATUS_ORDER: Partial<Record<SmallUnitStatus, number>> = {
+  impossible: 0,
+  vague: 1,
+  unseen: 2,
+};
+
+/**
+ * 「今日の復習」先頭に出す小さい単位の選出（純関数）。
+ * 期限・間隔・自己評価は持たない。status だけで並べる:
+ * impossible → vague → unseen（ok は出さない）、同 status 内は
+ * updatedAt の古い順。既定の上限は10件。
+ */
+export function selectSmallUnitsForReview(
+  problems: readonly Pick<MathProblem, 'id' | 'smallUnits'>[],
+  limit = 10
+): SmallUnitReviewEntry[] {
+  const entries: SmallUnitReviewEntry[] = [];
+  for (const problem of problems) {
+    for (const unit of visibleSmallUnits(problem.smallUnits)) {
+      if (REVIEW_STATUS_ORDER[unit.status] === undefined) continue;
+      entries.push({ problemId: problem.id, unit });
+    }
+  }
+  entries.sort((a, b) => {
+    const byStatus = REVIEW_STATUS_ORDER[a.unit.status]! - REVIEW_STATUS_ORDER[b.unit.status]!;
+    if (byStatus !== 0) return byStatus;
+    const byUpdated = (a.unit.updatedAt || '').localeCompare(b.unit.updatedAt || '');
+    if (byUpdated !== 0) return byUpdated;
+    const byCreated = (a.unit.createdAt || '').localeCompare(b.unit.createdAt || '');
+    if (byCreated !== 0) return byCreated;
+    return a.unit.id.localeCompare(b.unit.id);
+  });
+  return entries.slice(0, Math.max(0, limit));
 }
