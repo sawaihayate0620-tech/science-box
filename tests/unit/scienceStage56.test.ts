@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 56 old names and small controls', () => {
-  it('版番号は56', () => expect(APP_VERSION).toBe(57));
+  it('版番号は56', () => expect(APP_VERSION).toBe(58));
 
   it('手順メモと型メモの表示旧称をそろえた', () => {
     const dict = source('src/components/SolutionDictionaryTab.tsx');
