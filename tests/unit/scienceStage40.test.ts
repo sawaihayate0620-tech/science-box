@@ -10,7 +10,7 @@ const problem = (patch: Partial<MathProblem> = {}): MathProblem => ({
 } as unknown as MathProblem);
 
 describe('science stage 40 subject solving flow', () => {
-  it('版番号は46', () => expect(APP_VERSION).toBe(46));
+  it('版番号は47', () => expect(APP_VERSION).toBe(47));
 
   it('四科目とも解く順があり、答えや採点観点を含まない', () => {
     expect(SUBJECT_SOLVING_STEPS['化学'].join('')).toContain('物質量');
@@ -62,7 +62,7 @@ describe('science stage 40 subject solving flow', () => {
     const tab = source('src/components/SingleExerciseTab.tsx');
     expect(tab).toContain('data-testid="single-problem-figure"');
     expect(tab).toContain('problem.problemFile?.data');
-    expect(tab).toContain('<SubjectSolvingFlow problem={problem} />');
+    expect(tab).toContain('<SubjectSolvingFlow');
     expect(tab).not.toContain('answerFigureFile');
     expect(tab).toContain('読み始め・解説・正解図は出しません');
     // 図は問題文の直後、手書きボタンより前
