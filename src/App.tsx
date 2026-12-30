@@ -1829,6 +1829,36 @@ export default function App() {
     }));
   }, [agentInboxHook]);
 
+  // 地学で同じ軸の罠を2回踏んだら、罠だけの単位候補として候補箱へ（承認するまで本登録しない）
+  const handleProposeAxisTrapUnits = useCallback((problem: MathProblem, traps: { trap: string; count: number }[]) => {
+    const now = new Date().toISOString();
+    const hash = (text: string) => {
+      let h = 0;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+      return Math.abs(h).toString(36);
+    };
+    agentInboxHook.addProposals(traps.map(({ trap, count }) => {
+      const unitPrompt = `軸・凡例の罠だけ確認：${trap}`;
+      return {
+        id: `small-unit-earth-axis-trap-${problem.id}-${hash(trap)}`,
+        kind: 'small-unit' as const,
+        proposer: '読み始めピンの履歴',
+        createdAt: now,
+        status: 'pending' as const,
+        reason: `同じ軸の罠を${count}回踏んだ`,
+        problemId: problem.id,
+        problemTitle: problem.title,
+        unitSubject: '地学' as const,
+        unitKind: 'axis-trap' as const,
+        unitPrompt,
+        unitAnswer: trap,
+        unitTrap: trap,
+        unitSubjectPayload: { subject: '地学' as const, axisTrap: trap },
+        unitFingerprint: smallUnitProposalFingerprint({ problemId: problem.id, unitPrompt, unitAnswer: trap }),
+      };
+    }));
+  }, [agentInboxHook]);
+
   // エージェント提案の承認（v368〜）: 種類ごとに既存の反映経路へ渡す。
   // 解説は取り込み計画、ノートはノート提案の取り込み、講評・ミス記録は
   // 巡回ドキュメントへの追加、問題削除（v369〜）は通常の削除
@@ -4075,6 +4105,7 @@ export default function App() {
                     problems={problems}
                     viewSignal={reviewViewSignal}
                     onUpdateProblemSmallUnits={handleUpdateProblemSmallUnits}
+                    onProposeAxisTrapUnits={handleProposeAxisTrapUnits}
                     recommendations={musePatrolHook.doc?.recommendations ?? []}
                     recommendationsUpdatedAt={musePatrolHook.doc?.recommendationsUpdatedAt ?? null}
                     topicRecommendations={musePatrolHook.doc?.topicRecommendations ?? []}

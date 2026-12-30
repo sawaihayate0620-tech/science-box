@@ -99,9 +99,9 @@ export type SmallUnitDirection = 'forward' | 'reverse' | 'both';
  * 定義・問い文は lib/smallUnits.ts。
  */
 export type SmallUnitKind =
-  | 'reaction' | 'calculation'
+  | 'reaction' | 'calculation' | 'separation' | 'apparatus' | 'graph-reading'
   | 'part' | 'experiment' | 'discourse'
-  | 'modeling' | 'law-condition'
+  | 'modeling' | 'law-condition' | 'physics-calculation'
   | 'reading-start' | 'axis-trap';
 
 /** 図の隠す場所（相対座標0-1）。素材の項目として保存・同期に乗る。 */
@@ -153,6 +153,11 @@ export interface SubjectPayload {
   product?: string;       // 生成物
   procedure?: string;     // 計算手順（計算単位の裏）
   verification?: string;  // 検算（計算単位の裏）
+  reagent?: string;       // 系統分離の試薬（1分岐=1単位）
+  precipitate?: string;   // 沈殿（系統分離の分岐先）
+  colorChange?: string;   // 色変化（系統分離の分岐先）
+  apparatusPart?: string; // 装置図の部位名（隠す場所で切る）
+  graphPoint?: string;    // グラフの読み取り点（終点・半中和点など）
   // 生物
   part?: string;          // 部位
   control?: string;       // 対照
@@ -169,6 +174,8 @@ export interface SubjectPayload {
   law?: string;           // 法則
   applicability?: string; // 適用条件
   breakdownScene?: string; // 法則条件が崩れる場面（物理単位の裏）
+  whiteDiagramType?: string; // 白図の型（波／回路／力学）
+  dimensionCheck?: string;   // 単位と次元の検算（物理計算単位の裏に固定）
   figure?: string;        // 図
   // 地学
   chart?: string;         // 図表
@@ -180,6 +187,8 @@ export interface SubjectPayload {
 
 /** 親（問題）にぶら下がる小さい単位。保存・同期は親問題の項目として既存経路に乗る。 */
 export interface ReadingStartPin { x: number; y: number }
+/** 読み始めピンの履歴1件（移した跡を消さない。v22） */
+export interface ReadingStartPinHistoryEntry extends ReadingStartPin { at: string }
 
 export interface SmallUnit {
   id: string;
@@ -195,6 +204,8 @@ export interface SmallUnit {
   subjectPayload?: SubjectPayload;
   /** 地学の読み始めピン（相対座標0-1。任意。旧単位には無い） */
   readingStartPin?: ReadingStartPin;
+  /** 読み始めピンを置いた・移した履歴（旧単位には無い） */
+  readingStartPinHistory?: ReadingStartPinHistoryEntry[];
   /** 仕分け履歴（v16）。無い旧単位は status と updatedAt から期限を引く */
   reviewHistory?: SmallUnitReviewHistoryEntry[];
   /** 取り消した履歴ID（同期合体で取り消しが復活しないための印） */
@@ -217,6 +228,10 @@ export interface DiscourseSubmission {
   submittedAt: string;
   /** 言えなかった・落とした論述キーワード（因果を含む短い句） */
   missedKeywords?: string[];
+  /** 再提出の元になった提出ID（前の答案は消さずに残す。v22） */
+  resubmissionOf?: string;
+  /** 再提出で伏せたキーワード（落とした語だけ） */
+  maskedKeywords?: string[];
   /** AIフィードバック（本人の答案へのコメント。候補箱とは別） */
   aiFeedback?: string;
   feedbackAt?: string;
