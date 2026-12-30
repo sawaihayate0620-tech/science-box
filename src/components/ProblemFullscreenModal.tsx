@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { MathProblem, FigureMask, FigurePin, FigureStroke } from '../types';
 import { extractEffectiveProblemText } from '../lib/problemUtils';
+import { problemFigurePins } from '../lib/problemLoopExtras';
 import { RenderMarkdown } from '../lib/math';
 import FigureMaskImage from './FigureMaskImage';
 
@@ -450,7 +451,7 @@ export default function ProblemFullscreenModal({
                 <FigureMaskImage
                   problemId={problem.id}
                   masks={problem.figureMasks}
-                  pins={problem.figurePins}
+                  pins={problemFigurePins(problem.figurePins)}
                   strokes={problem.figureStrokes}
                   overlaySrc={problem.answerFigureFile?.data || undefined}
                   overlayAlt={problem.answerFigureFile?.name || '正解図'}

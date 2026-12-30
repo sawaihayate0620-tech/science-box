@@ -8,6 +8,7 @@ import {
   earthFailedStep, earthReadingChain, effectiveRequiredPieces, repeatedMissedRequiredPieces,
   setSmallUnitStatus, smallUnitKindDef, smallUnitQuestion, undoSmallUnitSort,
 } from '../lib/smallUnits';
+import { finalCompressionSheet, graduationCandidates, problemFigurePins, wholeRedoProposals } from '../lib/problemLoopExtras';
 import { SubjectPayloadView } from './SubjectPayloadFields';
 import type { MistakeRecord } from '../lib/mistakeRecords';
 import type { SelectedMistake } from '../lib/selectedMistakes';
@@ -332,6 +333,42 @@ export default function ReviewTab({
   const [missedPiecesByEntry, setMissedPiecesByEntry] = useState<Record<string, string[]>>({});
   const [previousShownByEntry, setPreviousShownByEntry] = useState<Record<string, boolean>>({});
   const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string; direction?: 'forward' | 'reverse'; status?: SmallUnitStatus; problemTitle?: string } | null>(null);
+
+
+  // v34: 全体を解き直す提案・卒業候補・直前圧縮。どれも保存項目を増やさず、
+  // 承認した時だけ既存の復習リスト／仕分け履歴へ入る。却下はこの画面の間だけ隠す。
+  const [dismissedRedoIds, setDismissedRedoIds] = useState<Set<string>>(new Set());
+  const [dismissedGraduationIds, setDismissedGraduationIds] = useState<Set<string>>(new Set());
+  const [compressionCopied, setCompressionCopied] = useState(false);
+  const mistakeCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    const add = (id?: string) => { if (id) map.set(id, (map.get(id) || 0) + 1); };
+    mistakeRecords.forEach((r) => add(r.problemId));
+    selectedMistakes.forEach((r) => add(r.problemId));
+    stuckMemos.forEach((r) => add(r.problemId));
+    return map;
+  }, [mistakeRecords, selectedMistakes, stuckMemos]);
+  const redoProposals = useMemo(
+    () => wholeRedoProposals(problems, { mistakeCounts, excludeProblemIds: todayProblemIds })
+      .filter((x) => !dismissedRedoIds.has(x.problem.id)),
+    [problems, mistakeCounts, todayProblemIds, dismissedRedoIds],
+  );
+  const graduation = useMemo(
+    () => graduationCandidates(problems).filter((x) => !dismissedGraduationIds.has(x.unit.id)),
+    [problems, dismissedGraduationIds],
+  );
+  const compressionSheet = useMemo(() => {
+    const lines = new Map<string, string[]>();
+    const push = (id: string | undefined, text: string) => {
+      if (!id || !text.trim()) return;
+      lines.set(id, [...(lines.get(id) || []), text]);
+    };
+    mistakeRecords.forEach((r) => push(r.problemId,
+      [r.subquestionLabel, r.scene, r.droppingWay, r.whatWrong].filter(Boolean).join(' / ')));
+    selectedMistakes.forEach((r) => push(r.problemId, r.comment || r.quoteText));
+    stuckMemos.forEach((r) => push(r.problemId, r.text));
+    return finalCompressionSheet(problems, { todayProblemIds, mistakeLinesByProblem: lines });
+  }, [problems, todayProblemIds, mistakeRecords, selectedMistakes, stuckMemos]);
 
   const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus, direction?: 'forward' | 'reverse', entryKey?: string) => {
     const problem = problemById.get(problemId);
@@ -676,6 +713,89 @@ export default function ReviewTab({
               )}
             </div>
 
+
+            {/* 元の問題全体を解き直す提案（v34）: 部分の単位が集まった問題だけ最大3件。
+                承認は自分の復習リストへ入れるだけ。今日のおすすめより下に置く。 */}
+            {redoProposals.length > 0 && onAddOwnReviewDirect && (
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-whole-redo">
+                <h3 className="font-extrabold text-slate-900 text-sm">元の問題全体を解き直す提案</h3>
+                {redoProposals.map(({ problem, reason }) => (
+                  <div key={problem.id} className="space-y-1" data-testid={`review-whole-redo-${problem.id}`}>
+                    <button type="button" onClick={() => onOpenProblem(problem.id)}
+                      className="font-bold text-slate-900 text-sm text-left underline decoration-slate-300 underline-offset-2">
+                      {problem.title || '無題の問題'}
+                    </button>
+                    <p className="text-xs text-slate-600">{reason}</p>
+                    <div className="flex gap-2">
+                      <button type="button"
+                        onClick={() => onAddOwnReviewDirect(problem, `全体を解き直す: ${reason}`)}
+                        className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-black cursor-pointer active:scale-95"
+                        data-testid={`review-whole-redo-approve-${problem.id}`}>
+                        承認して復習リストへ
+                      </button>
+                      <button type="button"
+                        onClick={() => setDismissedRedoIds((prev) => new Set(prev).add(problem.id))}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95">
+                        今回は出さない
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 卒業承認と直前圧縮（v34）: どちらも畳んで置き、開いた時だけ判断する */}
+            {(graduation.length > 0 || compressionSheet) && (
+              <details className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4" data-testid="review-graduation-compression">
+                <summary className="cursor-pointer text-sm font-extrabold text-slate-700">
+                  補助：卒業承認{graduation.length ? `（${graduation.length}件）` : ''}・直前圧縮
+                </summary>
+                <div className="mt-3 space-y-4">
+                  {graduation.length > 0 && (
+                    <div className="space-y-3" data-testid="review-graduation">
+                      <p className="text-xs text-slate-500">「分かった」が3回続いた単位。承認すると今日の仕分けから外れる。</p>
+                      {graduation.map(({ problem, unit, streak }) => (
+                        <div key={unit.id} className="space-y-1" data-testid={`review-graduation-${unit.id}`}>
+                          <p className="text-sm font-bold text-slate-900">{unit.prompt}</p>
+                          <p className="text-xs text-slate-500">{problem.title}・分かった{streak}回連続</p>
+                          <div className="flex gap-2">
+                            <button type="button" disabled={!onUpdateProblemSmallUnits}
+                              onClick={() => onUpdateProblemSmallUnits?.(problem.id, setSmallUnitStatus(problem.smallUnits, unit.id, 'ok'))}
+                              className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40"
+                              data-testid={`review-graduation-approve-${unit.id}`}>
+                              卒業させる
+                            </button>
+                            <button type="button"
+                              onClick={() => setDismissedGraduationIds((prev) => new Set(prev).add(unit.id))}
+                              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95">
+                              まだ回す
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {compressionSheet && (
+                    <div className="space-y-2" data-testid="review-final-compression">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="text-sm font-extrabold text-slate-900">直前圧縮（今日解く問題だけ・最大30行）</h4>
+                        <button type="button"
+                          onClick={async () => {
+                            try { await navigator.clipboard.writeText(compressionSheet); setCompressionCopied(true); }
+                            catch { setCompressionCopied(false); }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-black cursor-pointer active:scale-95"
+                          data-testid="review-final-compression-copy">
+                          {compressionCopied ? 'コピーした' : 'コピーする'}
+                        </button>
+                      </div>
+                      <pre className="whitespace-pre-wrap rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs leading-relaxed text-slate-700">{compressionSheet}</pre>
+                    </div>
+                  )}
+                </div>
+              </details>
+            )}
+
             {/* 巡回の復習トピック */}
             {(topicRecommendations.length > 0 || topicHistoryGroups.length > 0) && (
               <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-topics">
@@ -936,7 +1056,7 @@ export default function ReviewTab({
                                   src={parent.problemFile.data}
                                   alt={parent.problemFile.name || '白図'}
                                   masks={parent.figureMasks}
-                                  pins={parent.figurePins}
+                                  pins={problemFigurePins(parent.figurePins)}
                                   strokes={parent.figureStrokes}
                                   overlaySrc={parent.answerFigureFile?.data || undefined}
                                   overlayAlt={parent.answerFigureFile?.name || '正解図'}

@@ -39,6 +39,12 @@ interface Props {
    * 畳んでいる間も隠す場所のめくりとピンの表示はそのまま使える。
    */
   foldTools?: boolean;
+  /**
+   * 答案写真用（v34）: 詰まった所のピンだけを置ける。隠す・白図・正解図は出さず、
+   * 旧・端末内保存の移行もしない（問題の図側の移行を横取りしないため）。
+   * ピンのIDは answerpin_ 接頭辞で、問題の図のピンと表示を分ける。
+   */
+  pinOnly?: boolean;
 }
 
 type Mode = 'view' | 'mask' | 'pin' | 'pen';
@@ -54,7 +60,7 @@ const strokeHex = (c?: FigureStroke['color']) =>
 export default function FigureMaskImage({
   problemId, src, alt, masks: masksProp, pins: pinsProp, strokes: strokesProp,
   overlaySrc, overlayAlt, onChangeAnnotations, onOpenLightbox, strokePersistence = 'saved',
-  foldTools = false,
+  foldTools = false, pinOnly = false,
 }: Props) {
   const masks = visibleFigureMasks(masksProp);
   const pins = visibleFigurePins(pinsProp);
@@ -80,7 +86,7 @@ export default function FigureMaskImage({
 
   // 旧・端末内保存の移行: 素材側が空で旧保存があれば1回だけ移して旧保存を消す
   useEffect(() => {
-    if (!onChangeAnnotations || migratedRef.current === problemId) return;
+    if (pinOnly || !onChangeAnnotations || migratedRef.current === problemId) return;
     if ((masksProp?.length || 0) > 0) { migratedRef.current = problemId; return; }
     const legacy = loadLegacyFigureMasks(problemId);
     migratedRef.current = problemId;
@@ -154,9 +160,9 @@ export default function FigureMaskImage({
     if (mode === 'pin') {
       const now = new Date().toISOString();
       const pin: FigurePin = {
-        id: `pin_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        id: `${pinOnly ? 'answerpin' : 'pin'}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         x: p.x, y: p.y,
-        label: pinLabel.trim() || '注目点',
+        label: pinLabel.trim() || (pinOnly ? '詰まった所' : '注目点'),
         note: pinNote.trim(),
         createdAt: now, updatedAt: now,
       };
@@ -395,10 +401,10 @@ export default function FigureMaskImage({
       {toolsOpen && mode === 'pin' && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input value={pinLabel} onChange={(e) => setPinLabel(e.target.value)}
-            placeholder="注目点（例: 折れ曲がり点）"
+            placeholder={pinOnly ? '詰まった所（例: 条件の切り替え）' : '注目点（例: 折れ曲がり点）'}
             className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           <input value={pinNote} onChange={(e) => setPinNote(e.target.value)}
-            placeholder="読み取り手順1行"
+            placeholder={pinOnly ? '何で詰まったか1行' : '読み取り手順1行'}
             className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         </div>
       )}
@@ -414,13 +420,17 @@ export default function FigureMaskImage({
       )}
       {toolsOpen && (
       <div className="mt-3 flex items-center justify-center gap-2 flex-wrap" data-testid="figure-tools">
+        {!pinOnly && (
         <button type="button" onClick={() => setMode(mode === 'mask' ? 'view' : 'mask')}
           className={mode === 'mask' ? btnActive : btnIdle}>
           {mode === 'mask' ? '図の上をなぞって隠す場所を置く（×で消せる）' : '隠す場所を足す'}
         </button>
+        )}
         <button type="button" onClick={() => setMode(mode === 'pin' ? 'view' : 'pin')}
           className={mode === 'pin' ? btnActive : btnIdle}>
-          {mode === 'pin' ? '図をタップしてピンを刺す' : 'ピンを刺す'}
+          {mode === 'pin'
+            ? (pinOnly ? '答案写真をタップして詰まった所にピンを刺す' : '図をタップしてピンを刺す')
+            : (pinOnly ? '詰まった所にピンを刺す' : 'ピンを刺す')}
         </button>
         {masks.length > 0 && (
           <>
@@ -430,11 +440,13 @@ export default function FigureMaskImage({
           </>
         )}
         {pins.length > 0 && <span className="text-xs text-slate-500 font-bold">ピン {pins.length}</span>}
+        {!pinOnly && (
         <button type="button" aria-pressed={mode === 'pen'} data-testid="figure-pen-toggle"
           onClick={() => setMode(mode === 'pen' ? 'view' : 'pen')}
           className={mode === 'pen' ? btnActive : btnIdle}>
           {mode === 'pen' ? 'ペンで描く（指はスクロール）' : '白図に描く'}
         </button>
+        )}
         {mode === 'pen' && (
           <>
             {STROKE_COLORS.map((c) => (
