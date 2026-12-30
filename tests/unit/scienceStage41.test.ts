@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 41 main route sticking points', () => {
-  it('版番号は48', () => expect(APP_VERSION).toBe(48));
+  it('版番号は49', () => expect(APP_VERSION).toBe(49));
 
   it('問題詳細は解説の直後でミスを残せ、上まで戻らなくてよい', () => {
     const app = source('src/App.tsx');

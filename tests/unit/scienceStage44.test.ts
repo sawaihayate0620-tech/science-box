@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 44 registration / intake / staged explanation / mistake draft', () => {
-  it('版番号は48', () => expect(APP_VERSION).toBe(48));
+  it('版番号は49', () => expect(APP_VERSION).toBe(49));
 
   it('「設定なしで問題を入れる」は新規問題登録を開く（上へ戻るだけではない）', () => {
     const app = source('src/App.tsx');

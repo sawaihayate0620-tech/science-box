@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 43 old math wording / auxiliary front', () => {
-  it('版番号は48', () => expect(APP_VERSION).toBe(48));
+  it('版番号は49', () => expect(APP_VERSION).toBe(49));
 
   it('演習の入口は設計図演習・1問演習でそろい、旧称が前面に無い', () => {
     const app = source('src/App.tsx');
@@ -38,8 +38,8 @@ describe('science stage 43 old math wording / auxiliary front', () => {
     expect(trigger).not.toContain('初手トリガー単語帳');
     expect(trigger).not.toContain('変域');
     expect(trigger).not.toContain('等号成立条件');
-    // 貼り付け取り込みの旧見出しは保存形式として残す
-    expect(trigger).toContain('### 💎 初手・鉄則（まず〜せよ）');
+    // 貼り付け取り込みの見出しは新しい形。旧見出しの読み戻しは stage49 で確認
+    expect(trigger).toContain('### 💎 読み始め・手順（まず〜せよ）');
     const editor = source('src/components/CrossNoteEditor.tsx');
     expect(editor).not.toContain('変域');
     expect(editor).toContain('対照との差を見ずに結論を言うな');

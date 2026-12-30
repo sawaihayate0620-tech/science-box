@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 48 patrol candidate today mistake', () => {
-  it('版番号は48', () => expect(APP_VERSION).toBe(48));
+  it('版番号は49', () => expect(APP_VERSION).toBe(49));
 
   it('候補箱で取り込めない提案は判断できる提案の後ろへ回る', () => {
     const inbox = source('src/components/AgentProposalInbox.tsx');
