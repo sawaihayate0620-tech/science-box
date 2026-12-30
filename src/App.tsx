@@ -238,6 +238,8 @@ import ProblemFullscreenModal from './components/ProblemFullscreenModal';
 import RandomQuizConfigModal from './components/RandomQuizConfigModal';
 import InsightMemoSection from './components/InsightMemoSection';
 import SmallUnitsSection from './components/SmallUnitsSection';
+import { SubjectPayloadView } from './components/SubjectPayloadFields';
+import { selectSmallUnitsForReview } from './lib/smallUnits';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
 import SelectedMistakesSection from './components/SelectedMistakesSection';
 import { useGistSync } from './hooks/useGistSync';
@@ -2283,6 +2285,8 @@ export default function App() {
   // 「今日の復習」: 作り替え後は巡回のおすすめが中心（ホームのカードと
   // タブのバッジは、おすすめの件数を出す）。機械キューは使わない。
   const recommendationCount = musePatrolHook.doc?.recommendations.length ?? 0;
+  // 小さい単位の件数（ホームには件数だけ。選出は復習タブと同じ純関数）
+  const smallUnitReviewCount = selectSmallUnitsForReview(problems).length;
 
   // 「前回の問題」: 問題解説タブで表示していた問題を端末内に覚えておき、
   // ホームから1タップで戻れるようにする（v59 で開いたら必ずホームになった
@@ -3493,6 +3497,7 @@ export default function App() {
     problemText: string;
     folderId?: string | null;
     folderIds?: string[];
+    subjectPayload?: import('./types').SubjectPayload;
   }) => {
     handleSaveProblemEdit(data);
     setIsEditingProblem(false);
@@ -3537,6 +3542,7 @@ export default function App() {
               {() => (
                 <HomeTab
                   recommendationCount={recommendationCount}
+                  smallUnitReviewCount={smallUnitReviewCount}
                   problemCount={problems.length}
                   myRulesCount={crossNotes.filter((n) => n.isPinned).length}
                   crossNotesCount={crossNotes.filter((n) => !n.isPinned).length}
@@ -3920,6 +3926,7 @@ export default function App() {
                 <Suspense fallback={<TabLoadingFallback />}>
                   <ReviewTab
                     problems={problems}
+                    onUpdateProblemSmallUnits={handleUpdateProblemSmallUnits}
                     recommendations={musePatrolHook.doc?.recommendations ?? []}
                     recommendationsUpdatedAt={musePatrolHook.doc?.recommendationsUpdatedAt ?? null}
                     topicRecommendations={musePatrolHook.doc?.topicRecommendations ?? []}
@@ -5221,6 +5228,7 @@ export default function App() {
                   }}
                 />
 
+                <SubjectPayloadView payload={activeProblem.subjectPayload} className="rounded-2xl border border-slate-200 bg-white p-4 empty:hidden" />
                 <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
 
                 {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
