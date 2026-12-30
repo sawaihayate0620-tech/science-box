@@ -4,10 +4,11 @@
  */
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { MathProblem, ChatMessage, FilePayload, CrossProblemNote, ProblemFolder, MasteryStatus, ReviewState, DecisionRefinement, SimilarRefinement, SmallUnit } from '../types';
+import { MathProblem, ChatMessage, FilePayload, CrossProblemNote, ProblemFolder, MasteryStatus, ReviewState, DecisionRefinement, SimilarRefinement, SmallUnit, SubjectPayload, FigureMask, FigurePin } from '../types';
 import { persistProblemsMaster, loadProblemsMaster } from '../lib/storage';
 import { notifySaveFailure, clearSaveFailure } from '../lib/saveNotice';
 import { stampProblemMarks, PROBLEM_MARK_FIELDS } from '../lib/problemMarks';
+import { sanitizeSubjectPayload, subjectPayloadEquals } from '../lib/subjectPayload';
 
 /**
  * 問題データを保存し、失敗したら画面通知（再試行つき）につなぐ（A1）。
@@ -433,6 +434,7 @@ export function useProblems({
     problemText: string;
     folderId?: string | null;
     folderIds?: string[];
+    subjectPayload?: SubjectPayload;
   }) => {
     const curActiveId = activeProblemIdRef.current;
     if (!curActiveId) return;
@@ -452,7 +454,11 @@ export function useProblems({
       (target.folderIds || []).length === newFolderIds.length &&
       (target.folderIds || []).every((fid, idx) => fid === newFolderIds[idx]);
 
+    const newSubjectPayload = sanitizeSubjectPayload(data.subjectPayload);
+    const subjectPayloadChanged = !subjectPayloadEquals(target.subjectPayload, newSubjectPayload);
+
     const isChanged =
+      subjectPayloadChanged ||
       target.title !== newTitle ||
       target.university !== newUniversity ||
       target.field !== newField ||
@@ -464,6 +470,7 @@ export function useProblems({
 
     const now = new Date().toISOString();
     const bodyChanged =
+      subjectPayloadChanged ||
       target.title !== newTitle ||
       target.university !== newUniversity ||
       target.field !== newField ||
@@ -479,6 +486,9 @@ export function useProblems({
           problemText: newProblemText,
           folderId: newFolderId,
           folderIds: newFolderIds,
+          subjectPayload: newSubjectPayload,
+          // 変わった時だけ進める。全消しもこの時刻で同期先へ伝わる
+          subjectPayloadUpdatedAt: subjectPayloadChanged ? now : p.subjectPayloadUpdatedAt,
           // フォルダだけの変更では問題の updatedAt を進めない（v237）
           updatedAt: bodyChanged ? now : p.updatedAt,
         };
@@ -860,6 +870,18 @@ export function useProblems({
     });
   }, []);
 
+  const handleUpdateProblemFigureAnnotations = useCallback((id: string, figureMasks: FigureMask[], figurePins: FigurePin[]) => {
+    setProblems((prevProblems) => {
+      if (!prevProblems.some((p) => p.id === id)) return prevProblems;
+      const now = new Date().toISOString();
+      const updated = prevProblems.map((p) => p.id === id ? { ...p, figureMasks, figurePins, updatedAt: now } : p);
+      problemsRef.current = updated;
+      lastPersistedRef.current = updated;
+      persistProblemsWithNotice(updated);
+      return updated;
+    });
+  }, []);
+
   const handleCycleMasteryStatus = useCallback((id: string) => {
     setProblems((prevProblems) => {
       const target = prevProblems.find((p) => p.id === id);
@@ -1200,6 +1222,7 @@ export function useProblems({
     handleUpdateProblemDecision,
     handleUpdateProblemSimilar,
     handleUpdateProblemSmallUnits,
+    handleUpdateProblemFigureAnnotations,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
