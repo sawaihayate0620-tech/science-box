@@ -6,7 +6,7 @@ import { SUBJECT_ANSWER_CHECKS, SUBJECT_MISTAKE_HINTS, subjectOfProblem } from '
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('v30 problem loop', () => {
-  it('version is 32', () => { expect(APP_VERSION).toBe(32); });
+  it('version is 33', () => { expect(APP_VERSION).toBe(33); });
 
   it('subject answer checks and mistake hints are not forced into one form', () => {
     expect(SUBJECT_ANSWER_CHECKS['化学']).toContain('物質量');
