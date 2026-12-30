@@ -25,6 +25,7 @@ import { mergeCorrectionRecords, getCorrectionMediaFileName } from './correction
 import { mergeStuckEvents, sanitizeStuckEvents, type StuckEvent } from './stuckEvents';
 import { mergeMistakeRecords, sanitizeMistakeRecords, type MistakeRecord } from './mistakeRecords';
 import { mergeSelectedMistakes, sanitizeSelectedMistakes, type SelectedMistake } from './selectedMistakes';
+import { mergeSmallUnits } from './smallUnits';
 import { mergeSideMemos, sanitizeSideMemos, type SideMemo } from './sideMemos';
 import {
   mergeNoteComments,
@@ -3077,6 +3078,7 @@ export function mergeProblem(
       mergedChat.length > 0 || base.chatHistory || other.chatHistory
         ? mergedChat
         : base.chatHistory,
+    smallUnits: mergeSmallUnits(local.smallUnits, cloud.smallUnits),
   };
 }
 
