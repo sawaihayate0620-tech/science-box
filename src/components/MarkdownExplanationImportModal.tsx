@@ -193,7 +193,7 @@ export function extractMetadataFromMarkdown(rawText: string): {
   }
 
   if (!result.tags || result.tags.length === 0) {
-    const tagMatch = rawText.match(/(?:^|\n)(?:【(?:分野|単元|タグ|数学単元)】|分野|単元|タグ|Field|Tags|Category)\s*[:：]\s*([^\n]+)/i);
+    const tagMatch = rawText.match(/(?:^|\n)(?:【(?:分野|単元|タグ|理科単元)】|分野|単元|タグ|Field|Tags|Category)\s*[:：]\s*([^\n]+)/i);
     if (tagMatch && tagMatch[1]) {
       result.tags = parseProblemFields(tagMatch[1]);
     }
@@ -637,7 +637,7 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
       ? (newProblemText || '（ここに問題文が入ります）')
       : (targetProblem ? (extractEffectiveProblemText(targetProblem) || targetProblem.problemText || '') : '');
     const effectiveField = mode === 'new'
-      ? (newTags.join(', ') || '微積分')
+      ? (newTags.join(', ') || '化学')
       : (targetProblem?.field || '');
     const effectiveUniv = mode === 'new' ? newUniversity : (targetProblem?.university || '北海道大学 理科');
 
@@ -1831,7 +1831,7 @@ export const MarkdownExplanationImportModal: React.FC<MarkdownExplanationImportM
 problem: 2024年 北海道大学 理系 第3問
 source: 北海道大学
 folder: 過去問演習
-tags: 微分・積分, 極限
+tags: 化学, 反応と計算
 ---
 
 ### 📚 1. 問題の再掲
@@ -2773,13 +2773,13 @@ tags: 微分・積分, 極限
 
 例：
 ### 📚 1. 問題の再掲
-nを3以上の整数とする...
+物質Aと物質Bが完全に反応した...
 
 ### 💡 2. 【本番戦略と突破口：合否を分ける初手の一歩】
-・「少なくとも1つの箱で一致する」余事象に着目し、包除原理を展開する...
+・「完全に反応した」から過不足と限界試薬を判定する...
 
 ### 🗣️ 3. 合格者の脳内実況
-「さて、これは完全順列の有名問題だな...」
+「さて、まず反応式の係数と物質量の対応を表に置こう...」
 
 ### 🔄 4. 【別解研究と1分検算ルーティン】
 ...
@@ -2788,7 +2788,7 @@ nを3以上の整数とする...
 ...
 
 ### 💎 6. 【一生モノの武器にする「抽象化メタ解法ルール」】
-・「少なくとも1つ」の条件が複数絡む場合は、迷わず包除原理を使え...`}
+・「完全に反応した」の条件があれば、迷わず過不足を判定せよ...`}
             className="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 focus:outline-hidden resize-none leading-relaxed overflow-y-auto"
             spellCheck={false}
           />

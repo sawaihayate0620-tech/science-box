@@ -679,7 +679,7 @@ export const BreakthroughPromptManagerModal: React.FC<BreakthroughPromptManagerM
                     value={draftMemo}
                     onChange={(e) => setDraftMemo(e.target.value)}
                     className="w-full px-3 py-1.5 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                    placeholder="例: 微積分・はさみうちの発動トリガーと言語化を強化、東大・京大型の初見難問対応"
+                    placeholder="例: 化学・物質量の発動トリガーと言語化を強化、北大型の初見問題対応"
                   />
                 </div>
               </div>

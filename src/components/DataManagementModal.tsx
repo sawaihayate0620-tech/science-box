@@ -675,7 +675,7 @@ export default function DataManagementModal({
     try {
       const now = new Date();
       const dateStr = formatLocalFileStamp(now);
-      const filename = `math_thinking_backup_${dateStr}.json`;
+      const filename = `science_box_backup_${dateStr}.json`;
 
       const backupPayload = buildBackupPayload({
         problems,
@@ -711,7 +711,7 @@ export default function DataManagementModal({
     try {
       const now = new Date();
       const dateStr = formatLocalFileStamp(now);
-      const filename = `math_thinking_lightweight_${dateStr}.json`;
+      const filename = `science_box_lightweight_${dateStr}.json`;
 
       const backupPayload = buildBackupPayload({
         problems,
@@ -1128,7 +1128,7 @@ export default function DataManagementModal({
                         setParseError(null);
                       }
                     }}
-                    placeholder={`{\n  "title": "2024年 東大第1問",\n  "university": "東京大学",\n  "field": ["微積分"],\n  "problemText": "$x > 0$ に対し...",\n  "analysisResult": "### 1. 突破口・初手の着眼点..."\n}`}
+                    placeholder={`{\n  "title": "2024年 東大第1問",\n  "university": "東京大学",\n  "field": ["化学"],\n  "problemText": "物質Aと物質Bが完全に反応した...",\n  "analysisResult": "### 1. 突破口・初手の着眼点..."\n}`}
                     className="w-full p-2.5 text-xs font-mono bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y leading-relaxed"
                   />
                 </div>

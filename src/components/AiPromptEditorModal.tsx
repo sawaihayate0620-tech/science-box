@@ -65,7 +65,7 @@ const SECTION_METAS: SectionMeta[] = [
     key: 'principles',
     label: '2. 最優先の原則',
     badge: '指導原則',
-    description: '数学的正確性、解法選択の可視化、効率性、再利用可能な学習の4原則',
+    description: '理科としての正確性、解法選択の可視化、効率性、再利用可能な学習の4原則',
   },
   {
     key: 'outputRules',
@@ -155,7 +155,7 @@ export function AiPromptEditorModal({
     const stored = getStoredAiPromptData();
     setSections({ ...stored.sections });
 
-    const sampleTargetSection = `【対象の問題】\n・志望大学・出典: 北海道大学 理科\n・分野/単元: 微積分・数列\n【問題文】\n（ここに実際の問題文が自動挿入されます）`;
+    const sampleTargetSection = `【対象の問題】\n・志望大学・出典: 北海道大学 理科\n・分野/単元: 化学・反応と計算\n【問題文】\n（ここに実際の問題文が自動挿入されます）`;
     const assembled = stored.customFullText || assemblePromptFromSections(stored.sections, sampleTargetSection);
     setFullPromptText(assembled);
     setIsFullTextModeOverride(Boolean(stored.customFullText));
@@ -193,7 +193,7 @@ export function AiPromptEditorModal({
     if (isFullTextModeOverride && fullPromptText.trim()) {
       return fullPromptText;
     }
-    const sampleProblem = `【対象の問題】\n・志望大学・出典: 北海道大学 理科\n・分野/単元: 数列・極限\n【問題文】\n$a_1 = 1, \\quad a_{n+1} = \\frac{a_n}{2a_n + 1} \\quad (n = 1, 2, \\dots)$\nで定められる数列 $\\{a_n\\}$ の一般項および極限 $\\lim_{n \\to \\infty} n a_n$ を求めよ。`;
+    const sampleProblem = `【対象の問題】\n・志望大学・出典: 北海道大学 理科\n・分野/単元: 化学・反応と計算\n【問題文】\n物質Aと物質Bが完全に反応した。生成物の質量を、単位と有効数字に注意して求めよ。`;
     return assemblePromptFromSections(sections, sampleProblem);
   }, [sections, isFullTextModeOverride, fullPromptText]);
 

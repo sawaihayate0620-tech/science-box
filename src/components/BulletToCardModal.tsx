@@ -817,7 +817,7 @@ export function BulletToCardModal({
                         type="text"
                         value={newThemeNameInput}
                         onChange={(e) => setNewThemeNameInput(e.target.value)}
-                        placeholder="テーマ名（例: 共役複素数）"
+                        placeholder="テーマ名（例: 限界試薬）"
                         className="bg-white border border-slate-300 text-slate-900 px-2 py-1.5 rounded-lg text-xs font-bold"
                       />
                       <button

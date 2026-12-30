@@ -1608,7 +1608,7 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                           type="text"
                           value={breakthroughKeyword}
                           onChange={(e) => setBreakthroughKeyword(e.target.value)}
-                          placeholder="例: はさみうち、存在条件、対称性、区分求積法、整数論 など"
+                          placeholder="例: 物質量、対照実験、保存量、図表の読み順 など"
                           className="w-full px-3 py-2 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all pr-12"
                         />
                         {breakthroughKeyword && (
@@ -1703,7 +1703,7 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                   <textarea
                     value={customPrompt}
                     onChange={(e) => setCustomPrompt(e.target.value)}
-                    placeholder="例: この問題リストから、解法に背理法や対偶を用いる問題をピックアップし、その理由を解説してください。"
+                    placeholder="例: この問題リストから、対照実験の切り分けが決め手になる問題をピックアップし、その理由を解説してください。"
                     className="w-full h-24 p-3 bg-white border border-slate-300 rounded-xl text-xs font-sans text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-purple-400 leading-relaxed"
                   />
                 </div>

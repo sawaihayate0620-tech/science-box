@@ -364,11 +364,11 @@ export function HeuristicCardFormModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleInsertSnippet('\\int_{0}^{1} f(x) dx')}
+                  onClick={() => handleInsertSnippet('n = \\frac{m}{M}')}
                   className="px-2 py-1 bg-white hover:bg-slate-200 text-slate-700 font-mono rounded border border-slate-200 text-[11px] cursor-pointer"
-                  title="定積分"
+                  title="物質量"
                 >
-                  \int
+                  n=m/M
                 </button>
               </div>
             )}

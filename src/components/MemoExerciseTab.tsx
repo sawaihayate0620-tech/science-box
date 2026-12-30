@@ -467,7 +467,7 @@ export default function MemoExerciseTab({
   const handleResetDefaultWeightsToHokudai = useCallback(() => {
     const hokudai = resetMemoExerciseDefaultCategoryWeightsToHokudai();
     setDefaultCategoryWeights({ ...hokudai });
-    setActionFeedback('初期値を北大理系数学の標準配分（3.5, 3.0, 2.5...）に戻しました。');
+    setActionFeedback('初期値を理科の標準配分（3.5, 3.0, 2.5...）に戻しました。');
   }, []);
 
   // Handler to immediately apply default weights to current exercise weights
@@ -1710,7 +1710,7 @@ export default function MemoExerciseTab({
                   ? 'bg-amber-600 text-white shadow-2xs font-black'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="北大理系数学の出題傾向・重要度（微積1問以上必須、確率、空間図形、複素数など）を反映して重点配分します"
+              title="理科4科目の配分（化学1問以上必須、生物、物理、地学など）を反映して重点配分します"
             >
               <span>B: 出題頻度反映型</span>
               <span
@@ -1729,7 +1729,7 @@ export default function MemoExerciseTab({
                   ? 'bg-blue-600 text-white shadow-2xs font-black'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="微積分を1問確保した上で、残り4問をできる限り異なる分野から選定し、多様な分野をバランス良く網羅します"
+              title="化学を1問確保した上で、残り4問をできる限り異なる科目から選定し、多様な科目をバランス良く網羅します"
             >
               <span>A: 分野網羅型</span>
             </button>
@@ -1748,7 +1748,7 @@ export default function MemoExerciseTab({
                 ? 'bg-amber-50 border-amber-300 text-amber-800 font-bold'
                 : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
             }`}
-            title="モードB（出題頻度反映型）の8分野の重み設定（北大理系数学比率）をカスタマイズします"
+            title="モードB（配分反映型）の8分野の重み設定（理科比率）をカスタマイズします"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
             <span>重み設定</span>
@@ -2028,7 +2028,7 @@ export default function MemoExerciseTab({
                     onClick={handleResetDefaultWeightsToHokudai}
                     disabled={!isDefaultDiffFromHokudai}
                     className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs active:scale-95"
-                    title="初期値を北大理系数学の標準配分（3.5, 3.0, 2.5...）に復元します"
+                    title="初期値を理科の標準配分（3.5, 3.0, 2.5...）に復元します"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
                     <span>北大標準に戻す</span>
@@ -2737,7 +2737,7 @@ export default function MemoExerciseTab({
                     添削用 System Instruction（Google AI Studio）
                   </h3>
                   <p className="text-xs text-indigo-200/90 truncate">
-                    北大理系数学の思考設計図を客観的に評価・添削するためのAIコーチ設定
+                    北大理科の思考設計図を客観的に評価・添削するためのAIコーチ設定
                   </p>
                 </div>
               </div>

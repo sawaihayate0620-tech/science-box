@@ -419,7 +419,7 @@ export default function ExamSetTab({
   const handleResetDefaultWeightsToHokudai = useCallback(() => {
     const hokudai = resetMemoExerciseDefaultCategoryWeightsToHokudai();
     setDefaultCategoryWeights({ ...hokudai });
-    setActionFeedback('初期値を北大理系数学の標準配分に戻しました。');
+    setActionFeedback('初期値を理科の標準配分に戻しました。');
   }, []);
   const handleApplyDefaultsToCurrent = useCallback(() => {
     setCategoryWeights({ ...defaultCategoryWeights });
@@ -1325,7 +1325,7 @@ export default function ExamSetTab({
               type="button"
               onClick={() => handleSelectLotteryMode('frequency')}
               className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'frequency' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
-              title="北大理系数学の出題傾向・重要度を反映して重点配分します（メモ演習と共通設定）"
+              title="理科4科目の配分を反映して重点配分します（メモ演習と共通設定）"
             >
               <span>B: 出題頻度反映型</span>
               <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-black ${lotteryMode === 'frequency' ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'}`}>
@@ -1336,7 +1336,7 @@ export default function ExamSetTab({
               type="button"
               onClick={() => handleSelectLotteryMode('coverage')}
               className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'coverage' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
-              title="微積分を1問確保した上で、残り4問をできる限り異なる分野から選定します"
+              title="化学を1問確保した上で、残り4問をできる限り異なる科目から選定します"
             >
               <span>A: 分野網羅型</span>
             </button>
@@ -1354,7 +1354,7 @@ export default function ExamSetTab({
                     ? 'bg-amber-50 border-amber-300 text-amber-800 font-bold'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
-            title="モードB（出題頻度反映型）の8分野の重み設定（メモ演習と共通・北大理系数学比率）"
+            title="モードB（配分反映型）の8分野の重み設定（メモ演習と共通・理科比率）"
           >
             <Settings className="w-3.5 h-3.5" />
             <span>出題頻度の重み設定（メモ演習と共通）</span>

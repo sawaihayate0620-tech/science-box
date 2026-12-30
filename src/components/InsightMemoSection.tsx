@@ -51,7 +51,7 @@ export default function InsightMemoSection({
   isSaved = false,
   theme = 'amber',
   title = '僕の「思考インストール」気づきメモ',
-  placeholder = '【例】完全順列問題では包除原理と漸化式の双方から導出できるようにする...',
+  placeholder = '【例】滴定では反応式の係数比と物質量の対応を表に置いてから計算する...',
   compact = false,
   foldWhenEmpty = false,
   onOpenScratchpad,
