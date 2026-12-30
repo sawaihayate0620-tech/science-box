@@ -32,6 +32,11 @@ import {
   sanitizeGroupProblemLinkChanges,
   type GroupProblemLinkChange,
 } from './noteAnnotations';
+import {
+  SCIENCE_PATROL_INSTRUCTIONS_SEED_AT,
+  SCIENCE_PATROL_INSTRUCTIONS_TEXT,
+  SCIENCE_PATROL_INSTRUCTIONS_VERSION,
+} from './sciencePatrolInstructions';
 
 export type MusePatrolAuthor = 'muse' | 'user';
 
@@ -714,9 +719,9 @@ export function createEmptyMusePatrolDoc(at: string = new Date().toISOString()):
     topicRecommendations: [],
     topicRecommendationsUpdatedAt: '',
     topicHistory: [],
-    instructionsText: '',
-    instructionsVersion: 0,
-    instructionsUpdatedAt: '',
+    instructionsText: SCIENCE_PATROL_INSTRUCTIONS_TEXT,
+    instructionsVersion: SCIENCE_PATROL_INSTRUCTIONS_VERSION,
+    instructionsUpdatedAt: SCIENCE_PATROL_INSTRUCTIONS_SEED_AT,
     issueDrafts: [],
     deletedIssueDraftIds: [],
     patrolHealthLogs: [],
@@ -1516,9 +1521,9 @@ export function sanitizeMusePatrolDoc(raw: unknown): MusePatrolDoc | null {
     topicRecommendations: sanitizeTopicRecommendations(d.topicRecommendations),
     topicRecommendationsUpdatedAt: asString(d.topicRecommendationsUpdatedAt),
     topicHistory: sanitizeTopicHistory(d.topicHistory),
-    instructionsText: asString(d.instructionsText),
-    instructionsVersion: asVersion(d.instructionsVersion),
-    instructionsUpdatedAt: asString(d.instructionsUpdatedAt),
+    instructionsText: asString(d.instructionsText) || SCIENCE_PATROL_INSTRUCTIONS_TEXT,
+    instructionsVersion: asVersion(d.instructionsVersion) || SCIENCE_PATROL_INSTRUCTIONS_VERSION,
+    instructionsUpdatedAt: asString(d.instructionsUpdatedAt) || SCIENCE_PATROL_INSTRUCTIONS_SEED_AT,
     issueDrafts,
     deletedIssueDraftIds,
     patrolHealthLogs,
