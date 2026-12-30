@@ -81,6 +81,8 @@ interface HomeTabProps {
   onOpenProblemIntake?: () => void;
   /** 従来の貼り付け取り込みを開く（v296） */
   onOpenExplanationImport?: () => void;
+  /** 北大過去問の取り込み口を開く（v21） */
+  onOpenHokudaiImport?: () => void;
   /** 放り込む箱の取り込み待ち件数（v296） */
   intakeWaitingCount?: number;
   /** ノート提案の承認待ち件数（本人の判断が要る分だけ。v365「対応待ち」） */
@@ -114,6 +116,7 @@ export default function HomeTab({
   onNavigate,
   onOpenProblemIntake,
   onOpenExplanationImport,
+  onOpenHokudaiImport,
   intakeWaitingCount = 0,
   explanationInboxItems = [],
 }: HomeTabProps) {
@@ -160,7 +163,7 @@ export default function HomeTab({
       )}
 
       {/* 素材追加 */}
-      {(onOpenProblemIntake || onOpenExplanationImport) && (
+      {(onOpenProblemIntake || onOpenExplanationImport || onOpenHokudaiImport) && (
         <section aria-label="素材追加" className="bg-white border border-slate-200 rounded-3xl px-6 py-6 shadow-2xs">
           <h2 className="flex items-center gap-2 text-lg font-black text-slate-800">
             <PixelIcon name="inbox" size={28} tile />
@@ -194,6 +197,16 @@ export default function HomeTab({
               </button>
             )}
           </div>
+          {onOpenHokudaiImport && (
+            <button
+              type="button"
+              data-testid="home-hokudai-import-btn"
+              onClick={onOpenHokudaiImport}
+              className="w-full mt-2.5 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-white hover:bg-teal-50 border border-teal-700 text-teal-800 text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
+            >
+              北大過去問を取り込む
+            </button>
+          )}
         </section>
       )}
     </div>

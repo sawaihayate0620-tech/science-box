@@ -1,0 +1,188 @@
+/**
+ * 北大過去問の取り込み口（v21）。
+ * Markdownを貼る（または .md/.txt を選ぶ）と、保存前に新規・重複・警告の
+ * 件数と理由を出す。素材は科目棚へ、小さい単位は候補箱へ行く。
+ * 承認済み単位だけが期限で今日の分に出る。実際の問題の中身はまだ入れない。
+ * 入力中の文は外部更新（同期など）で消さない：文はこの画面の状態だけが持つ。
+ */
+import React, { useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import type { MathProblem } from '../types';
+import type { AgentProposal } from '../lib/agentInbox';
+import {
+  buildHokudaiImport, HOKUDAI_IMPORT_TEMPLATE, planHokudaiImport,
+  type HokudaiImportResult,
+} from '../lib/hokudaiImport';
+
+export interface HokudaiImportModalProps {
+  open: boolean;
+  problems: MathProblem[];
+  proposals: AgentProposal[];
+  /** 新規素材と候補箱行き提案を受け取る。保存・候補箱投入は App 側。成功したら true */
+  onImport: (result: HokudaiImportResult) => Promise<boolean>;
+  onClose: () => void;
+}
+
+export default function HokudaiImportModal({
+  open, problems, proposals, onImport, onClose,
+}: HokudaiImportModalProps) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [doneMessage, setDoneMessage] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const plan = useMemo(
+    () => (text.trim() ? planHokudaiImport(text, problems, proposals) : null),
+    [text, problems, proposals],
+  );
+  const counts = plan?.counts;
+  const canImport = !!counts && (counts.newMaterials > 0 || counts.newUnitCandidates > 0) && !busy;
+
+  if (!open) return null;
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const parts: string[] = [];
+    for (const file of Array.from(files)) {
+      parts.push(await file.text());
+    }
+    setDoneMessage('');
+    setText((prev) => [prev.trim(), ...parts.map((p) => p.trim())].filter(Boolean).join('\n\n'));
+  };
+
+  const handleImport = async () => {
+    if (!plan || !canImport) return;
+    setBusy(true);
+    try {
+      const result = buildHokudaiImport(plan);
+      const ok = await onImport(result);
+      if (ok) {
+        setDoneMessage(
+          `素材 ${result.problems.length}件を科目棚へ、小さい単位候補 ${result.proposals.length}件を候補箱へ入れた。` +
+          '候補は承認するまで今日の分に出ない。',
+        );
+        setText('');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[120] bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      role="dialog"
+      aria-label="北大過去問の取り込み"
+      data-testid="hokudai-import-modal"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center gap-2 z-10">
+          <h3 className="flex-1 text-base font-extrabold text-slate-800">北大過去問を取り込む</h3>
+          <button
+            type="button"
+            aria-label="閉じる"
+            data-testid="hokudai-import-close"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="w-5 h-5 text-slate-500" />
+          </button>
+        </div>
+        <div className="px-5 py-4 space-y-3">
+          <p className="text-sm font-bold text-slate-600">
+            科目・年度・大問・問題文（と図）・小さい単位候補をMarkdownで一括で入れる。
+            素材は科目棚へ、単位は候補箱へ行き、承認した分だけが期限で今日の分に出る。
+            重複と、前に却下した候補は取り込まない。
+          </p>
+          <details>
+            <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
+              取り込み形式の雛形を見る
+            </summary>
+            <pre className="mt-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs overflow-x-auto whitespace-pre-wrap">
+              {HOKUDAI_IMPORT_TEMPLATE}
+            </pre>
+            <button
+              type="button"
+              data-testid="hokudai-import-template-btn"
+              onClick={() => { setDoneMessage(''); setText(HOKUDAI_IMPORT_TEMPLATE); }}
+              className="mt-2 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer"
+            >
+              雛形を貼る
+            </button>
+          </details>
+          <textarea
+            data-testid="hokudai-import-text"
+            value={text}
+            onChange={(e) => { setDoneMessage(''); setText(e.target.value); }}
+            placeholder="北大過去問のMarkdownをここへ貼る（複数素材可）"
+            rows={10}
+            className="w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm font-mono"
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="hokudai-import-file-btn"
+              onClick={() => fileRef.current?.click()}
+              className="px-4 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer"
+            >
+              .md / .txt を選ぶ
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".md,.markdown,.txt,text/markdown,text/plain"
+              multiple
+              className="hidden"
+              onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }}
+            />
+          </div>
+
+          {doneMessage && (
+            <p data-testid="hokudai-import-done" className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-800">
+              {doneMessage}
+            </p>
+          )}
+
+          {plan && counts && (
+            <section data-testid="hokudai-import-plan" className="rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3">
+              <p className="text-sm font-extrabold text-slate-800">
+                保存前の確認：新規素材 {counts.newMaterials}件・重複素材 {counts.duplicateMaterials}件・
+                取り込めない素材 {counts.invalidMaterials}件／新規候補 {counts.newUnitCandidates}件・
+                重複候補 {counts.duplicateUnitCandidates}件・却下済み候補 {counts.rejectedUnitCandidates}件・
+                取り込めない候補 {counts.invalidUnitCandidates}件・警告 {counts.warnings}件
+              </p>
+              <ul className="mt-2 space-y-0.5 text-xs font-bold text-slate-700 max-h-64 overflow-y-auto">
+                {plan.lines.map((line, i) => (
+                  <li key={i} className="whitespace-pre-wrap break-words">{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <div className="flex flex-wrap gap-2 pb-2">
+            <button
+              type="button"
+              data-testid="hokudai-import-confirm"
+              disabled={!canImport}
+              onClick={() => void handleImport()}
+              className="px-5 py-2.5 rounded-full bg-teal-700 text-white text-sm font-extrabold shadow-2xs enabled:hover:bg-teal-800 disabled:opacity-40 enabled:cursor-pointer"
+            >
+              {busy ? '取り込み中…' : 'この内容で取り込む'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold cursor-pointer"
+            >
+              やめる
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
