@@ -1,6 +1,7 @@
-import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
+import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitStatus, SubjectPayload } from '../types';
+import { sanitizeSubjectPayload } from './subjectPayload';
 
-export function createSmallUnit(parentProblemId: string, prompt: string, answer: string, trap: string): SmallUnit {
+export function createSmallUnit(parentProblemId: string, prompt: string, answer: string, trap: string, subjectPayload?: SubjectPayload, direction?: SmallUnitDirection): SmallUnit {
   const now = new Date().toISOString();
   return {
     id: `unit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -9,6 +10,8 @@ export function createSmallUnit(parentProblemId: string, prompt: string, answer:
     answer: answer.trim(),
     trap: trap.trim(),
     status: 'unseen',
+    ...(direction ? { direction } : {}),
+    ...(sanitizeSubjectPayload(subjectPayload) ? { subjectPayload: sanitizeSubjectPayload(subjectPayload) } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -26,6 +29,25 @@ export function setSmallUnitStatus(units: SmallUnit[] | undefined, id: string, s
 export function deleteSmallUnit(units: SmallUnit[] | undefined, id: string): SmallUnit[] {
   const now = new Date().toISOString();
   return (units || []).map((u) => (u.id === id ? { ...u, deletedAt: now, updatedAt: now } : u));
+}
+
+export function setSmallUnitSubjectPayload(units: SmallUnit[] | undefined, id: string, subjectPayload: SubjectPayload | undefined): SmallUnit[] {
+  const now = new Date().toISOString();
+  const clean = sanitizeSubjectPayload(subjectPayload);
+  return (units || []).map((u) => {
+    if (u.id !== id) return u;
+    const { subjectPayload: _old, ...rest } = u;
+    return { ...rest, ...(clean ? { subjectPayload: clean } : {}), updatedAt: now };
+  });
+}
+
+export function setSmallUnitDirection(units: SmallUnit[] | undefined, id: string, direction: SmallUnitDirection | undefined): SmallUnit[] {
+  const now = new Date().toISOString();
+  return (units || []).map((u) => {
+    if (u.id !== id) return u;
+    const { direction: _old, ...rest } = u;
+    return { ...rest, ...(direction ? { direction } : {}), updatedAt: now };
+  });
 }
 
 /** 同期合体: 子ごとに新しい方を残す。削除の印も通常の更新として伝わる。 */
@@ -50,6 +72,8 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
       answer: String(u.answer || ''),
       trap: String(u.trap || ''),
       status: (['unseen','ok','vague','impossible'].includes(u.status) ? u.status : 'unseen') as SmallUnitStatus,
+      ...(['forward','reverse','both'].includes(u.direction as string) ? { direction: u.direction } : {}),
+      ...(sanitizeSubjectPayload(u.subjectPayload) ? { subjectPayload: sanitizeSubjectPayload(u.subjectPayload) } : {}),
       createdAt: String(u.createdAt || new Date().toISOString()),
       updatedAt: String(u.updatedAt || u.createdAt || new Date().toISOString()),
       ...(u.deletedAt ? { deletedAt: String(u.deletedAt) } : {}),
@@ -60,6 +84,8 @@ export function sanitizeSmallUnits(raw: unknown, parentProblemId: string): Small
 export interface SmallUnitReviewEntry {
   problemId: string;
   unit: SmallUnit;
+  /** 化学の双方向めくり。both の単位は forward / reverse の2件として出る。方向なし旧単位は undefined */
+  direction?: 'forward' | 'reverse';
 }
 
 const REVIEW_STATUS_ORDER: Partial<Record<SmallUnitStatus, number>> = {
@@ -82,7 +108,14 @@ export function selectSmallUnitsForReview(
   for (const problem of problems) {
     for (const unit of visibleSmallUnits(problem.smallUnits)) {
       if (REVIEW_STATUS_ORDER[unit.status] === undefined) continue;
-      entries.push({ problemId: problem.id, unit });
+      if (unit.direction === 'both') {
+        entries.push({ problemId: problem.id, unit, direction: 'forward' });
+        entries.push({ problemId: problem.id, unit, direction: 'reverse' });
+      } else if (unit.direction === 'forward' || unit.direction === 'reverse') {
+        entries.push({ problemId: problem.id, unit, direction: unit.direction });
+      } else {
+        entries.push({ problemId: problem.id, unit });
+      }
     }
   }
   entries.sort((a, b) => {
@@ -92,7 +125,9 @@ export function selectSmallUnitsForReview(
     if (byUpdated !== 0) return byUpdated;
     const byCreated = (a.unit.createdAt || '').localeCompare(b.unit.createdAt || '');
     if (byCreated !== 0) return byCreated;
-    return a.unit.id.localeCompare(b.unit.id);
+    const byId = a.unit.id.localeCompare(b.unit.id);
+    if (byId !== 0) return byId;
+    return (a.direction || '').localeCompare(b.direction || '');
   });
   return entries.slice(0, Math.max(0, limit));
 }

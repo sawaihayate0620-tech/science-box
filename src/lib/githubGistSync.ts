@@ -26,6 +26,8 @@ import { mergeStuckEvents, sanitizeStuckEvents, type StuckEvent } from './stuckE
 import { mergeMistakeRecords, sanitizeMistakeRecords, type MistakeRecord } from './mistakeRecords';
 import { mergeSelectedMistakes, sanitizeSelectedMistakes, type SelectedMistake } from './selectedMistakes';
 import { mergeSmallUnits } from './smallUnits';
+import { mergeFigureMasks, mergeFigurePins } from './figureAnnotations';
+import { mergeProblemSubjectPayload } from './subjectPayload';
 import { mergeSideMemos, sanitizeSideMemos, type SideMemo } from './sideMemos';
 import {
   mergeNoteComments,
@@ -3079,6 +3081,9 @@ export function mergeProblem(
         ? mergedChat
         : base.chatHistory,
     smallUnits: mergeSmallUnits(local.smallUnits, cloud.smallUnits),
+    figureMasks: mergeFigureMasks(local.figureMasks, cloud.figureMasks),
+    figurePins: mergeFigurePins(local.figurePins, cloud.figurePins),
+    ...mergeProblemSubjectPayload(local, cloud),
   };
 }
 

@@ -64,6 +64,13 @@ export const mathProblemSchema = z.looseObject({
   metaSolutionRule: optString,
   insightMemo: optString,
   marksUpdatedAt: z.record(z.string(), z.string()).optional(),
+  // 科目別の任意項目。形が壊れていても問題ごと落とさず、取り込み側の
+  // sanitizeSubjectPayload で項目だけ落とす。旧データには無い。
+  subjectPayload: z.unknown().optional(),
+  subjectPayloadUpdatedAt: optString,
+  smallUnits: z.unknown().optional(),
+  figureMasks: z.unknown().optional(),
+  figurePins: z.unknown().optional(),
 });
 
 export const problemFolderSchema = z.looseObject({

@@ -48,7 +48,7 @@ export const AI_PROMPT_UPDATED_EVENT = 'science_ai_prompt_updated';
  * （第3セクションは最新の「合格者の脳内実況」仕様に更新済み）
  */
 export const DEFAULT_PROMPT_SECTIONS: PromptSections = {
-  headerTitle: `北海道大学 理科「思考回路インストール」専属講師 — Markdown出力版 完成プロンプト`,
+  headerTitle: `北海道大学 理科の箱 専属講師 — Markdown出力版 完成プロンプト`,
 
   roleAndBackground: `0. あなたの役割
 
@@ -491,7 +491,7 @@ export function resetStoredAiPromptData(): StoredAiPromptData {
 }
 
 /**
- * 北海道大学 理科「思考回路インストール」専属講師 — Markdown出力版 完成プロンプト
+ * 北海道大学 理科の箱 専属講師 — Markdown出力版 完成プロンプト
  *
  * Webアプリで保存された最新のプロンプト設定（セクション編集または全文編集）を自動反映し、
  * 各問題の条件を正確に埋め込んだ完成プロンプト文字列を生成します。

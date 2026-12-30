@@ -358,8 +358,8 @@ export function drawMemoExerciseProblems(
     if (cleanSelectedTags.length === 0) {
       // 1. Guarantee at least 1 calculus problem
       const chemistry = eligible.filter(isChemistryProblem);
-      if (calculus.length > 0) {
-        const picked = calculus[Math.floor(Math.random() * calculus.length)];
+      if (chemistry.length > 0) {
+        const picked = chemistry[Math.floor(Math.random() * chemistry.length)];
         selected.push(picked);
       }
 
@@ -418,8 +418,8 @@ export function drawMemoExerciseProblems(
       const calculusWeight = weightsConfig[1] ?? HOKUDAI_CATEGORY_WEIGHT_DEFAULTS[1];
       if (calculusWeight > 0) {
         const chemistry = modeBEligible.filter(isChemistryProblem);
-        if (calculus.length > 0) {
-          const picked = calculus[Math.floor(Math.random() * calculus.length)];
+        if (chemistry.length > 0) {
+          const picked = chemistry[Math.floor(Math.random() * chemistry.length)];
           selected.push(picked);
         }
       }
