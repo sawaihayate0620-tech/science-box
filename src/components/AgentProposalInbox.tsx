@@ -6,13 +6,15 @@
  * 反映そのものは App 側の既存経路（解説の取り込み計画・ノート提案の
  * 取り込み・講評/ミス記録の追加）で行い、ここは判断だけを担う。
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { Inbox, X } from 'lucide-react';
 import {
   AGENT_PROPOSAL_KIND_LABELS,
   agentProposalTitle,
   type AgentProposal,
+  type ProposalFigureRect,
 } from '../lib/agentInbox';
+import { smallUnitKindDef } from '../lib/smallUnits';
 import { RenderMarkdown } from '../lib/math';
 import {
   conflictPreview,
@@ -24,7 +26,7 @@ import {
 export interface AgentProposalInboxProps {
   open: boolean;
   proposals: AgentProposal[];
-  onApprove: (proposalId: string) => void;
+  onApprove: (proposalId: string, adjustedRect?: ProposalFigureRect) => void;
   /** 種類ごと／全体のまとめて承認 */
   onApproveMany: (proposalIds: string[]) => void;
   /** 重複した解説を既存へ上書きする */
@@ -71,6 +73,16 @@ function proposalPreview(p: AgentProposal): string {
       .filter(Boolean)
       .join('\n\n');
   }
+  if (p.kind === 'small-unit') {
+    return [
+      `素材: ${p.problemTitle || p.problemId || ''}`,
+      [p.unitSubject, p.unitKind ? smallUnitKindDef(p.unitKind)?.label : ''].filter(Boolean).join('・'),
+      p.unitPrompt ? `問い: ${p.unitPrompt}` : '',
+      p.unitAnswer ? `答え: ${p.unitAnswer}` : '',
+      p.unitTrap ? `落とし方: ${p.unitTrap}` : '',
+      p.figureRect ? '図の隠す場所の候補付き（承認前に下でずらせます）' : '',
+    ].filter(Boolean).join('\n\n');
+  }
   if (p.kind === 'problem-delete') {
     return [
       `削除する問題: ${p.problemTitle || p.problemId || ''}`,
@@ -111,6 +123,19 @@ export default function AgentProposalInbox({
     (acc[p.kind] = acc[p.kind] || []).push(p.id);
     return acc;
   }, {});
+  const [rectDrafts, setRectDrafts] = useState<Record<string, ProposalFigureRect>>({});
+  const rectFor = (p: AgentProposal) => rectDrafts[p.id] || p.figureRect;
+  const nudgeRect = (p: AgentProposal, dx: number, dy: number, dw = 0, dh = 0) => {
+    const cur = rectFor(p);
+    if (!cur) return;
+    const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+    const w = clamp(cur.w + dw, 0.02, 1);
+    const h = clamp(cur.h + dh, 0.02, 1);
+    setRectDrafts((prev) => ({
+      ...prev,
+      [p.id]: { x: clamp(cur.x + dx, 0, 1 - w), y: clamp(cur.y + dy, 0, 1 - h), w, h },
+    }));
+  };
   return (
     <div
       className="fixed inset-0 z-[120] bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
@@ -238,15 +263,39 @@ export default function AgentProposalInbox({
                   <RenderMarkdown text={proposalPreview(p)} />
                 </div>
               </details>
+              {p.kind === 'small-unit' && p.status === 'pending' && rectFor(p) && (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-rect-${p.id}`}>
+                  <p className="text-xs font-extrabold text-slate-700">隠す場所（承認前にずらせる）</p>
+                  <div className="relative mt-2 h-24 rounded-lg bg-slate-100 overflow-hidden">
+                    <div
+                      className="absolute rounded bg-amber-400/70 border-2 border-amber-600"
+                      style={{
+                        left: `${rectFor(p)!.x * 100}%`, top: `${rectFor(p)!.y * 100}%`,
+                        width: `${rectFor(p)!.w * 100}%`, height: `${rectFor(p)!.h * 100}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {([['←', -0.02, 0], ['→', 0.02, 0], ['↑', 0, -0.02], ['↓', 0, 0.02]] as const).map(([label, dx, dy]) => (
+                      <button key={label} type="button" onClick={() => nudgeRect(p, dx, dy)}
+                        className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
+                    ))}
+                    <button type="button" onClick={() => nudgeRect(p, 0, 0, 0.02, 0.02)}
+                      className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">広げる</button>
+                    <button type="button" onClick={() => nudgeRect(p, 0, 0, -0.02, -0.02)}
+                      className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">狭める</button>
+                  </div>
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 {p.status === 'pending' && (
                   <button
                     type="button"
                     data-testid={`agent-proposal-approve-${p.id}`}
-                    onClick={() => onApprove(p.id)}
+                    onClick={() => onApprove(p.id, p.kind === 'small-unit' ? rectFor(p) : undefined)}
                     className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
                   >
-                    {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : '承認して反映'}
+                    {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : p.kind === 'small-unit' ? '承認して本登録' : '承認して反映'}
                   </button>
                 )}
                 {p.status === 'duplicate' && (

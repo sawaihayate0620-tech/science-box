@@ -44,6 +44,8 @@ import {
 import { MathProblem, ChatMessage, CrossProblemNote, ProblemFolder, TriggerCard, SolutionTheme, CorrectionRecord } from '../types';
 import { normalizeProblemFolderIds } from '../lib/folderUtils';
 import { sanitizeSmallUnits } from '../lib/smallUnits';
+import { sanitizeDiscourseSubmissions } from '../lib/discourseShelf';
+import { readStorageEstimate, type StorageEstimateInfo } from '../lib/storageEstimate';
 import { sanitizeSubjectPayload } from '../lib/subjectPayload';
 import { sanitizeAnswerFigureFile, sanitizeFigureMasks, sanitizeFigurePins } from '../lib/figureAnnotations';
 import { DEFAULT_BOTTOM_BAR_TABS, DEFAULT_HIDDEN_TABS, DEFAULT_TAB_ORDER, MAX_BOTTOM_BAR_TABS, PINNED_TAB_ID, TAB_LABELS } from '../lib/tabOrder';
@@ -368,6 +370,7 @@ export function parseImportJsonString(text: string): BackupDataFormat {
       figurePins: sanitizeFigurePins(item.figurePins),
       answerFigureFile: sanitizeAnswerFigureFile(item.answerFigureFile),
       answerFigureUpdatedAt: item.answerFigureUpdatedAt ? String(item.answerFigureUpdatedAt) : undefined,
+      discourseSubmissions: sanitizeDiscourseSubmissions(item.discourseSubmissions),
       ...normalizeProblemFolderIds(item.folderIds, item.folderId),
     };
   });
@@ -594,6 +597,11 @@ export default function DataManagementModal({
   const [autoBackupError, setAutoBackupError] = useState<string | null>(null);
   const [confirmRestoreSnapshotId, setConfirmRestoreSnapshotId] = useState<string | null>(null);
 
+  const [storageEstimate, setStorageEstimate] = useState<StorageEstimateInfo | null>(null);
+  const refreshStorageEstimate = useCallback(async () => {
+    setStorageEstimate(await readStorageEstimate());
+  }, []);
+
   const refreshAutoSnapshots = useCallback(async () => {
     try {
       setAutoSnapshots(await listAutoSnapshots());
@@ -606,8 +614,9 @@ export default function DataManagementModal({
   useEffect(() => {
     if (isOpen) {
       void refreshAutoSnapshots();
+      void refreshStorageEstimate();
     }
-  }, [isOpen, refreshAutoSnapshots]);
+  }, [isOpen, refreshAutoSnapshots, refreshStorageEstimate]);
 
   const handleCreateAutoBackupNow = async () => {
     if (!onCreateAutoBackup || autoBackupBusy) return;
@@ -616,6 +625,7 @@ export default function DataManagementModal({
     try {
       await onCreateAutoBackup();
       await refreshAutoSnapshots();
+      await refreshStorageEstimate();
       setStatusMessage({
         type: 'success',
         text: '自動バックアップを端末内に保存しました。',
@@ -1580,6 +1590,23 @@ export default function DataManagementModal({
               <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] font-bold flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>{autoBackupError}</span>
+              </div>
+            )}
+
+            {storageEstimate && (
+              <div
+                data-testid="storage-estimate"
+                className={`p-2.5 rounded-lg border text-[11px] font-bold ${
+                  storageEstimate.level === 'danger'
+                    ? 'bg-red-50 border-red-200 text-red-800'
+                    : storageEstimate.level === 'warn'
+                      ? 'bg-amber-50 border-amber-200 text-amber-800'
+                      : 'bg-slate-50 border-slate-200 text-slate-700'
+                }`}
+              >
+                端末の保存使用量：約{formatBytes(storageEstimate.usage)} / 上限 約{formatBytes(storageEstimate.quota)}（{storageEstimate.percent}%）
+                {storageEstimate.level === 'danger' && ' 上限に近づいています。バックアップを書き出して、不要な写真を減らしてください。'}
+                {storageEstimate.level === 'warn' && ' 使用量が増えています。バックアップの書き出しを検討してください。'}
               </div>
             )}
 
