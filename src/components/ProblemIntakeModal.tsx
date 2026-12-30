@@ -159,7 +159,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
         patchProblem(item.id, p.id, {
           status: 'failed',
           error:
-            '判定用（Mathプロジェクト）のAPIキーが未設定です。管理画面の「APIキー」欄（Mathプロジェクト用）で設定すると使えます。',
+            '判定用（理科判定用）のAPIキーが未設定です。管理画面の「APIキー」欄（理科判定用）で設定すると使えます。',
         });
         return;
       }
@@ -299,7 +299,7 @@ export const ProblemIntakeModal: React.FC<ProblemIntakeModalProps> = ({
     }
     if (!getStoredDecisionApiKey()) {
       setNotice(
-        '判定用（Mathプロジェクト）のAPIキーが未設定のため、処理は始まりません。管理画面の「APIキー」欄（Mathプロジェクト用）で設定してください。放り込んだ分はこの端末に残ります。'
+        '判定用（理科判定用）のAPIキーが未設定のため、処理は始まりません。管理画面の「APIキー」欄（理科判定用）で設定してください。放り込んだ分はこの端末に残ります。'
       );
     }
   };

@@ -9,6 +9,7 @@ const FRONT_OPTIONS: { id: AppTab; label: string }[] = [
   { id: 'principles', label: '用語・図の型' },
   { id: 'solutionDict', label: '手順メモ' },
   { id: 'museNote', label: 'Muse' },
+  { id: 'memoExercise', label: '理科演習' },
 ];
 
 /**
@@ -17,7 +18,6 @@ const FRONT_OPTIONS: { id: AppTab; label: string }[] = [
  * 奥の画面を開いている間は開いたまま出す。旧タブ移行（tabOrder）は変えない。
  */
 const DEEP_OPTIONS: { id: AppTab; label: string }[] = [
-  { id: 'memoExercise', label: '演習' },
   { id: 'triggerCards', label: '単語帳' },
   { id: 'subconsciousMemo', label: '刷り込み' },
 ];

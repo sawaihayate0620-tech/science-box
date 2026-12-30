@@ -53,7 +53,7 @@ export const ExplanationApiGeneratePanel: React.FC<
     const apiKey = getStoredDecisionApiKey();
     if (!apiKey) {
       setError(
-        '判定用（Mathプロジェクト）のAPIキーが未設定です。管理画面の「APIキー」欄（Mathプロジェクト用）で設定すると、ここでも使えます。'
+        '判定用（理科判定用）のAPIキーが未設定です。管理画面の「APIキー」欄（理科判定用）で設定すると、ここでも使えます。'
       );
       return;
     }

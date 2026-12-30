@@ -3250,6 +3250,8 @@ export default memo(function ProblemCatalogTab({
                     ? totalMemoCount === 0
                       ? '気づきメモが登録された問題はまだありません'
                       : '条件に一致する気づきメモがありません'
+                    : problems.length === 0
+                    ? '最初の理科問題を入れて始められます'
                     : '条件に一致する問題がありません'}
                 </h4>
                 <p className="text-xs text-slate-500 font-sans max-w-md mx-auto leading-relaxed">
@@ -3263,10 +3265,27 @@ export default memo(function ProblemCatalogTab({
                       : '選択中のフォルダまたは分野に登録された気づきメモがありません。'
                     : appliedSearchTerm
                     ? '検索ワードを変更するか、フォルダや分野のフィルターを解除してお試しください。'
+                    : problems.length === 0
+                    ? '同期やAPIキーの設定は要りません。問題はこの端末に保存されます。問題を解く→解説を読む→ミスを残す、の順で使います。図と小さい単位は、その補助です。'
                     : 'このフォルダには問題が登録されていません。問題のフォルダ分けを行うか、新しい問題を登録してください。'}
                 </p>
 
-                {subviewMode === 'memos' && totalMemoCount === 0 ? (
+                {subviewMode === 'problems' && problems.length === 0 ? (
+                  <div className="flex flex-wrap justify-center gap-2" data-testid="catalog-no-setup-start">
+                    {onCreateNewProblem && (
+                      <button type="button" onClick={onCreateNewProblem}
+                        className="px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold rounded-xl cursor-pointer shadow-xs transition-all">
+                        設定なしで問題を入れる
+                      </button>
+                    )}
+                    {onOpenProblemIntake && (
+                      <button type="button" onClick={onOpenProblemIntake}
+                        className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold rounded-xl cursor-pointer transition-all">
+                        写真・文章を放り込む
+                      </button>
+                    )}
+                  </div>
+                ) : subviewMode === 'memos' && totalMemoCount === 0 ? (
                   <button
                     type="button"
                     onClick={() => setSubviewMode('problems')}

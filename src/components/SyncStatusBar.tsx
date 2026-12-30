@@ -466,7 +466,7 @@ export default function SyncStatusBar({
                   <span>1分で発行（無料・安心）</span>
                 </span>
                 <a
-                  href="https://github.com/settings/tokens/new?scopes=gist&description=ScienceMathSync"
+                  href="https://github.com/settings/tokens/new?scopes=gist&description=ScienceBoxSync"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[10.5px] font-black text-blue-600 hover:text-blue-800 underline"
@@ -879,7 +879,7 @@ export default function SyncStatusBar({
                   </>
                 )}
                 <a
-                  href="https://github.com/settings/tokens/new?scopes=gist&description=ScienceMathSync"
+                  href="https://github.com/settings/tokens/new?scopes=gist&description=ScienceBoxSync"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[10.5px] font-black text-blue-600 hover:text-blue-800 underline"

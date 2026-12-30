@@ -2,8 +2,8 @@
  * APIキー管理の一本化（v296）。管理画面（データ管理）の中に置く。
  *
  * キーは2つだけ:
- * - Mathプロジェクト用（判定・検索・解説生成・文字起こし）
- * - Math Grading用（添削）
+ * - 理科判定用（判定・検索・解説生成・文字起こし）
+ * - 理科添削用（添削）
  * 保存先（localStorageキー名）は従来のままなので、既に入っているキーは
  * そのまま使える。端末内保存・同期対象外。値は全文表示せず末尾だけ伏せる。
  */
@@ -133,7 +133,7 @@ export const ApiKeySettings: React.FC = () => {
       </div>
       <KeyRow
         testId="api-key-math"
-        title="Mathプロジェクト用"
+        title="理科判定用"
         description="判定（AI精査）・AIで探す・解説生成・文字起こしで使います。"
         storedKey={getStoredDecisionApiKey() || ''}
         onSave={(key) => {
@@ -147,7 +147,7 @@ export const ApiKeySettings: React.FC = () => {
       />
       <KeyRow
         testId="api-key-grading"
-        title="Math Grading用（添削）"
+        title="理科添削用（添削）"
         description="本番セットのメモ評価・採点で使います。"
         storedKey={loadExamGradingApiKey()}
         onSave={(key) => {

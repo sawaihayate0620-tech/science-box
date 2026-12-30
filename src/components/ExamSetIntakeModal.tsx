@@ -273,7 +273,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
     if (isApiSending || isSaving || savedStatus !== null) return;
     const apiKey = loadExamGradingApiKey();
     if (!apiKey) {
-      setApiError('添削専用プロジェクトのAPIキーが未設定です。管理画面の「APIキー」欄（Math Grading用）で設定してください。');
+      setApiError('添削専用プロジェクトのAPIキーが未設定です。管理画面の「APIキー」欄（理科添削用）で設定してください。');
       return;
     }
     if (photos.length === 0) {
@@ -564,7 +564,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
                     添削専用プロジェクトのAPIキーが未設定です
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    キーの設定は管理画面の「APIキー」欄（Math Grading用）に一本化しました。キーはこの端末の中だけに保存されます。
+                    キーの設定は管理画面の「APIキー」欄（理科添削用）に一本化しました。キーはこの端末の中だけに保存されます。
                   </p>
                   <ApiKeySettingsGuide label="管理画面で設定する" />
                 </div>

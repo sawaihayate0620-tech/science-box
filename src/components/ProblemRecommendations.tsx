@@ -75,7 +75,7 @@ function DecisionKeySetupBox({ onClose }: { onClose: () => void }) {
         <span>AI精査を使うにはGemini APIキーが必要です</span>
       </p>
       <p className="text-[10.5px] text-slate-500">
-        キーの設定は管理画面の「APIキー」欄に一本化しました（Mathプロジェクト用）。キーはこの端末にだけ保存され、同期されません。
+        キーの設定は管理画面の「APIキー」欄に一本化しました（理科判定用）。キーはこの端末にだけ保存され、同期されません。
       </p>
       <div className="flex items-center gap-2">
         <ApiKeySettingsGuide label="管理画面で設定する" />
