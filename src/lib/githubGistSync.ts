@@ -4173,7 +4173,7 @@ export async function createCorrectionPhotoGist(token: string): Promise<string> 
     method: 'POST',
     headers: { ...getHeaders(cleanToken), 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      description: '数学アプリ 保管庫写真用',
+      description: '理科アプリ 保管庫写真用',
       public: false,
       files: {
         'correction_media__marker.json': {
