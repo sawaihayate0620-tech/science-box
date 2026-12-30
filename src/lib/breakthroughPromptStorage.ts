@@ -8,8 +8,8 @@ export type BreakthroughClassificationAxis = 'university' | 'field' | 'solution'
 
 export const BREAKTHROUGH_AXIS_LABELS: Record<BreakthroughClassificationAxis, string> = {
   university: '大学別（志望校・出題大学の傾向や難易度帯による技法の選択傾向）',
-  field: '分野別（数III微積分、確率・漸化式、整数、ベクトル等の分野固有の技法群）',
-  solution: '解法別（初等幾何 vs 座標・ベクトル、順像法 vs 逆像法、代数 vs 解析等のアプローチ別）',
+  field: '分野別（化学の反応・計算、生物の図・用語・論述、物理の法則の適用条件・図、地球科学の図表・用語など科目固有の技法群）',
+  solution: '解法別（反応式から追う vs 物質量で追う、図から読む vs 用語から追う、法則から立てる vs 保存量で見る等のアプローチ別）',
   technique: '技法別（はさみうち、置換積分、対称性利用、文字消去、不等式評価等の具体的技法）',
   thought_process: '思考過程別（着眼・違和感の察知、初手の一歩、計算の見通し、手詰まり時の撤退判断）',
 };
