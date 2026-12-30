@@ -7,7 +7,7 @@ import { sanitizeAgentInboxDoc } from '../../src/lib/agentInbox';
 const read=(p:string)=>readFileSync(new URL(`../../${p}`,import.meta.url),'utf8');
 const unit=(id:string,kind:any,answer:string)=>({id,prompt:id,answer,status:'unseen',kind,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'} as any);
 describe('science stage 39 stuck points',()=>{
- it('版番号は41',()=>expect(APP_VERSION).toBe(41));
+ it('版番号は42',()=>expect(APP_VERSION).toBe(42));
  it('裏が空の単位と論述は仕分け上限に入らない',()=>{
   const problems=[{id:'p1',title:'p',field:'生物',smallUnits:[unit('empty',undefined,''),unit('ok',undefined,'答え'),unit('disc','discourse','骨組み')]}] as any;
   expect(selectSmallUnitsForReview(problems,20,new Date('2026-01-02')).map(x=>x.unit.id)).toEqual(['ok']);
