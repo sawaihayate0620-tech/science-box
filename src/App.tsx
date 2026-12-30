@@ -192,6 +192,7 @@ import {
   sanitizeProposalFigureRect,
   smallUnitProposalFingerprint,
   type AgentTaskKind,
+  type ProposalFigurePoint,
   type ProposalFigureRect,
 } from './lib/agentInbox';
 import { useStuckMemos } from './hooks/useStuckMemos';
@@ -246,7 +247,7 @@ import BioDiscourseShelf from './components/BioDiscourseShelf';
 import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
-import { selectSmallUnitsForReview } from './lib/smallUnits';
+import { sanitizeReadingStartPin, selectSmallUnitsForReview } from './lib/smallUnits';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
 import SelectedMistakesSection from './components/SelectedMistakesSection';
 import { useGistSync } from './hooks/useGistSync';
@@ -1778,6 +1779,36 @@ export default function App() {
     setSyncConflicts((prev) => prev.filter((c) => c.id !== conflictId));
   }, []);
 
+  // 論述で同じ語を2回落としたら知識カード候補として候補箱へ（承認するまで本登録しない）
+  const handleProposeBioKnowledgeCards = useCallback((problem: MathProblem, keywords: string[]) => {
+    const now = new Date().toISOString();
+    const hash = (text: string) => {
+      let h = 0;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+      return Math.abs(h).toString(36);
+    };
+    agentInboxHook.addProposals(keywords.map((keyword) => {
+      const unitPrompt = `論述キーワード「${keyword}」を言える？`;
+      return {
+        id: `small-unit-bio-keyword-${problem.id}-${hash(keyword)}`,
+        kind: 'small-unit' as const,
+        proposer: '論述キーワード履歴',
+        createdAt: now,
+        status: 'pending' as const,
+        reason: '同じ語を2回落とした',
+        problemId: problem.id,
+        problemTitle: problem.title,
+        unitSubject: '生物' as const,
+        unitKind: 'part' as const,
+        unitPrompt,
+        unitAnswer: keyword,
+        unitTrap: '論述で同じ語を2回落とした',
+        ...(problem.subjectPayload ? { unitSubjectPayload: { ...problem.subjectPayload, subject: '生物' as const } } : {}),
+        unitFingerprint: smallUnitProposalFingerprint({ problemId: problem.id, unitPrompt, unitAnswer: keyword }),
+      };
+    }));
+  }, [agentInboxHook]);
+
   // エージェント提案の承認（v368〜）: 種類ごとに既存の反映経路へ渡す。
   // 解説は取り込み計画、ノートはノート提案の取り込み、講評・ミス記録は
   // 巡回ドキュメントへの追加、問題削除（v369〜）は通常の削除
@@ -1787,7 +1818,7 @@ export default function App() {
       proposalId: string,
       mode?: 'overwrite' | 'asNew',
       ctx?: { problems: MathProblem[]; crossNotes: CrossProblemNote[] },
-      adjustedRect?: ProposalFigureRect
+      adjustedFigure?: ProposalFigureRect | ProposalFigurePoint
     ): Promise<{ problems: MathProblem[]; crossNotes: CrossProblemNote[] } | undefined> => {
       const curProblems = ctx?.problems ?? problems;
       const curCrossNotes = ctx?.crossNotes ?? crossNotes;
@@ -2021,7 +2052,8 @@ export default function App() {
           return done();
         }
         const now = new Date().toISOString();
-        const rect = sanitizeProposalFigureRect(adjustedRect) || proposal.figureRect;
+        const rect = sanitizeProposalFigureRect(adjustedFigure) || proposal.figureRect;
+        const readingStartPin = sanitizeReadingStartPin(adjustedFigure) || proposal.readingStartPin;
         const nextProblem: MathProblem = {
           ...target,
           smallUnits: [
@@ -2036,6 +2068,8 @@ export default function App() {
               ...(proposal.unitSubject ? { subject: proposal.unitSubject } : {}),
               ...(proposal.unitKind ? { kind: proposal.unitKind } : {}),
               ...(proposal.unitDirection ? { direction: proposal.unitDirection } : {}),
+              ...(proposal.unitSubjectPayload ? { subjectPayload: proposal.unitSubjectPayload } : {}),
+              ...(readingStartPin ? { readingStartPin } : {}),
               createdAt: now,
               updatedAt: now,
             },
@@ -5182,7 +5216,7 @@ export default function App() {
                 </div>
 
                 <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
-                <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} />
+                <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} onProposeKnowledgeCards={handleProposeBioKnowledgeCards} />
 
                 {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
                 <SelectedMistakesSection

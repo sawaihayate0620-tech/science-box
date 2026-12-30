@@ -148,6 +148,9 @@ export interface SubjectPayload {
   scoringPoints?: string;    // 採点観点
   modelAnswer?: string;      // 模範解答（裏の最後に畳む）
   charLimit?: string;        // 字数（例: 120字以内）
+  bioField?: string;         // 生物分野9分類（棚の絞り込み専用。定義は lib/subjectPayload.ts）
+  bioChapter?: string;       // 章（任意）
+  bioTheme?: string;         // テーマ（任意）
   // 物理
   law?: string;           // 法則
   applicability?: string; // 適用条件
@@ -156,11 +159,14 @@ export interface SubjectPayload {
   // 地学
   chart?: string;         // 図表
   axis?: string;          // 軸
+  axisTrap?: string;      // 軸・凡例の罠1行（裏で理由として出す）
   // 生物・地学 共通
   term?: string;          // 用語
 }
 
 /** 親（問題）にぶら下がる小さい単位。保存・同期は親問題の項目として既存経路に乗る。 */
+export interface ReadingStartPin { x: number; y: number }
+
 export interface SmallUnit {
   id: string;
   parentProblemId: string;
@@ -173,6 +179,8 @@ export interface SmallUnit {
   kind?: SmallUnitKind;
   direction?: SmallUnitDirection;
   subjectPayload?: SubjectPayload;
+  /** 地学の読み始めピン（相対座標0-1。任意。旧単位には無い） */
+  readingStartPin?: ReadingStartPin;
   /** 仕分け履歴（v16）。無い旧単位は status と updatedAt から期限を引く */
   reviewHistory?: SmallUnitReviewHistoryEntry[];
   /** 取り消した履歴ID（同期合体で取り消しが復活しないための印） */
