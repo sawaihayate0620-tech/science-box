@@ -77,6 +77,7 @@ import {
   sanitizeHiddenTabs,
   sanitizeTabOrder,
   TAB_LABELS,
+  primaryTabFor,
   type AppTab,
 } from './lib/tabOrder';
 import { recordLocalDeletedCorrectionRecordId, recordRestoreTombstones, clearLocalDeletedIds, getLocalDeletedProblemTombstoneEntries } from './lib/deletedIds';
@@ -238,6 +239,7 @@ import ProblemFullscreenModal from './components/ProblemFullscreenModal';
 import RandomQuizConfigModal from './components/RandomQuizConfigModal';
 import InsightMemoSection from './components/InsightMemoSection';
 import SmallUnitsSection from './components/SmallUnitsSection';
+import FigureMaskImage from './components/FigureMaskImage';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
 import { selectSmallUnitsForReview } from './lib/smallUnits';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
@@ -288,6 +290,8 @@ import { diagStart, diagEnd, countRender } from './lib/diagnostics';
 // This keeps the initial load fast, especially on mobile.
 // ---------------------------------------------------------------------------
 import BottomNav from './components/BottomNav';
+import NotesHubSwitcher, { NOTE_HUB_TAB_IDS } from './components/NotesHubSwitcher';
+import { subjectFromFields } from './lib/subjectPayload';
 import SyncStatusBar from './components/SyncStatusBar';
 import { useAppUiState } from './hooks/useAppUiState';
 import { useCorrectionRecords } from './hooks/useCorrectionRecords';
@@ -382,6 +386,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   // ホーム「対応待ち」から経験則ノートの提案受信箱を開く合図（v365）
   const [proposalInboxOpenSignal, setProposalInboxOpenSignal] = useState(0);
+  const [reviewViewSignal, setReviewViewSignal] = useState<{ view: 'today' | 'stuck'; nonce: number } | null>(null);
+  const [catalogFieldFilter, setCatalogFieldFilter] = useState<{ field: string; nonce: number } | null>(null);
+  const [lastNotesTab, setLastNotesTab] = useState<AppTab>('crossNotes');
 
   useEffect(() => {
     try {
@@ -402,6 +409,7 @@ export default function App() {
       const params = new URLSearchParams(window.location.search);
       const openTab = params.get('openTab');
       if (openTab === 'review' || openTab === 'museNote') {
+        if (openTab === 'review') setReviewViewSignal({ view: 'today', nonce: Date.now() });
         setActiveTab(openTab);
         params.delete('openTab');
         const query = params.toString();
@@ -519,8 +527,15 @@ export default function App() {
   // Tab change handler that preserves scroll position and visible problem of metaRules before leaving
   const handleTabChange = useCallback((rawTab: typeof activeTab) => {
     // 統合で廃止した旧タブIDは統合先に読み替える（モード自体はここでは変えない）
+    if (rawTab === 'today' || rawTab === 'review') {
+      setReviewViewSignal({ view: rawTab === 'today' ? 'today' : 'stuck', nonce: Date.now() });
+    }
     const newTab: typeof activeTab =
-      rawTab === 'examSet' ? 'memoExercise' : rawTab === 'examVault' ? 'vault' : rawTab;
+      rawTab === 'today' || rawTab === 'review' ? 'review'
+      : rawTab === 'materials' ? 'catalog'
+      : rawTab === 'notes' ? lastNotesTab
+      : rawTab === 'examSet' ? 'memoExercise' : rawTab === 'examVault' ? 'vault' : rawTab;
+    if (NOTE_HUB_TAB_IDS.includes(newTab)) setLastNotesTab(newTab);
     if (newTab === activeTab) return;
     // 離れるタブの現在位置を記録しておく
     tabScrollPosRef.current[activeTab] =
@@ -604,7 +619,7 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'instant' });
       setActiveTab(newTab);
     }
-  }, [activeTab]);
+  }, [activeTab, lastNotesTab]);
 
   // mockup-lite「場所を見る」用の画面移動受け口（v378、開発用）。
   // 受け付けるのは画面移動だけ。データ変更・操作命令は通らない。
@@ -863,6 +878,7 @@ export default function App() {
     handleUpdateProblemDecision,
     handleUpdateProblemSimilar,
     handleUpdateProblemSmallUnits,
+    handleUpdateProblemFigureAnnotations,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
@@ -2266,7 +2282,7 @@ export default function App() {
   );
   // 表示中のタブが非表示にされたら、固定タブ（問題解説）へ戻す
   useEffect(() => {
-    if (hiddenTabs.includes(activeTab)) handleTabChange('problems');
+    if (hiddenTabs.includes(primaryTabFor(activeTab))) handleTabChange('materials');
   }, [hiddenTabs, activeTab, handleTabChange]);
   // 復習の新規上限（5/10/20）。タブ並び順と共通の更新時刻で ui_settings として同期する
   const [reviewNewLimit, setReviewNewLimit] = useState<number>(() => loadReviewNewLimit());
@@ -3544,6 +3560,15 @@ export default function App() {
                   recommendationCount={recommendationCount}
                   smallUnitReviewCount={smallUnitReviewCount}
                   problemCount={problems.length}
+                  subjectCounts={problems.reduce((acc, problem) => {
+                    const subject = problem.subjectPayload?.subject ?? subjectFromFields(parseProblemFields(problem.field));
+                    if (subject) acc[subject] += 1;
+                    return acc;
+                  }, { '化学': 0, '生物': 0, '物理': 0, '地学': 0 } as Record<'化学'|'生物'|'物理'|'地学', number>)}
+                  onOpenSubject={(subject) => {
+                    setCatalogFieldFilter({ field: subject, nonce: Date.now() });
+                    handleTabChange('materials');
+                  }}
                   myRulesCount={crossNotes.filter((n) => n.isPinned).length}
                   crossNotesCount={crossNotes.filter((n) => !n.isPinned).length}
                   vaultCount={correctionRecords.filter((r) => r.kind === 'memo-exercise').length}
@@ -3661,6 +3686,7 @@ export default function App() {
                   onUpdateTags={handleUpdateTags}
                   onOpenSourceManagement={() => setIsSourceManagementOpen(true)}
                   initialSearchTerm={catalogInitialSearch}
+                  initialFieldFilter={catalogFieldFilter}
                   onClearInitialSearchTerm={handleClearCatalogInitialSearch}
                   returnAnchor={catalogReturnAnchor}
                   explanationInboxItems={explanationInboxItems || []}
@@ -3717,6 +3743,10 @@ export default function App() {
           getOverwriteTargets={getSopOverwriteTargets}
         />
 
+
+        {NOTE_HUB_TAB_IDS.includes(activeTab) && (
+          <NotesHubSwitcher current={activeTab} onSelect={handleTabChange} />
+        )}
 
         {/* Tab 1: Principles Dictionary */}
         <div className={activeTab === 'principles' ? 'flex-1 w-full p-3 sm:p-5 md:p-6' : 'hidden'}>
@@ -3926,6 +3956,7 @@ export default function App() {
                 <Suspense fallback={<TabLoadingFallback />}>
                   <ReviewTab
                     problems={problems}
+                    viewSignal={reviewViewSignal}
                     onUpdateProblemSmallUnits={handleUpdateProblemSmallUnits}
                     recommendations={musePatrolHook.doc?.recommendations ?? []}
                     recommendationsUpdatedAt={musePatrolHook.doc?.recommendationsUpdatedAt ?? null}
@@ -4839,7 +4870,7 @@ export default function App() {
                                     window.open('https://aistudio.google.com/u/2/prompts/new_chat', '_blank', 'noopener,noreferrer');
                                   }}
                                   className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold text-slate-800 hover:bg-slate-50 cursor-pointer text-left"
-                                  title="北海道大学「思考回路インストール」専属講師プロンプトをコピーして Google AI Studio を開く"
+                                  title="北海道大学 理科の箱 専属講師プロンプトをコピーして Google AI Studio を開く"
                                 >
                                   {copiedAiStudioPrompt ? <Check className="w-4 h-4 text-emerald-600 shrink-0" /> : <ExternalLink className="w-4 h-4 text-slate-500 shrink-0" />}
                                   <span>{copiedAiStudioPrompt ? '送信完了！' : 'AI Studio へ送る'}</span>
@@ -4961,6 +4992,28 @@ export default function App() {
                   </div>
                 )}
 
+
+                {/* 素材そのもの（図/写真）。隠す場所・ピンを直接触れる（v13） */}
+                {activeProblem.problemFile?.data && (
+                  <section className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="material-figure-section">
+                    <h3 className="mb-3 text-sm font-bold text-slate-800">素材そのもの</h3>
+                    <div className="flex justify-center">
+                      <FigureMaskImage
+                        problemId={activeProblem.id}
+                        src={activeProblem.problemFile.data}
+                        alt={activeProblem.problemFile.name || activeProblem.title || '素材'}
+                        masks={activeProblem.figureMasks}
+                        pins={activeProblem.figurePins}
+                        onChangeAnnotations={handleUpdateProblemFigureAnnotations}
+                        onOpenLightbox={() => {
+                          setLightboxImage(activeProblem.problemFile!.data);
+                          setLightboxTitle(activeProblem.problemFile!.name || activeProblem.title || '素材');
+                        }}
+                      />
+                    </div>
+                  </section>
+                )}
+
                 {/* Quiz & Quick Practice Action Bar */}
                 {/* 初手トレーニング（v364: 説明文を消して1行、スタートは常時） */}
                 <div data-testid="problem-quiz-card" className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-2xl border border-slate-200/90 shadow-2xs no-print">
@@ -5051,13 +5104,35 @@ export default function App() {
                   )}
                 </div>
 
+                <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
+
+                {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
+                <SelectedMistakesSection
+                  records={selectedMistakesHook.records.filter((r) => r.problemId === activeProblem.id)}
+                  onDelete={selectedMistakesHook.removeRecord}
+                  onUpdateComment={selectedMistakesHook.updateComment}
+                  onUpdateQuote={selectedMistakesHook.updateQuote}
+                />
+
+                {/* ミスりそう（内部AI判定。当たったパターンがある時だけ出る） */}
+                <MistakeRiskSection judgment={activeMistakeJudgment} doc={mistakePatternsHook.doc} />
+
+                {/* 実戦ミス記録（この問題に紐づいた模試・過去問の振り返り。記録がある時だけ出る） */}
+                <MistakeRecordsSection
+                  records={mistakeRecordsHook.records.filter((r) => r.problemId === activeProblem.id)}
+                  onDelete={mistakeRecordsHook.removeRecord}
+                />
+
+
                 {/* 1. Thought Process Installation Manual Output */}
                 {activeProblem.analysisResult ? (
-                  <div className="explanation-card bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-6 space-y-4">
+                  <details className="group">
+                    <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">解説を開く</summary>
+                  <div className="explanation-card mt-3 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                       <div className="flex items-center space-x-2">
                         <Sparkles className="w-4 h-4 text-blue-600" />
-                        <h4 className="font-extrabold text-slate-600 text-[11px] tracking-wide">思考回路インストール解説マニュアル</h4>
+                        <h4 className="font-extrabold text-slate-600 text-[11px] tracking-wide">理科の箱 解説マニュアル</h4>
                       </div>
 
                       <div className="flex items-center gap-2 flex-wrap">
@@ -5132,6 +5207,7 @@ export default function App() {
                       <AnalysisSectionsView text={activeProblem.analysisResult} progressive={true} />
                     </div>
                   </div>
+                  </details>
                 ) : (
                   <div className="bg-gradient-to-br from-blue-50/70 via-indigo-50/50 to-white rounded-2xl border border-blue-200/90 shadow-2xs p-5 sm:p-6 text-center space-y-3">
                     <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto shadow-sm">
@@ -5188,7 +5264,7 @@ export default function App() {
                           window.open('https://aistudio.google.com/u/2/prompts/new_chat', '_blank', 'noopener,noreferrer');
                         }}
                         className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
-                        title="思考回路インストール専属講師プロンプトをコピーしてAI Studioを開く"
+                        title="理科の箱 専属講師プロンプトをコピーしてAI Studioを開く"
                       >
                         <ExternalLink className="w-3.5 h-3.5 text-indigo-600" />
                         <span>AI Studio で解説を作成</span>
@@ -5207,46 +5283,7 @@ export default function App() {
                   </div>
                 )}
 
-                {/* 2. Personal Insight Memo */}
-                <InsightMemoSection
-                  key={activeProblem.id}
-                  problemId={activeProblem.id}
-                  memoText={tempInsightMemo}
-                  onChangeText={commitInsightMemo}
-                  isSaved={!!activeProblem.insightMemo}
-                  theme="amber"
-                  foldWhenEmpty
-                  title="僕の「思考インストール」気づきメモ"
-                  placeholder="【例】滴定では反応式の係数比と物質量の対応を表に置いてから計算する..."
-                  problemInfo={{
-                    university: activeProblem.university,
-                    field: activeProblem.field,
-                    text: extractEffectiveProblemText(activeProblem) || activeProblem.problemText || activeProblem.title,
-                    image: null,
-                    breakthroughPoint: extractEffectiveBreakthroughPoint(activeProblem),
-                    explanation: activeProblem.analysisResult,
-                  }}
-                />
-
                 <SubjectPayloadView payload={activeProblem.subjectPayload} className="rounded-2xl border border-slate-200 bg-white p-4 empty:hidden" />
-                <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
-
-                {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
-                <SelectedMistakesSection
-                  records={selectedMistakesHook.records.filter((r) => r.problemId === activeProblem.id)}
-                  onDelete={selectedMistakesHook.removeRecord}
-                  onUpdateComment={selectedMistakesHook.updateComment}
-                  onUpdateQuote={selectedMistakesHook.updateQuote}
-                />
-
-                {/* ミスりそう（内部AI判定。当たったパターンがある時だけ出る） */}
-                <MistakeRiskSection judgment={activeMistakeJudgment} doc={mistakePatternsHook.doc} />
-
-                {/* 実戦ミス記録（この問題に紐づいた模試・過去問の振り返り。記録がある時だけ出る） */}
-                <MistakeRecordsSection
-                  records={mistakeRecordsHook.records.filter((r) => r.problemId === activeProblem.id)}
-                  onDelete={mistakeRecordsHook.removeRecord}
-                />
 
                 {/* 類題・メタ解法・経験則ノートのおすすめ（ローカル類似度、AI不使用） */}
                 <ProblemRecommendations
@@ -5701,6 +5738,7 @@ export default function App() {
           isOpen={isFullscreenProblemOpen}
           onClose={() => setIsFullscreenProblemOpen(false)}
           problem={activeProblem}
+          onChangeFigureAnnotations={handleUpdateProblemFigureAnnotations}
           onOpenLightbox={(imgData, title) => {
             setLightboxImage(imgData);
             setLightboxTitle(title);
@@ -6435,7 +6473,7 @@ export default function App() {
 
         {/* 下タブバー＋その他シート（v147で BottomNav 部品に切り出し） */}
         <BottomNav
-          activeTab={activeTab}
+          activeTab={activeTab === 'review' ? (reviewViewSignal?.view === 'stuck' ? 'review' : 'today') : primaryTabFor(activeTab)}
           tabOrder={tabOrder}
           hiddenTabs={hiddenTabs}
           onTabChange={handleTabChange}
