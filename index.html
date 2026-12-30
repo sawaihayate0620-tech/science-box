@@ -1,440 +1,77 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>理科の箱</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f4f6f3;color:#1d241d}
-header{padding:14px 16px 4px;display:flex;justify-content:space-between;align-items:baseline;max-width:820px;margin:auto}
-h1{font-size:21px;margin:0}.ver{color:#778;font-size:12px}
-nav{display:flex;gap:6px;padding:8px 16px;flex-wrap:wrap;max-width:820px;margin:auto}
-button{border:1px solid #c9d2c7;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
-button.on{background:#23402a;color:#fff;border-color:#23402a}
-button.danger{color:#a11;border-color:#e3b7b7}button.primary{background:#23402a;color:#fff}
-main{padding:6px 16px 48px;max-width:820px;margin:auto}
-.card{background:#fff;border:1px solid #dde3da;border-radius:14px;padding:14px;margin:10px 0}
-img.material{width:100%;border-radius:10px;display:block}
-.stage{position:relative}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stage.pen canvas{touch-action:none}
-.hide{position:absolute;inset:0;background:#23402a;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:17px;cursor:pointer;z-index:3}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.big{flex:1;padding:13px;font-size:16px;min-width:90px}
-.empty{color:#778;text-align:center;padding:30px 0}
-small{color:#778}textarea,input[type=text]{width:100%;border:1px solid #ccd5ca;border-radius:10px;padding:10px;font-size:15px;font-family:inherit;margin-top:8px}
-textarea{min-height:64px;resize:vertical}
-h2{font-size:17px;margin:22px 0 4px}h3{font-size:15px;margin:14px 0 2px}
-.unit{border:1px solid #e0e6dd;border-radius:12px;padding:10px;margin-top:8px;background:#fbfcfa}
-.unit .front{font-weight:700}.unit .back{margin-top:6px;white-space:pre-wrap}
-.sort-on{background:#dcead9!important;border-color:#7ba37e!important}
-.banner{display:none;background:#fff3cd;border:1px solid #e5cf8a;border-radius:12px;padding:12px;margin:10px 0}
-.banner.show{display:block}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:999px;display:none;z-index:9;max-width:92vw;text-align:center}
-.toast.show{display:block}
-.mistake{border-left:3px solid #c96;padding:6px 10px;margin-top:8px;background:#fdf8f2;white-space:pre-wrap}
-.drop{border:2px dashed #b9c8b6;border-radius:12px;padding:14px;text-align:center;color:#667;margin-top:10px}
-.drop.over{background:#e8f2e6}
-details{margin-top:10px}summary{cursor:pointer;color:#345}
-.textbody{white-space:pre-wrap;margin-top:8px;line-height:1.6}
-.badge{display:inline-block;background:#e8f2e6;border-radius:999px;padding:2px 9px;font-size:12px;color:#345}
-</style></head><body>
-<header><h1>理科の箱</h1><span class="ver" id="ver"></span></header>
-<nav id="subjects"></nav>
-<main>
-<div class="banner" id="conflict">別のタブで記録が更新されました。入力中の内容を消さないため、自動では読み直していません。
-<div class="row"><button id="conflictReload">読み直す</button><button id="conflictKeep">このまま続ける</button></div></div>
-<div class="card">
-<div><b>素材を放り込む</b> <small>写真／文字。入れたものは候補箱へ。承認したものだけ残る</small></div>
-<input type="text" id="newTitle" placeholder="題名（なくてもよい）">
-<textarea id="newText" placeholder="問題文・用語・論述など、文字の素材"></textarea>
-<div class="drop" id="drop">ここへ写真や文字を落とす／貼り付ける（Ctrl+V）</div>
-<div class="row">
-<button id="addText" class="primary">文字を候補箱へ</button>
-<button id="pickPhoto">写真を選ぶ</button>
-<button id="pasteBtn">貼り付け</button>
-<input id="file" type="file" accept="image/*" multiple hidden>
-</div>
-<small id="unitHint"></small>
-<input type="text" id="search" placeholder="探す（題名・問題文・解説・小さい単位・ミス記録）">
-</div>
-<div class="row" id="viewTabs">
-<button data-view="today">今日の分</button><button data-view="all">全部</button><button data-view="history">履歴</button>
-</div>
-<h2>候補箱 <small id="candCount"></small></h2>
-<div id="candidates"></div>
-<h2>承認済み <small id="apprCount"></small></h2>
-<div id="approved"></div>
-<div class="card"><small>データはこの端末の中だけ（IndexedDB）。巡回との往復はJSONで行う。提案は候補箱に入るだけで、自動では本登録されない。</small>
-<div class="row">
-<button id="exportBtn">結果を書き出す</button>
-<button id="importBtn">読み込む（統合）</button>
-<button id="proposalBtn">巡回の提案を読み込む</button>
-<input id="importFile" type="file" accept="application/json" hidden>
-<input id="proposalFile" type="file" accept="application/json" hidden>
-</div>
-<div class="row"><button id="undoBtn" disabled>削除・却下を取り消す</button></div>
-</div>
-</main>
-<div class="toast" id="toast"></div>
-<script>
-'use strict';
-const APP_VERSION='v3';
-const SUBJECTS=['化学','生物','物理','地学'];
-const UNIT_LABEL={'化学':'小さい単位：反応・試薬・イオン','生物':'小さい単位：用語と図の部位','物理':'小さい単位：法則の適用条件','地学':'小さい単位：用語と図表の読み方'};
-const tabId=Math.random().toString(36).slice(2);
-let subject=localStorage.getItem('science-subject')||'化学';
-if(!SUBJECTS.includes(subject))subject='化学';
-let view='today';
-let items=[];let lastUndo=null;let editing=false;
-document.getElementById('ver').textContent=APP_VERSION;
-const $=id=>document.getElementById(id);
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
-function hashOf(it){const s=(it.subject||'')+'|'+(it.title||'')+'|'+(it.text||'')+'|'+(it.image?it.image.slice(0,2000):'');let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return 'h'+(h>>>0).toString(36)+'_'+s.length}
-function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-/* IndexedDB */
-let db=null;
-function openDb(){return new Promise((res,rej)=>{
- const r=indexedDB.open('science-box',2);
- r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
- r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error);
-})}
-function idbAll(){return new Promise((res,rej)=>{const q=db.transaction('items').objectStore('items').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
-function idbPut(it){return new Promise((res,rej)=>{const tx=db.transaction('items','readwrite');tx.objectStore('items').put(it);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
-async function saveItem(it){
- it.updated=new Date().toISOString();it.hash=hashOf(it);
- try{await idbPut(it)}catch(e){toast('保存に失敗しました：'+(e&&e.message||e));throw e}
- bc&&bc.postMessage({type:'updated',tabId,id:it.id,at:it.updated});
-}
-async function loadAll(){items=await idbAll();items.sort((a,b)=>(b.created||'').localeCompare(a.created||''))}
-/* 競合検知 */
-let bc=null;try{bc=new BroadcastChannel('science-box')}catch(e){}
-if(bc)bc.onmessage=e=>{if(e.data&&e.data.tabId!==tabId)$('conflict').classList.add('show')};
-window.addEventListener('storage',e=>{if(e.key==='science-box-ping')$('conflict').classList.add('show')});
-$('conflictReload').onclick=async()=>{$('conflict').classList.remove('show');await loadAll();render();toast('読み直しました')};
-$('conflictKeep').onclick=()=>$('conflict').classList.remove('show');
-document.addEventListener('focusin',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))editing=true});
-document.addEventListener('focusout',()=>{editing=false});
-/* 画像の縮小・圧縮 */
-async function compressImage(file){
- const bmp=await createImageBitmap(file);
- const max=1600,scale=Math.min(1,max/Math.max(bmp.width,bmp.height));
- const c=document.createElement('canvas');c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
- c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
- return c.toDataURL('image/jpeg',0.82);
-}
-function isTombstoned(hash){return items.some(i=>i.hash===hash&&(i.state==='rejected'||i.state==='deleted'))}
-async function addItem(partial){
- const it=Object.assign({id:uid(),subject,title:'',text:'',image:'',explanation:'',answerImage:'',mistakes:[],units:[],strokes:[],state:'candidate',hidden:false,created:new Date().toISOString(),updated:new Date().toISOString()},partial);
- it.hash=hashOf(it);
- if(isTombstoned(it.hash)){toast('前に却下・削除したものと同じため、入れませんでした');return null}
- items.unshift(it);await saveItem(it);render();toast('候補箱に入れました');return it;
-}
-/* 入力 */
-$('addText').onclick=async()=>{
- const text=$('newText').value.trim(),title=$('newTitle').value.trim();
- if(!text&&!title){toast('文字が空です');return}
- const it=await addItem({title,text});if(it){$('newText').value='';$('newTitle').value=''}
-};
-$('pickPhoto').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';if(!files.length)return;
- let ok=0;
- for(const f of files){try{const src=await compressImage(f);if(await addItem({title:$('newTitle').value.trim(),text:$('newText').value.trim(),image:src}))ok++}catch(err){toast('写真を入れられませんでした：'+err.message)}}
- if(ok){$('newText').value='';$('newTitle').value='';toast(ok+'枚を候補箱に入れました')}
-};
-async function handlePasteData(dt){
- if(!dt)return false;
- for(const item of dt.items||[]){
-  if(item.type&&item.type.startsWith('image/')){
-   const f=item.getAsFile();if(f){try{await addItem({image:await compressImage(f)});return true}catch(e){toast('写真を入れられませんでした')} }
-  }
- }
- const text=dt.getData?dt.getData('text/plain'):'';
- if(text&&text.trim()){await addItem({text:text.trim()});return true}
- return false;
-}
-document.addEventListener('paste',async e=>{
- if(/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;
- if(await handlePasteData(e.clipboardData))e.preventDefault();
-});
-$('pasteBtn').onclick=async()=>{
- try{
-  if(navigator.clipboard&&navigator.clipboard.read){
-   const its=await navigator.clipboard.read();
-   for(const it of its){
-    const t=it.types.find(x=>x.startsWith('image/'));
-    if(t){await addItem({image:await compressImage(await it.getType(t))});return}
-    if(it.types.includes('text/plain')){const txt=await (await it.getType('text/plain')).text();if(txt.trim()){await addItem({text:txt.trim()});return}}
-   }
-  }
-  const txt=await navigator.clipboard.readText();
-  if(txt&&txt.trim()){await addItem({text:txt.trim()});return}
-  toast('貼り付けられるものがありません');
- }catch(e){toast('貼り付けが使えません。写真を選ぶか、文字を直接入れてください')}
-};
-const drop=$('drop');
-['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
-['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',async e=>{
- const f=e.dataTransfer.files&&e.dataTransfer.files[0];
- if(f&&f.type.startsWith('image/')){try{await addItem({image:await compressImage(f)});return}catch(err){toast('写真を入れられませんでした')}}
- await handlePasteData(e.dataTransfer);
-});
-$('search').addEventListener('input',()=>render());
-/* 描画 */
-function dueOf(u){
- if(!u.sort)return todayStr();
- const days=u.sort==='分かった'?7:u.sort==='曖昧'?2:0;
- const base=u.sortedAt?new Date(u.sortedAt):new Date();
- base.setDate(base.getDate()+days);return todayStr(base);
-}
-function isDue(it){
- if(it.state==='candidate')return true;
- if(!(it.units||[]).length)return true;
- return it.units.some(u=>dueOf(u)<=todayStr());
-}
-function visible(it){
- if(it.subject!==subject)return false;
- const q=($('search')?$('search').value.trim():'');
- if(q){
-  const hay=[it.title,it.text,it.explanation,...(it.units||[]).flatMap(u=>[u.front,u.back]),...(it.mistakes||[]).flatMap(m=>[m.scene,m.how])].join(' ');
-  if(!hay.includes(q))return false;
- }
- if(view==='today')return isDue(it);
- if(view==='history')return (it.units||[]).some(u=>(u.history||[]).length)||(it.mistakes||[]).length>0;
- return true;
-}
-function render(){
- const y=window.scrollY;
- const nav=$('subjects');nav.innerHTML='';
- SUBJECTS.forEach(s=>{const b=document.createElement('button');const n=items.filter(i=>i.subject===s&&i.state==='candidate').length;b.textContent=s+(n?'（候補'+n+'）':'');if(s===subject)b.className='on';
-  b.onclick=()=>{subject=s;localStorage.setItem('science-subject',s);render()};nav.appendChild(b)});
- $('unitHint').textContent=UNIT_LABEL[subject];
- document.querySelectorAll('#viewTabs button').forEach(b=>{b.className=b.dataset.view===view?'on':'';b.onclick=()=>{view=b.dataset.view;render()}});
- const cand=items.filter(i=>i.state==='candidate'&&visible(i));
- const appr=items.filter(i=>i.state==='approved'&&visible(i));
- $('candCount').textContent=cand.length?cand.length+'件':'';
- $('apprCount').textContent=appr.length?appr.length+'件':'';
- fill($('candidates'),cand,'候補はない。演習の後に素材を放り込む。');
- fill($('approved'),appr,'承認済みはまだない。');
- $('undoBtn').disabled=!lastUndo;
- window.scrollTo(0,y);
-}
-function fill(box,list,emptyMsg){
- box.innerHTML='';
- if(!list.length){box.innerHTML='<div class="empty">'+esc(emptyMsg)+'</div>';return}
- list.forEach(it=>box.appendChild(card(it)));
-}
-function btn(label,fn,cls){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=fn;return b}
-function card(it){
- const el=document.createElement('div');el.className='card';
- const head=document.createElement('div');
- head.innerHTML='<span class="badge">'+(it.state==='candidate'?'候補箱':'承認済み')+'</span> <b>'+esc(it.title||'（題名なし）')+'</b> <small>'+esc(new Date(it.created).toLocaleString('ja-JP'))+'</small>';
- el.appendChild(head);
- if(it.text){const d=document.createElement('div');d.className='textbody';d.textContent=it.text;el.appendChild(d)}
- if(it.image)el.appendChild(stage(it,'image'));
- const row=document.createElement('div');row.className='row';
- if(it.state==='candidate'){
-  row.appendChild(btn('承認',async()=>{it.state='approved';it.hidden=false;await saveItem(it);render()},'big primary'));
-  row.appendChild(btn('却下',async()=>{lastUndo={id:it.id,prev:'candidate'};it.state='rejected';it.rejectedAt=new Date().toISOString();await saveItem(it);render();toast('却下しました。墓標として残り、再提案されません')},'big danger'));
- }else{
-  row.appendChild(btn(it.hidden?'めくる':'隠す',async()=>{it.hidden=!it.hidden;await saveItem(it);render()},'big'));
-  SUBJECTS.filter(s=>s!==it.subject).forEach(s=>row.appendChild(btn(s+'へ移す',async()=>{it.subject=s;await saveItem(it);render();toast(s+'へ移しました')})));
-  row.appendChild(btn('削除',async()=>{if(!confirm('この記録を削除しますか。取り消しできます。'))return;lastUndo={id:it.id,prev:'approved'};it.state='deleted';it.deletedAt=new Date().toISOString();await saveItem(it);render()},'big danger'));
- }
- el.appendChild(row);
- if(it.state==='approved'){
-  el.appendChild(unitsSection(it));
-  el.appendChild(detailSection(it));
- }
- return el;
-}
-function stage(it,field){
- const st=document.createElement('div');st.className='stage';
- const img=document.createElement('img');img.className='material';img.src=it[field];img.alt='素材';
- const canvas=document.createElement('canvas');
- st.appendChild(img);st.appendChild(canvas);
- const draw=()=>{
-  const w=img.clientWidth,h=img.clientHeight;if(!w||!h)return;
-  canvas.width=w*2;canvas.height=h*2;
-  const ctx=canvas.getContext('2d');ctx.lineWidth=4;ctx.strokeStyle='#c0392b';ctx.lineCap='round';ctx.lineJoin='round';
-  (it.strokes||[]).forEach(stroke=>{ctx.beginPath();stroke.forEach((p,i)=>{const x=p[0]*canvas.width,y=p[1]*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()});
- };
- img.onload=draw;requestAnimationFrame(draw);
- let penMode=false,activeId=null,cur=null;
- const tools=document.createElement('div');tools.className='row';
- const penBtn=btn('ペンで書く',()=>{penMode=!penMode;st.classList.toggle('pen',penMode);penBtn.className=penMode?'on':'';penBtn.textContent=penMode?'ペンを止める（指でスクロール）':'ペンで書く'});
- tools.appendChild(penBtn);
- tools.appendChild(btn('1手戻す',async()=>{it.strokes=(it.strokes||[]).slice(0,-1);await saveItem(it);draw()}));
- tools.appendChild(btn('書き込みを消す',async()=>{if(!confirm('書き込みを全部消しますか'))return;it.strokes=[];await saveItem(it);draw()}));
- canvas.addEventListener('pointerdown',e=>{
-  if(!penMode||e.pointerType!=='pen')return;
-  e.preventDefault();activeId=e.pointerId;canvas.setPointerCapture(e.pointerId);
-  const r=canvas.getBoundingClientRect();cur=[[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]];
- });
- canvas.addEventListener('pointermove',e=>{
-  if(!cur||e.pointerId!==activeId||e.pointerType!=='pen')return;
-  e.preventDefault();const r=canvas.getBoundingClientRect();
-  cur.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
-  it.strokes=(it.strokes||[]).concat([cur]);draw();it.strokes.pop();
- });
- const finish=async e=>{
-  if(!cur||e.pointerId!==activeId)return;
-  it.strokes=it.strokes||[];it.strokes.push(cur);cur=null;activeId=null;draw();
-  try{await saveItem(it)}catch(err){}
- };
- canvas.addEventListener('pointerup',finish);
- canvas.addEventListener('pointercancel',finish);
- const wrap=document.createElement('div');wrap.appendChild(st);wrap.appendChild(tools);
- if(it.hidden&&it.state==='approved'){
-  const h=document.createElement('div');h.className='hide';h.textContent='隠れている。タップでめくる';
-  h.onclick=async()=>{it.hidden=false;await saveItem(it);render()};st.appendChild(h);
- }
- return wrap;
-}
-function unitsSection(it){
- const sec=document.createElement('div');
- const h=document.createElement('h3');h.textContent=UNIT_LABEL[it.subject]||'小さい単位';sec.appendChild(h);
- (it.units||[]).forEach(u=>{
-  const d=document.createElement('div');d.className='unit';
-  const f=document.createElement('div');f.className='front';f.textContent=u.front;d.appendChild(f);
-  if(!u.hidden){const b=document.createElement('div');b.className='back';b.textContent=u.back;d.appendChild(b)}
-  const row=document.createElement('div');row.className='row';
-  row.appendChild(btn(u.hidden?'めくる':'隠す',async()=>{u.hidden=!u.hidden;await saveItem(it);render()}));
-  ['分かった','曖昧','無理'].forEach(s=>{
-   const b=btn(s,async()=>{u.sort=s;u.sortedAt=new Date().toISOString();u.history=u.history||[];u.history.push({sort:s,at:u.sortedAt});u.hidden=false;await saveItem(it);render()});
-   if(u.sort===s)b.className='sort-on';row.appendChild(b);
-  });
-  const meta=document.createElement('small');meta.textContent=(u.sort?('前回：'+u.sort+'／次は'+dueOf(u)):'まだ仕分けしていない')+((u.history||[]).length?'／履歴'+u.history.length+'回':'');d.appendChild(meta);d.appendChild(row);sec.appendChild(d);
- });
- const front=document.createElement('input');front.type='text';front.placeholder='表（用語・反応・条件など）';
- const back=document.createElement('textarea');back.placeholder='裏（意味・向き・適用の境目など）';
- sec.appendChild(front);sec.appendChild(back);
- const row=document.createElement('div');row.className='row';
- row.appendChild(btn('小さい単位を足す',async()=>{
-  if(!front.value.trim()){toast('表が空です');return}
-  it.units=it.units||[];it.units.push({id:uid(),front:front.value.trim(),back:back.value.trim(),sort:'',hidden:true});
-  await saveItem(it);render();
- }));
- sec.appendChild(row);
- return sec;
-}
-function detailSection(it){
- const det=document.createElement('details');
- const sum=document.createElement('summary');sum.textContent='解説・答案・ミス記録';det.appendChild(sum);
- const ex=document.createElement('textarea');ex.placeholder='解説';ex.value=it.explanation||'';
- det.appendChild(ex);
- const row=document.createElement('div');row.className='row';
- row.appendChild(btn('解説を保存',async()=>{it.explanation=ex.value;await saveItem(it);toast('解説を保存しました')}));
- const ansBtn=btn(it.answerImage?'答案写真を替える':'答案写真を入れる',()=>ansFile.click());
- const ansFile=document.createElement('input');ansFile.type='file';ansFile.accept='image/*';ansFile.hidden=true;
- ansFile.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{it.answerImage=await compressImage(f);await saveItem(it);render()}catch(err){toast('答案写真を入れられませんでした')}};
- row.appendChild(ansBtn);row.appendChild(ansFile);det.appendChild(row);
- if(it.answerImage)det.appendChild(stage(it,'answerImage'));
- const mh=document.createElement('h3');mh.textContent='ミス記録（場面と落とし方）';det.appendChild(mh);
- (it.mistakes||[]).forEach(m=>{
-  const d=document.createElement('div');d.className='mistake';
-  d.textContent='場面：'+m.scene+'\n落とし方：'+m.how;det.appendChild(d);
- });
- const scene=document.createElement('input');scene.type='text';scene.placeholder='場面（どこで）';
- const how=document.createElement('textarea');how.placeholder='落とし方（どう間違えたか、次はどうするか）';
- det.appendChild(scene);det.appendChild(how);
- const row2=document.createElement('div');row2.className='row';
- row2.appendChild(btn('ミス記録を足す',async()=>{
-  if(!scene.value.trim()&&!how.value.trim()){toast('ミス記録が空です');return}
-  it.mistakes=it.mistakes||[];it.mistakes.push({scene:scene.value.trim(),how:how.value.trim(),at:new Date().toISOString()});
-  await saveItem(it);render();
- }));
- det.appendChild(row2);
- return det;
-}
-$('undoBtn').onclick=async()=>{
- if(!lastUndo)return;
- const it=items.find(i=>i.id===lastUndo.id);if(!it)return;
- it.state=lastUndo.prev;delete it.deletedAt;delete it.rejectedAt;lastUndo=null;
- await saveItem(it);render();toast('取り消しました');
-};
-/* 書き出し・読み込み */
-function exportData(){return {app:'science-box',version:APP_VERSION,exportedAt:new Date().toISOString(),items}}
-$('exportBtn').onclick=()=>{
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:'application/json'}));
- a.download='science-box-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
- toast('書き出しました（'+items.length+'件）');
-};
-function validateImport(data){
- const list=Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:null);
- if(!list)throw new Error('形が違います（itemsの一覧がありません）');
- list.forEach((it,i)=>{
-  if(!it||typeof it!=='object'||typeof it.id!=='string')throw new Error((i+1)+'件目の形が違います');
-  if(!SUBJECTS.includes(it.subject))it.subject=subject;
-  if(!['candidate','approved','rejected','deleted'].includes(it.state))it.state='candidate';
-  it.title=String(it.title||'');it.text=String(it.text||'');it.explanation=String(it.explanation||'');
-  it.image=typeof it.image==='string'&&it.image.startsWith('data:image/')?it.image:'';
-  it.answerImage=typeof it.answerImage==='string'&&it.answerImage.startsWith('data:image/')?it.answerImage:'';
-  it.mistakes=Array.isArray(it.mistakes)?it.mistakes:[];
-  it.units=Array.isArray(it.units)?it.units:[];
-  it.strokes=Array.isArray(it.strokes)?it.strokes:[];
-  it.created=it.created||new Date().toISOString();it.updated=it.updated||it.created;
-  it.hash=it.hash||hashOf(it);
- });
- return list;
-}
-async function mergeImport(list,forceCandidate){
- let added=0,updated=0,skipped=0;
- for(const inc of list){
-  if(forceCandidate&&inc.state!=='rejected'&&inc.state!=='deleted')inc.state='candidate';
-  const cur=items.find(i=>i.id===inc.id);
-  if(!cur){
-   if(isTombstoned(inc.hash)&&inc.state!=='rejected'&&inc.state!=='deleted'){skipped++;continue}
-   items.unshift(inc);await idbPut(inc);added++;
-  }else{
-   const curTomb=cur.state==='rejected'||cur.state==='deleted';
-   const incTomb=inc.state==='rejected'||inc.state==='deleted';
-   if(curTomb&&!incTomb){skipped++;continue}
-   if((inc.updated||'')>(cur.updated||'')){Object.assign(cur,inc);await idbPut(cur);updated++}
-   else skipped++;
-  }
- }
- items.sort((a,b)=>(b.created||'').localeCompare(a.created||''));
- bc&&bc.postMessage({type:'updated',tabId,at:new Date().toISOString()});
- render();
- toast('読み込み完了：追加'+added+'・更新'+updated+'・見送り'+skipped);
-}
-async function handleImportFile(file,forceCandidate){
- let data;
- try{data=JSON.parse(await file.text())}catch(e){toast('JSONとして読めませんでした');return}
- let list;
- try{list=validateImport(data)}catch(e){toast('読み込めません：'+e.message);return}
- const when=data&&data.exportedAt?new Date(data.exportedAt).toLocaleString('ja-JP'):'日時不明';
- const msg=(forceCandidate?'巡回の提案':'記録')+'を読み込みます。\n件数：'+list.length+'件\n書き出し日時：'+when+'\n今の記録は上書きせず、IDごとに統合します。却下・削除したものは復活しません。';
- if(!confirm(msg))return;
- try{await mergeImport(list,forceCandidate)}catch(e){toast('読み込みに失敗しました：'+e.message)}
-}
-$('importBtn').onclick=()=>$('importFile').click();
-$('proposalBtn').onclick=()=>$('proposalFile').click();
-$('importFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)handleImportFile(f,false)};
-$('proposalFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)handleImportFile(f,true)};
-/* 起動 */
-(async()=>{
- try{await openDb();await loadAll();
-  try{
-   const old=JSON.parse(localStorage.getItem('science-box-v1')||'[]');
-   if(Array.isArray(old)&&old.length&&!localStorage.getItem('science-box-migrated')){
-    let moved=0;
-    for(const o of old){
-     if(!o||o.deletedAt)continue;
-     const it={id:o.id||uid(),subject:SUBJECTS.includes(o.subject)?o.subject:'化学',title:'',text:o.text||'',image:o.image||'',explanation:'',answerImage:'',mistakes:o.mistake?[{scene:'',how:o.mistake,at:o.created||new Date().toISOString()}]:[],units:[],strokes:o.strokes||[],state:o.state==='approved'?'approved':'candidate',hidden:false,created:o.created||new Date().toISOString(),updated:new Date().toISOString()};
-     it.hash=hashOf(it);
-     if(!items.some(i=>i.id===it.id)&&!isTombstoned(it.hash)){items.unshift(it);await idbPut(it);moved++}
-    }
-    localStorage.setItem('science-box-migrated','1');
-    if(moved)toast('前の版の記録'+moved+'件を引き継ぎました');
-   }
-  }catch(e){}
-  render()}
- catch(e){toast('保存場所を開けませんでした：'+(e&&e.message||e));render()}
-})();
-</script>
-</body></html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>理科の箱</title>
+    <meta name="description" content="難関大学（北大、旧帝大、早慶など）の二次記述対策に特化した数学的思考回路インストールシステム。独り言つき実況解説、別解徹底解説、突破口ポイント、大原則を自動生成します。" />
+    <meta name="theme-color" content="#1e1b4b" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="思考回路" />
+    <meta property="og:title" content="理科の箱" />
+    <meta property="og:description" content="難関大学（北大、旧帝大、早慶など）の二次記述対策に特化した数学的思考回路インストールシステム。独り言つき実況解説、別解徹底解説、突破口ポイント、大原則を自動生成します。" />
+    <script>
+      // Suppress benign Vite HMR WebSocket connection notifications in AI Studio environment
+      window.addEventListener('error', function (event) {
+        if (!event) return;
+        var file = event.filename || '';
+        var msg = (event.message || '') + ' ' + (event.error ? event.error.stack || event.error.message || '' : '');
+        if (file.indexOf('@vite/client') !== -1 || msg.indexOf('@vite/client') !== -1 || msg.indexOf('WebSocket') !== -1) {
+          event.stopImmediatePropagation();
+          event.preventDefault();
+          return true;
+        }
+      }, true);
+      window.addEventListener('unhandledrejection', function (event) {
+        if (!event) return;
+        var reason = String(event.reason || '');
+        if (reason.indexOf('@vite/client') !== -1 || reason.indexOf('WebSocket') !== -1) {
+          event.stopImmediatePropagation();
+          event.preventDefault();
+        }
+      }, true);
+    </script>
+    <script>
+      // v372: 制限付きiframe（sandboxでallow-same-originなし、Museアプリ内の
+      // 共有ページ埋め込み等）では localStorage/sessionStorage へのアクセス自体が
+      // SecurityErrorになり、起動直後に真っ白になる。使えない時だけメモリ上の
+      // 代替に差し替えて、表示と部品選択だけは動くようにする（保存はされない）。
+      // 通常のブラウザ・PWAでは実ストレージが使えるので何もしない。
+      (function () {
+        function memoryStorage() {
+          var map = new Map();
+          return {
+            getItem: function (k) { return map.has(String(k)) ? map.get(String(k)) : null; },
+            setItem: function (k, v) { map.set(String(k), String(v)); },
+            removeItem: function (k) { map.delete(String(k)); },
+            clear: function () { map.clear(); },
+            key: function (i) { var keys = Array.from(map.keys()); return i < keys.length ? keys[i] : null; },
+            get length() { return map.size; },
+          };
+        }
+        ['localStorage', 'sessionStorage'].forEach(function (name) {
+          try {
+            var storage = window[name];
+            storage.setItem('__science_storage_probe__', '1');
+            storage.removeItem('__science_storage_probe__');
+          } catch (e) {
+            try { Object.defineProperty(window, name, { value: memoryStorage(), configurable: true }); } catch (e2) {}
+          }
+        });
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BduUh3Ve.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/vendor-BEMJgggB.js">
+    <link rel="stylesheet" crossorigin href="./assets/vendor-dIRGbAJA.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DYlhQ4Re.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+

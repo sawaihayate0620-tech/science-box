@@ -1,0 +1,4 @@
+# v372/v373: 制限付きiframe（不透明オリジン）埋め込みでもcrossorigin付きJS/CSSが読めるよう、静的ファイルにCORSを許可する。同期APIはWorker生成のため対象外。
+/*
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex, nofollow
