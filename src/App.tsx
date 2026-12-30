@@ -703,7 +703,7 @@ export default function App() {
     } catch (e) {
       console.error("Failed to parse stored tags", e);
     }
-    return ['確率', '微積分', '整数', '数列', '極限', '極限・微積分', 'ベクトル', '二次曲線', '複素数平面', 'その他'];
+    return ['化学', '生物', '物理', '地学', '全般', 'その他'];
   });
 
   const handleUpdateTags = useCallback((newTags: string[]) => {
@@ -5208,7 +5208,7 @@ export default function App() {
                   theme="amber"
                   foldWhenEmpty
                   title="僕の「思考インストール」気づきメモ"
-                  placeholder="【例】完全順列問題では包除原理と漸化式の双方から導出できるようにする..."
+                  placeholder="【例】滴定では反応式の係数比と物質量の対応を表に置いてから計算する..."
                   problemInfo={{
                     university: activeProblem.university,
                     field: activeProblem.field,

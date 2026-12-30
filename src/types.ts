@@ -180,7 +180,7 @@ export interface ProblemFolder {
 
 export interface CrossNoteTheme {
   id: string;
-  name: string;               // テーマ名（例: 「共役複素数」「絶対値・偏角」「軌跡・図形」）
+  name: string;               // テーマ名（例: 「限界試薬」「対照実験」「保存量」）
   order: number;              // 並び順
   isCollapsed?: boolean;      // 折りたたみ状態
   createdAt: string;
@@ -213,7 +213,7 @@ export interface HeuristicRuleCard {
   noteId: string;                      // 作成元の親ノートID（永続化上の所属）
   referencedNoteIds?: string[];        // 将来用: 他のまとめノートからの参照ID配列
   themeId?: string | null;             // 所属するテーマID（nullまたは未定義時は「未分類」）
-  title: string;                       // 経験則カードのタイトル（例: 「共役複素数の基本性質を活用する」）
+  title: string;                       // 経験則カードのタイトル（例: 「過不足を先に判定する」）
   content: string;                     // 本文（Markdown / LaTeX数式 / 改行対応）
   relatedProblemIds: string[];         // このカード固有の関連問題ID配列（手動登録）
   
@@ -346,7 +346,7 @@ export interface CrossProblemNote {
   id: string;
   title: string;              // メモのタイトル（例: 「動くものが2つ以上ある時の絶対ルール」）
   description?: string;       // まとめノートの説明文
-  field?: string;             // 数学大分類（例: 「数学ⅠA」「数学ⅡBC」「数学Ⅲ」「全般」）
+  field?: string;             // 科目（例: 「化学」「生物」「物理」「地学」「全般」）
   content: string;            // ユーザー自身の言葉でまとめた経験則・教訓（Markdown / LaTeX数式対応・元データ完全保持）
   category?: string;          // 分野・カテゴリ（単一または複数タグのJSON/カンマ文字列）
   categories?: string[];      // 複数分野タグ配列（最大3つまで）
@@ -375,7 +375,7 @@ export interface TriggerCard {
   trigger: string;         // 表: 問題文のサイン・条件（例: 2変数が動く最大・最小）
   action: string;          // 裏: 取るべき初手・鉄則（例: まず1文字固定（予選決勝法）で範囲を確定）
   trap?: string;           // 裏: やってはいけない悪手・落とし穴（任意）
-  category: string;        // 分野（微積分、確率、整数、全般等、またはJSON文字列）
+  category: string;        // 分野（化学、生物、物理、地学、全般等、またはJSON文字列）
   categories?: string[];   // 複数分野タグ配列（問題解説と同じタグマスターから最大3つまで選択可能）
   mastered: boolean;       // 習得済みフラグ（「覚えた」/「まだ」）
   createdAt: string;
@@ -384,7 +384,7 @@ export interface TriggerCard {
 
 export interface SolutionTheme {
   id: string;
-  title: string;                // 解法テーマ・タイトル（例: 「動くものが2つ以上ある時の絶対ルール」/「積分方程式の3大解法パターン」）
+  title: string;                // 解法テーマ・タイトル（例: 「過不足を先に判定する」/「対照実験の切り分け」）
   themeTitle?: string;          // 互換性のためのエイリアス
   content: string;              // 定石・解法手順・アルゴリズム・場合分け・答案作成上の注意点（Markdown / LaTeX数式対応）
   category?: string;            // 分野・カテゴリ（単一または複数タグのJSON/カンマ文字列）
