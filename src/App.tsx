@@ -4930,7 +4930,7 @@ export default function App() {
                     id="detail-prev-problem-btn"
                     disabled={!detailNav.prevId}
                     onClick={() => detailNav.prevId && handleSelectProblem(detailNav.prevId)}
-                    className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1 shadow-2xs transition-all enabled:hover:bg-blue-50 enabled:hover:text-blue-800 enabled:cursor-pointer disabled:opacity-40 active:scale-95"
+                    className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1 shadow-2xs transition-all enabled:hover:bg-blue-50 enabled:hover:text-blue-800 enabled:cursor-pointer disabled:opacity-40 active:scale-95"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>前の問題</span>
@@ -4943,7 +4943,7 @@ export default function App() {
                     id="detail-next-problem-btn"
                     disabled={!detailNav.nextId}
                     onClick={() => detailNav.nextId && handleSelectProblem(detailNav.nextId)}
-                    className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1 shadow-2xs transition-all enabled:hover:bg-blue-50 enabled:hover:text-blue-800 enabled:cursor-pointer disabled:opacity-40 active:scale-95"
+                    className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 flex items-center gap-1 shadow-2xs transition-all enabled:hover:bg-blue-50 enabled:hover:text-blue-800 enabled:cursor-pointer disabled:opacity-40 active:scale-95"
                   >
                     <span>次の問題</span>
                     <ChevronRight className="w-4 h-4" />
@@ -5302,7 +5302,7 @@ export default function App() {
                     <details className="mt-3" data-testid="answer-figure-auxiliary">
                       <summary className="flex min-h-[44px] cursor-pointer items-center justify-center text-xs font-bold text-slate-500">補助：正解図の入れ替え</summary>
                     <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
-                      <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
+                      <label className="min-h-[44px] inline-flex items-center px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
                         {activeProblem.answerFigureFile?.data ? '解説側の図（正解図）を差し替える' : '解説側の図（正解図）を入れる'}
                         <input
                           type="file"
@@ -5326,7 +5326,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleUpdateProblemAnswerFigure(activeProblem.id, null)}
-                          className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200"
+                          className="min-h-[44px] px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200"
                         >
                           正解図を消す
                         </button>
@@ -5399,7 +5399,7 @@ export default function App() {
                                         setVaultJumpListOpen(false);
                                         handleOpenVaultPart(e.recordId, activeProblem.id);
                                       }}
-                                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-teal-50 cursor-pointer"
+                                      className="min-h-[44px] w-full text-left px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-teal-50 cursor-pointer"
                                     >
                                       {e.label}の添削へ
                                     </button>
@@ -5589,7 +5589,7 @@ export default function App() {
                       </div>
                     )}
                     <div className="flex items-center justify-center gap-2 flex-wrap">
-                      <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
+                      <label className="min-h-[44px] inline-flex items-center px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
                         {activeProblem.whiteOutputPhotoFile?.data ? '答案写真を差し替える' : '答案写真を入れる'}
                         <input type="file" accept="image/*" className="hidden" data-testid="white-output-photo-input"
                           onChange={async (e) => {
@@ -5605,7 +5605,7 @@ export default function App() {
                       {activeProblem.whiteOutputPhotoFile?.data && (
                         <button type="button"
                           onClick={() => handleUpdateProblemWhiteOutputPhoto(activeProblem.id, null)}
-                          className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200">
+                          className="min-h-[44px] px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200">
                           答案写真を消す
                         </button>
                       )}
@@ -5673,7 +5673,7 @@ export default function App() {
                             setProblemTalkSent(true);
                             setProblemTalkOpen(false);
                           }}
-                          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold cursor-pointer active:scale-95 disabled:opacity-40"
+                          className="min-h-[44px] px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold cursor-pointer active:scale-95 disabled:opacity-40"
                           data-testid="problem-talk-send"
                         >
                           送る
@@ -5681,7 +5681,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setProblemTalkOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95"
+                          className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95"
                           data-testid="problem-talk-cancel"
                         >
                           やめる
@@ -5759,7 +5759,7 @@ export default function App() {
                           data-jump-heading
                           aria-pressed={linkedSide === 'notes'}
                           onClick={() => setLinkedSide('notes')}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                          className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
                             linkedSide === 'notes'
                               ? 'bg-amber-500 text-white shadow-2xs'
                               : 'text-slate-600 hover:text-amber-900'
@@ -5773,7 +5773,7 @@ export default function App() {
                           data-jump-heading
                           aria-pressed={linkedSide === 'dict'}
                           onClick={() => setLinkedSide('dict')}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                          className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
                             linkedSide === 'dict'
                               ? 'bg-orange-700 text-white shadow-2xs'
                               : 'text-slate-600 hover:text-amber-900'
@@ -5801,7 +5801,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleCreateNewCrossNote(activeProblem.id)}
-                            className="px-3 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                            className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>新規手動作成</span>
@@ -5817,7 +5817,7 @@ export default function App() {
                                   setActiveCrossNoteId(note.id);
                                   setActiveTab('crossNotes');
                                 }}
-                                className="px-3 py-1.5 bg-white hover:bg-amber-50/70 border border-amber-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-900 transition-all flex items-center gap-1.5 shadow-2xs group cursor-pointer"
+                                className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-amber-50/70 border border-amber-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-900 transition-all flex items-center gap-1.5 shadow-2xs group cursor-pointer"
                               >
                                 <Notebook className="w-3.5 h-3.5 text-amber-600" />
                                 <span className="truncate max-w-[200px]">{note.title || '無題の型メモ'}</span>
@@ -5837,7 +5837,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleCreateNewSolutionTheme(activeProblem.id)}
-                            className="px-3.5 py-1.5 bg-orange-700 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                            className="min-h-[44px] px-3.5 py-1.5 bg-orange-700 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>新規手順メモを登録</span>
@@ -5853,7 +5853,7 @@ export default function App() {
                                   setActiveSolutionThemeId(theme.id);
                                   setActiveTab('solutionDict');
                                 }}
-                                className="px-3 py-1.5 bg-white hover:bg-amber-50/70 border border-amber-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-900 transition-all flex items-center gap-1.5 shadow-2xs group cursor-pointer"
+                                className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-amber-50/70 border border-amber-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-900 transition-all flex items-center gap-1.5 shadow-2xs group cursor-pointer"
                               >
                                 <BookOpen className="w-3.5 h-3.5 text-amber-600" />
                                 <span className="truncate max-w-[200px]">{theme.title || theme.themeTitle || '無題の手順メモ'}</span>
@@ -6089,14 +6089,14 @@ export default function App() {
                   type="button"
                   data-mistake-quote-save=""
                   onClick={handleSaveMistakeQuoteDraft}
-                  className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+                  className="min-h-[44px] px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
                 >
                   保存する
                 </button>
                 <button
                   type="button"
                   onClick={() => setMistakeQuoteDraft(null)}
-                  className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
+                  className="min-h-[44px] px-3 py-2 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 rounded-lg text-xs font-extrabold cursor-pointer active:scale-95"
                 >
                   キャンセル
                 </button>
@@ -6583,7 +6583,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setReselectSideMemoId(null)}
-              className="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 cursor-pointer active:scale-95"
+              className="min-h-[44px] px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 cursor-pointer active:scale-95"
               data-testid="side-memo-reselect-cancel"
             >
               やめる
