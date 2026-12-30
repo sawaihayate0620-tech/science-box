@@ -152,7 +152,27 @@ export default function ProblemEditForm({
       </div>
 
       <div>
-        <span className="mb-1 block text-xs font-bold text-slate-700">科目別の項目（任意・空でもよい）</span>
+        <div className="flex items-center justify-between mb-1">
+          <label htmlFor="edit-problem-text-textarea" className="block text-xs font-bold text-slate-700">
+            問題文（LaTeX・数式対応） 📝
+          </label>
+          <span className="text-[10px] text-slate-500 font-sans">
+            $式$ でインライン数式、$$式$$ で別行立て数式
+          </span>
+        </div>
+        <textarea
+          id="edit-problem-text-textarea"
+          rows={4}
+          value={problemText}
+          onChange={(e) => setProblemText(e.target.value)}
+          className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-sans leading-relaxed transition-all resize-y"
+          placeholder="問題文のテキストを入力してください..."
+        />
+      </div>
+
+      <details className="rounded-xl border border-slate-200 bg-white px-3 py-2" data-testid="problem-subject-payload-optional">
+        <summary className="text-xs font-bold text-slate-700 cursor-pointer">科目別の項目（任意・空でもよい）</summary>
+        <div className="mt-2">
         {payloadSubject ? (
           <SubjectPayloadInputs
             subject={payloadSubject}
@@ -174,26 +194,8 @@ export default function ProblemEditForm({
             ))}
           </div>
         )}
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between mb-1">
-          <label htmlFor="edit-problem-text-textarea" className="block text-xs font-bold text-slate-700">
-            問題文（LaTeX・数式対応） 📝
-          </label>
-          <span className="text-[10px] text-slate-500 font-sans">
-            $式$ でインライン数式、$$式$$ で別行立て数式
-          </span>
         </div>
-        <textarea
-          id="edit-problem-text-textarea"
-          rows={4}
-          value={problemText}
-          onChange={(e) => setProblemText(e.target.value)}
-          className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-sans leading-relaxed transition-all resize-y"
-          placeholder="問題文のテキストを入力してください..."
-        />
-      </div>
+      </details>
 
       <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-200">
         <button

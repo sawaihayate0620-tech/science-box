@@ -5,6 +5,7 @@ import type { MathProblem } from '../types';
 import { stuckMemoSourceLabel, type StuckMemo, type StuckMemoSource } from '../lib/stuckMemos';
 import { extractEffectiveProblemText } from '../lib/problemUtils';
 import { RenderMarkdown } from '../lib/math';
+import { SUBJECT_MISTAKE_HINTS, subjectOfProblem } from '../lib/subjectPayload';
 
 interface StuckMemoDialogProps {
   problem: MathProblem | null;
@@ -47,6 +48,8 @@ export default function StuckMemoDialog({
 
   if (!problem) return null;
   const problemText = (extractEffectiveProblemText(problem) || problem.problemText || '').trim();
+  const subject = subjectOfProblem(problem);
+  const hints = subject ? SUBJECT_MISTAKE_HINTS[subject] : ['小問：', '場面：', '落とし方：'];
 
   const handleSave = () => {
     const text = draft.trim();
@@ -90,6 +93,43 @@ export default function StuckMemoDialog({
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-1.5" data-testid="stuck-memo-subject-hints">
+              {hints.map((hint) => (
+                <button key={hint} type="button" onClick={() => setDraft((d) => d.includes(hint) ? d : `${d}${d && !d.endsWith('\n') ? '\n' : ''}${hint}`)} className="px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 cursor-pointer active:scale-95">{hint}</button>
+              ))}
+              <span className="text-[11px] text-slate-500 self-center">合図は任意。使わなくても保存できる。</span>
+            </div>
+            <textarea
+              data-testid="stuck-memo-input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={subject ? `${subject}のミスを1行で。合図は任意で、空欄のまま保存しなくてよい` : 'どこで、どう落としたかを1行で'}
+              rows={3}
+              className="w-full text-base sm:text-sm leading-relaxed border border-amber-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-300"
+            />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="stuck-memo-save"
+                onClick={handleSave}
+                disabled={!draft.trim()}
+                className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+              >
+                保存する
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-2 text-slate-500 hover:text-slate-700 text-xs font-extrabold cursor-pointer"
+              >
+                閉じる
+              </button>
+            </div>
+          </div>
+          <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" data-testid="stuck-memo-context">
+            <summary className="text-xs font-extrabold text-slate-600 cursor-pointer">問題文と今までのミス記録を見る</summary>
+            <div className="mt-3 space-y-3">
           {problemText && (
             <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base leading-relaxed text-slate-800">
               <RenderMarkdown text={problemText} />
@@ -134,38 +174,8 @@ export default function StuckMemoDialog({
             </div>
           )}
 
-          <div className="space-y-2">
-            <textarea
-              data-testid="stuck-memo-input"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder={
-                source === 'exercise'
-                  ? '例：(2) で、(1) の結果をどう使うか見えなかった／条件を式に直す所で止まった'
-                  : '例：過不足の境目でいつも迷う／最初の一手が出なかった'
-              }
-              rows={3}
-              className="w-full text-base sm:text-sm leading-relaxed border border-amber-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-300"
-            />
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                data-testid="stuck-memo-save"
-                onClick={handleSave}
-                disabled={!draft.trim()}
-                className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
-              >
-                保存する
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-3 py-2 text-slate-500 hover:text-slate-700 text-xs font-extrabold cursor-pointer"
-              >
-                閉じる
-              </button>
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </div>

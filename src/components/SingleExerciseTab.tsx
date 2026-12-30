@@ -84,6 +84,7 @@ import ReservationBox from './ReservationBox';
 import { ProblemPickerModal } from './ProblemPickerModal';
 import { SearchInputBar } from './SearchInputBar';
 import { NextActionLabel } from './NextActionLabel';
+import { SUBJECT_ANSWER_CHECKS, subjectOfProblem } from '../lib/subjectPayload';
 
 export interface SingleExerciseLaunch {
   problemId: string;
@@ -842,16 +843,16 @@ export default function SingleExerciseTab({
                   <NextActionLabel problemId={problem.id} />
                 </button>
               )}
+              <button type="button" onClick={() => onOpenProblem(problem.id)} className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-teal-300 text-teal-700 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-open-explanation">
+                <BookOpen className="w-4 h-4" />
+                解説を開く
+              </button>
               {onWriteMistakeRecord && (
                 <button type="button" onClick={() => onWriteMistakeRecord(problem.id)} className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-amber-300 text-amber-700 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-mistake-record">
                   <Crosshair className="w-4 h-4" />
                   ミス記録を書く
                 </button>
               )}
-              <button type="button" onClick={() => onOpenProblem(problem.id)} className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-teal-300 text-teal-700 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-open-explanation">
-                <BookOpen className="w-4 h-4" />
-                解説を開く
-              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -914,6 +915,7 @@ export default function SingleExerciseTab({
                   )}
                 </h3>
                 <p className="text-[11px] text-slate-500 leading-relaxed">問題文と解説全文を採点の基準にします。メモ評価とは同じ単問の記録に入ります。</p>
+                {subjectOfProblem(problem) && <p className="text-[11px] font-bold text-violet-700" data-testid="single-subject-answer-check">{subjectOfProblem(problem)}の答案確認：{SUBJECT_ANSWER_CHECKS[subjectOfProblem(problem)!]}</p>}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setIntake({ kind: 'grading', apiMode: true })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-grading-api">APIで採点</button>
                   <button type="button" onClick={() => void handwriting.copyAll('answer', gradingPrompt, '手書き答案')} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white border border-violet-300 text-violet-700 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-grading-copy-aistudio">
@@ -932,6 +934,16 @@ export default function SingleExerciseTab({
                     <ClipboardPaste className="w-4 h-4" /> 採点を取り込む
                   </button>
                 </div>
+                {(session.gradingImported || existingParts?.hasGrading) && (
+                  <div className="rounded-xl bg-white border border-violet-200 px-3 py-2.5 space-y-2" data-testid="single-after-grading">
+                    <p className="text-xs font-black text-slate-800">採点の次：解説を読む → ミスを1行残す → 必要なら復習に入れる</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => onOpenProblem(problem.id)} className="px-3 py-2 rounded-lg bg-teal-700 text-white text-xs font-black cursor-pointer active:scale-95">解説を読む</button>
+                      {onWriteMistakeRecord && <button type="button" onClick={() => onWriteMistakeRecord(problem.id)} className="px-3 py-2 rounded-lg bg-white border border-amber-300 text-amber-700 text-xs font-black cursor-pointer active:scale-95">ミスを残す</button>}
+                      {onNextAction && <button type="button" onClick={() => onNextAction(problem.id)} className="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-black cursor-pointer active:scale-95">次にどうするか決める</button>}
+                    </div>
+                  </div>
+                )}
               </section>
             )}
           </div>
