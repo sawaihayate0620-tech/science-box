@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 43 old math wording / auxiliary front', () => {
-  it('版番号は44', () => expect(APP_VERSION).toBe(44));
+  it('版番号は45', () => expect(APP_VERSION).toBe(45));
 
   it('演習の入口は設計図演習・1問演習でそろい、旧称が前面に無い', () => {
     const app = source('src/App.tsx');
