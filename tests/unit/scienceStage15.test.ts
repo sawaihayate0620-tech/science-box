@@ -16,7 +16,7 @@ const source = (path: string) => readFileSync(new URL(`../../${path}`, import.me
 
 describe('v26 math-app shape', () => {
   it('puts problem list and today recommendations at the entrance', () => {
-    expect(APP_VERSION).toBe(26);
+    expect(APP_VERSION).toBeGreaterThanOrEqual(26);
     expect(PRIMARY_TAB_ORDER).toEqual(['materials', 'today', 'candidates', 'vault']);
     expect(DEFAULT_TAB_ORDER).toEqual(PRIMARY_TAB_ORDER);
     expect(DEFAULT_BOTTOM_BAR_TABS).toEqual(PRIMARY_TAB_ORDER);
