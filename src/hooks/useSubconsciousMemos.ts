@@ -15,53 +15,7 @@ export interface SubconsciousMemo {
 
 const STORAGE_KEY = 'science_subconscious_memos';
 
-export const INITIAL_SUBCONSCIOUS_MEMOS: SubconsciousMemo[] = [
-  {
-    id: 'memo_default_1',
-    text: '積分区間はヒントのかたまり',
-    category: '数学・微積分',
-    priority: 'high',
-    isMastered: false,
-    createdAt: Date.now() - 50000,
-    updatedAt: Date.now() - 50000,
-  },
-  {
-    id: 'memo_default_2',
-    text: '積分区間はできるだけシンプルに',
-    category: '数学・微積分',
-    priority: 'high',
-    isMastered: false,
-    createdAt: Date.now() - 40000,
-    updatedAt: Date.now() - 40000,
-  },
-  {
-    id: 'memo_default_3',
-    text: '階差数列は $n \\ge 2$ の時から',
-    category: '数学・数列',
-    priority: 'high',
-    isMastered: false,
-    createdAt: Date.now() - 30000,
-    updatedAt: Date.now() - 30000,
-  },
-  {
-    id: 'memo_default_4',
-    text: '対称性はまず $x=0$ や $x=a$ で疑う',
-    category: '数学・図形/関数',
-    priority: 'normal',
-    isMastered: false,
-    createdAt: Date.now() - 20000,
-    updatedAt: Date.now() - 20000,
-  },
-  {
-    id: 'memo_default_5',
-    text: '確率の「少なくとも」は余事件を考える',
-    category: '数学・確率',
-    priority: 'normal',
-    isMastered: false,
-    createdAt: Date.now() - 10000,
-    updatedAt: Date.now() - 10000,
-  },
-];
+export const INITIAL_SUBCONSCIOUS_MEMOS: SubconsciousMemo[] = [];
 
 export interface UseSubconsciousMemosOptions {
   onMemosSaved?: (memos: SubconsciousMemo[]) => void;
