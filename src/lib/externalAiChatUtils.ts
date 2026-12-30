@@ -206,11 +206,11 @@ export function generateExternalAiQuestionPrompt(options: GenerateExternalAiProm
     lines.push('以下の大学入試理科問題について、現在手元にある解説に記載されていない【別解（別のアプローチ・別解法）】を教えてください。');
     lines.push('高校生・大学受験生向けに、論理的かつ厳密に、かつ初手の方針が理解できるように丁寧に解説してください。');
   } else if (intent === 'my_alternative_solution') {
-    lines.push('以下の大学入試理科問題について、私が考えた【別解の方針・アイデア】が数学的に正しく成立するかを検証・添削してください。');
+    lines.push('以下の大学入試理科問題について、私が考えた【別解の方針・アイデア】が理科として正しく成立するかを検証・添削してください。');
     lines.push('もし成立する場合は最後まで解き切る答案を、不備や困難がある場合は改善点や落とし穴を教えてください。');
   } else {
     lines.push('以下の大学入試理科問題、およびその解説について疑問点があります。');
-    lines.push('高校数学学習者向けに、論理的かつ直感的に分かりやすく解説してください。');
+    lines.push('高校理科（化学・生物・物理・地学）学習者向けに、論理的かつ直感的に分かりやすく解説してください。');
   }
   lines.push('');
 
@@ -344,18 +344,18 @@ export function generateExternalAiQuestionPrompt(options: GenerateExternalAiProm
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
   lines.push('【AIへの回答リクエスト】');
   if (intent === 'alternative_solution') {
-    lines.push('1. 【本解説と異なる別アプローチの提示】: 上記に記載した「現在手元にある本解説」で用いられている解法方針（主解法）とは異なる、別のアプローチによる【別解】を提示してください（例: 代数的手法に対する幾何的考察、座標設定、ベクトル導入、関数の微積分的アプローチ、対称性の利用、不等式評価、背理法・対偶法など）。');
+    lines.push('1. 【本解説と異なる別アプローチの提示】: 上記に記載した「現在手元にある本解説」で用いられている解法方針（主解法）とは異なる、別のアプローチによる【別解】を提示してください（例: 化学は反応式 vs 物質量、生物は図 vs 用語・対照、物理は運動方程式 vs 保存量、地学は表 vs グラフの軸など）。');
     lines.push('2. 【発想の糸口（なぜその解法を思いつくのか）】: 問題文のどの条件や数式の特徴からその別解のアプローチが着想できるのか（思考プロセス・着眼点）を冒頭で解説してください。');
     lines.push('3. 【完答までの完全な答案記述】: 別解の方針に基づいて、答案としてそのまま通用する厳密な解答プロセスをステップごとに記述してください。');
     lines.push('4. 【本解説との比較】: 「手元の本解説」と今回提示した「別解」を比較し、計算量の多寡（どちらが速く解けるか）、発想の難易度（初見で思いつきやすいか）、他の問題への汎用性の観点からアドバイスを記載してください。');
   } else if (intent === 'my_alternative_solution') {
-    lines.push('1. 【成否の判定】: 私が考えた上記の方針（別解アイデア）が数学的に正しく成立するかを明確に判定してください。');
+    lines.push('1. 【成否の判定】: 私が考えた上記の方針（別解アイデア）が理科として正しく成立するかを明確に判定してください。');
     lines.push('2. 【論理の検証と落とし穴】: 方針に論理の飛躍、反例の存在、十分性の不足、同値性の崩れ、あるいは計算量の爆発など、入試答案としての注意点や欠陥がないかを具体的に指摘してください。');
     lines.push('3. 【完答までの模範プロセス】: この方針で最後まで解き進める場合の正しい解答プロセスを示してください。');
     lines.push('4. 【本解説との比較とアドバイス】: 手元の本解説のアプローチと比べて、この別解の優れている点や使いどころを解説してください。');
   } else {
     lines.push('1. 解説全文の文脈と、上記でマーキングした『★ここが質問者の疑問箇所です★』の位置関係を踏まえて、この疑問が生じる背景や誤解しやすいポイントを丁寧に解きほぐしてください。');
-    lines.push('2. 式変形の根拠、定理・公式適用の前提条件、またはグラフ・図形的イメージを明示してください。');
+    lines.push('2. 式変形の根拠、定理・公式適用の前提条件、またはグラフ・図表の読み取りを明示してください。');
     lines.push('3. 途中式を省略せず、つまずきやすいステップほど丁寧に式変形を記述してください。');
   }
   lines.push('');
@@ -377,7 +377,7 @@ export function generateExternalAiQuestionPrompt(options: GenerateExternalAiProm
   lines.push('     $$');
   lines.push('4. 【LaTeX記法の統一】:');
   lines.push('   ・分数はスラッシュ a/b ではなく必ず \\frac{a}{b} を用いてください。');
-  lines.push('   ・根号は \\sqrt{...}、上付き添字は x^{2}、下付き添字は a_{n+1}、ベクトルは \\vec{v} または \\overrightarrow{AB}、極限は \\lim_{x \\to a}、積分は \\int_{a}^{b} を正確に記述してください。');
+  lines.push('   ・根号は \\sqrt{...}、上付き添字は x^{2}、下付き添字は a_{n+1}、化学式・単位は $\\mathrm{mol}$、$\\mathrm{m/s}$ のように を正確に記述してください。');
   lines.push('   ・\\[ ... \\] や \\( ... \\) の記法は使わず、必ず $...$（文中）と $$...$$（独立ブロック）を使用してください。');
   lines.push('5. 【見出しと箇条書き】:');
   lines.push('   ・解説と同じように ### 1. 着眼点・発想の糸口, ### 2. 答案プロセス, ### 3. まとめ など、Markdown見出し（### ）や箇条書き（・）を用いて構造化してください。');
@@ -402,7 +402,7 @@ export const CROSS_NOTE_QUESTION_TEMPLATES: CrossNoteQuestionTemplate[] = [
     badge: '🎯 想起トリガー(If-Then)',
     label: '🎯「問題文の何を見たら想起すべきか？（発想トリガーの言語化）」',
     description: '本番でパッと頭に浮かべるための問題文シグナル・発動条件を特定',
-    defaultQuestion: '入試本番でこの経験則を迷わず想起するために、問題文の「どのような数式形状・条件文・キーワード（例: 対称性、不等式評価、文字の消去順序など）」を見た瞬間にこの思考ルールを発動すべきでしょうか？発想のシグナル（If-Thenの「もし〜なら」の条件部分）を具体的に言語化してください。',
+    defaultQuestion: '入試本番でこの経験則を迷わず想起するために、問題文の「どのような条件文・図表・キーワード（例: 完全に反応した、対照実験、軸の向きなど）」を見た瞬間にこの思考ルールを発動すべきでしょうか？発想のシグナル（If-Thenの「もし〜なら」の条件部分）を具体的に言語化してください。',
   },
   {
     id: 'exceptions',
@@ -442,8 +442,8 @@ export function generateCrossNoteAiPrompt(options: GenerateCrossNoteAiPromptOpti
 
   const lines: string[] = [];
 
-  lines.push('【大学入試数学：自作の思考鉄則・解法経験則（If-Thenルール）の検証と深掘り依頼】');
-  lines.push('高校数学・難関大入試数学の過去問演習を通じて、私がまとめた以下の「思考の型・反省教訓・マイルール」について、入試本番の実戦力向上という観点からアドバイスをお願いします。');
+  lines.push('【大学入試理科：自作の思考鉄則・解法経験則（If-Thenルール）の検証と深掘り依頼】');
+  lines.push('高校理科・難関大入試理科の過去問演習を通じて、私がまとめた以下の「思考の型・反省教訓・マイルール」について、入試本番の実戦力向上という観点からアドバイスをお願いします。');
   lines.push('');
 
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -484,10 +484,10 @@ export function generateCrossNoteAiPrompt(options: GenerateCrossNoteAiPromptOpti
 
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
   lines.push('【AIへの回答リクエスト（経験則・思考の型としての深掘り）】');
-  lines.push('1. 【思考ルールの本質と妥当性の講評】: 私がまとめた上記の「思考ルール・If-Then教訓」の有効性を数学的に評価し、より洗練された「思考の言語化」があれば補足してください。');
+  lines.push('1. 【思考ルールの本質と妥当性の講評】: 私がまとめた上記の「思考ルール・If-Then教訓」の有効性を理科として評価し、より洗練された「思考の言語化」があれば補足してください。');
   lines.push('2. 【発動トリガーの鋭利化】: 本番の緊張下でも見落とさないよう、問題文中の「何を見たらこのルールを即座に想起すべきか」という認知シグナル（If-Then）を明確に示してください。');
   lines.push('3. 【過信の罠と反例・損切りライン】: このルールが破綻するケースや、方針適用後に行き詰まった時の「撤退判断（損切り基準）」を具体的に提示してください。');
-  lines.push('4. 【他分野への展開】: 整数・微積・数列・幾何など、異なる単元で同じ思考法が決め手となる相似形の入試問題例を挙げてください。');
+  lines.push('4. 【他分野への展開】: 化学・生物・物理・地学など、異なる科目で同じ思考法が決め手となる相似形の入試問題例を挙げてください。');
   lines.push('');
 
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -502,7 +502,7 @@ export function generateCrossNoteAiPrompt(options: GenerateCrossNoteAiPromptOpti
   lines.push('            &= 2(x + 1)^2 - 1');
   lines.push('     \\end{aligned}');
   lines.push('     $$');
-  lines.push('4. 【LaTeX記法の統一】: 分数は \\frac{a}{b}、根号は \\sqrt{...}、ベクトルは \\vec{v} または \\overrightarrow{AB}、極限は \\lim_{x \\to a}、積分は \\int_{a}^{b} を使用してください。');
+  lines.push('4. 【LaTeX記法の統一】: 分数は \\frac{a}{b}、根号は \\sqrt{...}、化学式・単位は $\\mathrm{mol}$、$\\mathrm{m/s}$ のように を使用してください。');
   lines.push('5. 【見出しと箇条書き】: ### 1. 評価・講評, ### 2. 想起シグナル, ### 3. 罠と損切り基準, ### 4. 他分野への展開 など、Markdown見出し（### ）で構造化してください。');
 
   return lines.join('\n');
@@ -524,14 +524,14 @@ export const SOLUTION_DICT_QUESTION_TEMPLATES: CrossNoteQuestionTemplate[] = [
     badge: '📋 適用条件・前提リスト',
     label: '📋「この定石・公式が使える厳密な前提条件と使えない場合」',
     description: '成立要件（連続性、定義域、実数条件等）と適用限界を整理',
-    defaultQuestion: 'この典型解法・アルゴリズムが数学的に成立するための【厳密な前提条件（定義域、連続・微分可能性、正負、同値条件など）】を整理し、逆に「この条件が欠けていると適用できない・誤答になるケース」を明確に示してください。',
+    defaultQuestion: 'この典型解法が理科として成立するための【厳密な前提条件（法則の適用条件、反応の過不足、対照条件、図表の読み取りなど）】を整理し、逆に「この条件が欠けていると適用できない・誤答になるケース」を明確に示してください。',
   },
   {
     id: 'cost_comparison',
     badge: '⚡ 別解との使い分け比較',
     label: '⚡「他の競合解法（反応式 vs 物質量、図 vs 用語、法則 vs 保存量等）とのコスト比較」',
     description: '計算量、ミス誘発率、初見での思いつきやすさの優劣を分析',
-    defaultQuestion: 'この解法テーマと同じ目標を達成できる他の定番解法（例: 代数的計算 vs 幾何的考察 vs ベクトル vs 座標設定 vs 微分など）と比較して、この解法が圧倒的に優位になる問題設定と、逆に別解の方が計算量・ミス防止の観点で速い場合の使い分け基準を教えてください。',
+    defaultQuestion: 'この解法テーマと同じ目標を達成できる他の定番解法（例: 反応式 vs 物質量、運動方程式 vs 保存量、図 vs 用語など）と比較して、この解法が圧倒的に優位になる問題設定と、逆に別解の方が計算量・ミス防止の観点で速い場合の使い分け基準を教えてください。',
   },
   {
     id: 'exam_disguise',
@@ -557,8 +557,8 @@ export function generateSolutionDictAiPrompt(options: GenerateSolutionDictAiProm
 
   const lines: string[] = [];
 
-  lines.push('【大学入試数学：自作の解法辞典・典型解法アルゴリズムの厳密検証と体系化依頼】');
-  lines.push('高校数学・難関大入試数学の学習において、私が整理した以下の「典型解法・定石アルゴリズム手順（解法インデックス）」について、記述答案の厳密性・採点基準・適用限界の観点からアドバイスをお願いします。');
+  lines.push('【大学入試理科：自作の解法辞典・典型解法の厳密検証と体系化依頼】');
+  lines.push('高校理科・難関大入試理科の学習において、私が整理した以下の「典型解法・定石アルゴリズム手順（解法インデックス）」について、記述答案の厳密性・採点基準・適用限界の観点からアドバイスをお願いします。');
   lines.push('');
 
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -617,7 +617,7 @@ export function generateSolutionDictAiPrompt(options: GenerateSolutionDictAiProm
   lines.push('            &= 2(x + 1)^2 - 1');
   lines.push('     \\end{aligned}');
   lines.push('     $$');
-  lines.push('4. 【LaTeX記法の統一】: 分数は \\frac{a}{b}、根号は \\sqrt{...}、ベクトルは \\vec{v} または \\overrightarrow{AB}、極限は \\lim_{x \\to a}、積分は \\int_{a}^{b} を使用してください。');
+  lines.push('4. 【LaTeX記法の統一】: 分数は \\frac{a}{b}、根号は \\sqrt{...}、化学式・単位は $\\mathrm{mol}$、$\\mathrm{m/s}$ のように を使用してください。');
   lines.push('5. 【見出しと箇条書き】: ### 1. 減点チェック, ### 2. 成立前提, ### 3. 別解とのコスト比較, ### 4. 難関大での出題 など、Markdown見出し（### ）で構造化してください。');
 
   return lines.join('\n');
@@ -640,7 +640,7 @@ export function generateFreeCustomCrossNotePrompt(options: GenerateFreeCustomCro
   if (trimmedPrompt) {
     lines.push(trimmedPrompt);
   } else {
-    lines.push('以下の数学経験則ノートについて、内容の確認とアドバイスをお願いします。');
+    lines.push('以下の理科経験則ノートについて、内容の確認とアドバイスをお願いします。');
   }
   lines.push('');
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -682,7 +682,7 @@ export function generateFreeCustomSolutionDictPrompt(options: GenerateFreeCustom
   if (trimmedPrompt) {
     lines.push(trimmedPrompt);
   } else {
-    lines.push('以下の数学解法辞典エントリーについて、内容の確認とアドバイスをお願いします。');
+    lines.push('以下の理科解法辞典エントリーについて、内容の確認とアドバイスをお願いします。');
   }
   lines.push('');
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -784,7 +784,7 @@ function correctionMathFormatLines(): string[] {
     '当アプリの数式ビューア（KaTeX）で数式をハッキリ綺麗に表示するため、以下の数式フォーマットを必ず厳守してください：',
     '1. 【すべての数式・変数は半角ドル記号で囲む】: 文中の文字・変数・数字・式は、必ず半角ドル記号 $...$ で囲んでください（例: $x > 0$, $\\alpha, \\beta$）。プレーンテキストの数式は厳禁です。',
     '2. 【重要式や計算ステップは独立行のブロック数式 $$ ... $$ を使用】: 重要な定理式、主たる変形、結論は独立行で $$ ... $$ で囲んでください。',
-    '3. 【LaTeX記法の統一】: 分数は \\frac{a}{b}、根号は \\sqrt{...}、ベクトルは \\vec{v} または \\overrightarrow{AB}、極限は \\lim_{x \\to a}、積分は \\int_{a}^{b} を使用してください。',
+    '3. 【LaTeX記法の統一】: 分数は \\frac{a}{b}、根号は \\sqrt{...}、化学式・単位は $\\mathrm{mol}$、$\\mathrm{m/s}$ のように を使用してください。',
     '4. 【見出しと箇条書き】: Markdown見出し（### ）と箇条書きで構造化してください。コードブロック（```）で全体を囲むのは禁止です。',
   ];
 }
@@ -839,7 +839,7 @@ export function generateCorrectionSectionAiPrompt(options: GenerateCorrectionSec
     }
   }
 
-  lines.push('【大学入試数学：15・20分メモ添削への追加質問】');
+  lines.push('【大学入試理科：15・20分メモ添削への追加質問】');
   lines.push('私は難関大の二次試験対策として、制限時間（15・20分）で「思考メモ」を書く演習をしています。先にAIからメモの添削を受けました。その添削内容について、追加で質問させてください。');
   lines.push('');
 
@@ -934,7 +934,7 @@ export function generateCorrectionRecordAiPrompt(options: GenerateCorrectionReco
     return result;
   };
 
-  lines.push('【大学入試数学：15・20分メモ添削（全体）への追加質問】');
+  lines.push('【大学入試理科：15・20分メモ添削（全体）への追加質問】');
   lines.push('私は難関大の二次試験対策として、制限時間（15・20分）で「思考メモ」を書く演習をしています。先にAIから複数問まとめて添削を受けました。その添削全体について、追加で質問させてください。');
   lines.push('');
 

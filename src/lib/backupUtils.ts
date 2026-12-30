@@ -352,7 +352,7 @@ export async function createCompressedBackupZip(
   const triggerCardsCount = payload.triggerCards?.length ?? 0;
   const solutionThemesCount = payload.solutionThemes?.length ?? 0;
   const subconsciousMemosCount = payload.subconsciousMemos?.length ?? 0;
-  const readmeContent = `# 数学思考回路システム バックアップデータ
+  const readmeContent = `# 理科の箱 バックアップデータ
 - 出力日時: ${new Date().toLocaleString('ja-JP')}
 - 収録問題数: ${payload.problems.length} 問
 - フォルダ数: ${payload.folders?.length ?? 0} 個

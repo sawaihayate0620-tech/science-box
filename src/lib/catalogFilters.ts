@@ -62,7 +62,7 @@ export function parseSourceYear(university: string | undefined | null): number |
 const MOCK_PATTERN = /オープン|実戦|実践|模試|本レ|駿ベネ/;
 const EXAM_PATTERN = /北大\s*\d{4}|北大[\s　]*昔|神戸|筑波|九州\s*\d{4}|他大学|^後期$/;
 const WORKBOOK_PATTERN =
-  /プラチカ|青チャート|解法への道|入試のツボ|マスマティック|XS|ZS|重要|いっしき|分野別|理系数学研究|難関国公立|ハッと目覚める|統計的な推測|問題集|駿台その他|Z会/;
+  /プラチカ|青チャート|解法への道|入試のツボ|マスマティック|XS|ZS|重要|いっしき|分野別|理科研究|難関国公立|ハッと目覚める|統計的な推測|問題集|駿台その他|Z会/;
 
 /**
  * university 欄の自由文字から出典の種類を読み取る。

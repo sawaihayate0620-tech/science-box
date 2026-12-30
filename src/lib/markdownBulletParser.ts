@@ -53,7 +53,7 @@ export function extractRuleBasedTitle(rawText: string): string {
     return bracketMatch[1].trim();
   }
 
-  // 3. 先頭行にコロン「:」「：」がある場合（例:「共役複素数の処理: 実数条件は...」）
+  // 3. 先頭行にコロン「:」「：」がある場合（例:「物質量の処理: 係数比は...」）
   const firstLine = clean.split('\n')[0].trim();
   const colonMatch = firstLine.match(/^([^:：]{2,28})[:：]/);
   if (colonMatch && colonMatch[1].trim().length > 0) {

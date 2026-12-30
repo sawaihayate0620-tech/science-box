@@ -123,7 +123,7 @@ const RAW_MEMO_EXERCISE_SYSTEM_INSTRUCTIONS: SystemInstructionConfig[] = [
 
 2. 重点評価項目（初手・着眼点）
 - 最初に注目すべき条件
-- 主役となる文字・式・図形
+- 主役となる物質・式・図表
 - 問題文の特徴的な表現
 - どの公式・定理・考え方につながるか
 - なぜその着眼点が有効なのか

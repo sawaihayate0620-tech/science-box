@@ -40,7 +40,7 @@ export function sanitizeFilename(name: string, fallback = 'problem'): string {
 
 /**
  * Generate a descriptive, search-friendly filename for a math problem
- * Example: "[東京大学] 2024年第1問 (微積分).md"
+ * Example: "[北海道大学] 2024年第1問 (化学).md"
  */
 export function generateProblemFilename(problem: MathProblem): string {
   const parts: string[] = [];
@@ -82,7 +82,7 @@ export function generateGeminiProblemMarkdown(
   const lines: string[] = [];
 
   // Title
-  const mainTitle = problem.title || (problem.university ? `${problem.university} 数学問題` : '大学入試数学問題');
+  const mainTitle = problem.title || (problem.university ? `${problem.university} 理科問題` : '大学入試理科問題');
   lines.push(`# ${mainTitle}`);
   lines.push('');
 
@@ -196,7 +196,7 @@ export function generateAllProblemsCombinedMarkdown(
   const today = formatLocalDate();
   const isSlim = options?.includeChatHistory === false;
 
-  lines.push(`# 📚 大学入試数学思考ルーチン・問題バンク統合ドキュメント${isSlim ? ' (スリム・思考回路特化版)' : ''}`);
+  lines.push(`# 📚 大学入試理科思考ルーチン・問題バンク統合ドキュメント${isSlim ? ' (スリム・思考回路特化版)' : ''}`);
   lines.push(`> 出力日時: ${today} | 収録問題数: ${problems.length}問${isSlim ? ' | ※AI対話ログ除外・軽量モード' : ''}`);
   lines.push(`> GoogleドライブのGemini連携やNotebookLMでの自然言語横断検索・復習用マスターファイル`);
   lines.push('');
@@ -239,7 +239,7 @@ export async function exportAllProblemsZip(
   const dateStr = formatLocalFileStamp();
   const isSlim = options?.includeChatHistory === false;
   const slimSuffix = isSlim ? '_スリム版' : '';
-  const zipFilename = `数学思考ルーチン_Gemini検索用_${dateStr}_全${problems.length}問${slimSuffix}.zip`;
+  const zipFilename = `理科思考ルーチン_Gemini検索用_${dateStr}_全${problems.length}問${slimSuffix}.zip`;
 
   // 1. Add README guide for Gemini / NotebookLM
   const readmeContent = `# 🤖 Googleドライブ・Gemini・NotebookLM 活用ガイド
@@ -249,18 +249,18 @@ ${isSlim ? '※本エクスポートは「スリム・思考回路特化版」�
 ## 🚀 使い方
 
 ### 方法1: Googleドライブに入れる
-1. Googleドライブに「数学問題バンク」という新規フォルダを作成します。
+1. Googleドライブに「理科問題バンク」という新規フォルダを作成します。
 2. このZIPを展開（解凍）して出てきた .md ファイル群を、そのままGoogleドライブのフォルダにドラッグ＆ドロップします。
 3. Googleドライブ右上のGeminiアイコン（または検索バー）で：
-   - 「相加相乗平均を使って解いた問題を探して」
-   - 「東大の微積分で周期性に着目した解説はどれ？」
-   - 「確率漸化式の問題の突破口をまとめて」
+   - 「物質量の表を使って解いた問題を探して」
+   - 「北大の化学で過不足に着目した解説はどれ？」
+   - 「対照実験の問題の突破口をまとめて」
    と質問するだけで、Geminiがファイルを横断検索して解説・回答してくれます。
 
 ### 方法2: Google NotebookLM（無料・最強のおすすめ）
 1. [NotebookLM (notebooklm.google.com)](https://notebooklm.google.com) にアクセスします。
 2. 「新しいノートブック」を作成し、ソースとしてこのZIP内の「全問題まとめ_統合マスター.md」または個別 .md ファイルを追加します。
-3. ノートブックに質問すると、AIがあなたの解いた数学問題の記憶を完璧に引き出し、解法の共通点や弱点アドバイスを教えてくれます。
+3. ノートブックに質問すると、AIがあなたの解いた理科問題の記憶を完璧に引き出し、解法の共通点や弱点アドバイスを教えてくれます。
 
 ---
 出力日時: ${new Date().toLocaleString('ja-JP')}
@@ -316,20 +316,20 @@ export function generateFilteredProblemsFilename(filterInfo: FilterExportInfo): 
 
   switch (filterInfo.type) {
     case 'folder':
-      baseName = `数学問題バンク_[${filterInfo.name || 'フォルダ'}]_${dateStr}${countPart}`;
+      baseName = `理科問題バンク_[${filterInfo.name || 'フォルダ'}]_${dateStr}${countPart}`;
       break;
     case 'tag':
-      baseName = `数学問題バンク_[${filterInfo.name || 'タグ'}]_${dateStr}${countPart}`;
+      baseName = `理科問題バンク_[${filterInfo.name || 'タグ'}]_${dateStr}${countPart}`;
       break;
     case 'search':
-      baseName = `数学問題バンク_検索「${filterInfo.name || ''}」_${dateStr}${countPart}`;
+      baseName = `理科問題バンク_検索「${filterInfo.name || ''}」_${dateStr}${countPart}`;
       break;
     case 'selection':
-      baseName = `数学問題バンク_選択問題_${dateStr}${countPart}`;
+      baseName = `理科問題バンク_選択問題_${dateStr}${countPart}`;
       break;
     case 'all':
     default:
-      baseName = `数学問題バンク_全問統合_${dateStr}${countPart}`;
+      baseName = `理科問題バンク_全問統合_${dateStr}${countPart}`;
       break;
   }
 
@@ -376,7 +376,7 @@ export function generateFilteredProblemsMarkdown(
       break;
   }
 
-  lines.push(`# 📚 大学入試数学思考ルーチン・問題バンク（${titleSuffix}）${isSlim ? ' [スリム版]' : ''}`);
+  lines.push(`# 📚 大学入試理科思考ルーチン・問題バンク（${titleSuffix}）${isSlim ? ' [スリム版]' : ''}`);
   lines.push(`> 出力対象: ${filterDetail} (全${problems.length}問)${isSlim ? ' | ※AI対話ログ除外' : ''}`);
   lines.push(`> 出力日時: ${today} | 収録問題数: ${problems.length}問`);
   lines.push(`> GoogleドライブのGemini連携やNotebookLMでの自然言語横断検索・復習用マスターファイル`);
@@ -444,10 +444,10 @@ export async function exportFoldersAsZip(
   const zip = new JSZip();
   const dateStr = formatLocalFileStamp();
   const isSlim = options?.includeChatHistory === false;
-  const zipFilename = `数学問題バンク_フォルダ別まとめ_${dateStr}_全${problems.length}問${isSlim ? '_スリム版' : ''}.zip`;
+  const zipFilename = `理科問題バンク_フォルダ別まとめ_${dateStr}_全${problems.length}問${isSlim ? '_スリム版' : ''}.zip`;
 
   // 1. Add README guide for Gemini / NotebookLM
-  const readmeContent = `# 📁 フォルダ別 数学問題バンク活用ガイド
+  const readmeContent = `# 📁 フォルダ別 理科問題バンク活用ガイド
 ${isSlim ? '※本エクスポートは「スリム・思考回路特化版」です（AI対話ログを除外しています）。\n' : ''}
 このZIPファイルには、各フォルダごとに集約されたMarkdown (.md) ファイルが格納されています。
 Google NotebookLM ではフォルダごとにソースを分けて読み込ませることで、志望校別・模試別・分野別の精緻な復習やAI分析が行えます。
@@ -595,7 +595,7 @@ export function generateDigestProblemMarkdown(
 
   const lines: string[] = [];
   const prefix = typeof index === 'number' ? `No.${index + 1} ` : '';
-  const mainTitle = problem.title || (meta.university ? `${meta.university} 入試問題` : '入試数学問題');
+  const mainTitle = problem.title || (meta.university ? `${meta.university} 入試問題` : '入試理科問題');
   
   lines.push(`### ${prefix}[${meta.university}] ${mainTitle} ${problem.isWeak ? '⚡[苦手]' : ''}`);
   
@@ -661,7 +661,7 @@ export function generateDigestProblemsMarkdown(
   const lines: string[] = [];
   const today = formatLocalDate();
 
-  lines.push(`# ⚡ 大学入試数学 思考エッセンス・ダイジェスト (${problems.length}問)`);
+  lines.push(`# ⚡ 大学入試理科 思考エッセンス・ダイジェスト (${problems.length}問)`);
   lines.push(`> 出力日時: ${today} | 形式: AI最適化ダイジェスト（詳細解説・本番戦略・抽象化メタ解法統合）`);
   lines.push(`> Google AI Studio / Gemini 貼り付け用マスターファイル`);
   lines.push('');
@@ -760,7 +760,7 @@ export async function exportChunkedProblemsZip(
   const zip = new JSZip();
   const dateStr = formatLocalFileStamp();
   const chunks = chunkProblems(problems, chunkSize);
-  const zipFilename = `数学問題バンク_分割Part_${format === 'digest' ? '軽量_' : ''}全${problems.length}問_${dateStr}.zip`;
+  const zipFilename = `理科問題バンク_分割Part_${format === 'digest' ? '軽量_' : ''}全${problems.length}問_${dateStr}.zip`;
 
   const readme = `# 🧩 Google AI Studio用 分割ファイル活用ガイド
 全 ${problems.length} 問を、AIが一度に快適に読み込めるよう【${chunkSize}問ずつ・全${chunks.length}パート】に分割しました。
@@ -1126,11 +1126,11 @@ export const AI_TASK_CONFIGS: Record<AiTaskType, AiTaskConfig> = {
     title: '📋 SOP型経験則ノート作成（TRIGGER→STEP方式）',
     shortLabel: 'SOP型経験則ノート',
     description: '「解と係数の関係」ノートと同じSOP形式（TRIGGER／STEP 0〜4／決定木／必然性解説）で、テーマごとの経験則ノートを1本作成します。',
-    systemPrompt: `あなたは難関大学入試数学の指導者であり、受験生本人の「経験則ノート」を代筆するプロの編集者です。
-以下に提供する【数学問題データセット（全{COUNT}問）】（各問題の strategyAndBreakthrough【本番戦略と突破口】や metaSolutionRule【抽象化メタ解法ルール】を含む）を精密に分析し、データセットの中心テーマについて、下記の【SOP形式】で経験則ノートを1本作成してください。
+    systemPrompt: `あなたは難関大学入試理科（化学・生物・物理・地学）の指導者であり、受験生本人の「経験則ノート」を代筆するプロの編集者です。
+以下に提供する【理科問題データセット（全{COUNT}問）】（各問題の strategyAndBreakthrough【本番戦略と突破口】や metaSolutionRule【抽象化メタ解法ルール】を含む）を精密に分析し、データセットの中心テーマについて、下記の【SOP形式】で経験則ノートを1本作成してください。
 
 【SOP形式（構成と見出しを厳密に守ること）】
-# 難関大理系数学 本番初手フリーズ完全撲滅 SOP（標準作業手順書）
+# 難関大理科 本番初手フリーズ完全撲滅 SOP（標準作業手順書）
 **【対象分野：中心テーマと、それに直結する関連分野を列挙】**
 
 ---
@@ -1176,13 +1176,13 @@ export const AI_TASK_CONFIGS: Record<AiTaskType, AiTaskConfig> = {
     title: '🔍 弱点傾向・失点盲点の分析と克服処方箋',
     shortLabel: '弱点傾向分析',
     description: '苦手マーク（isWeak: true）や未習得の問題に着目し、受験生の思考の盲点と優先すべき学習テーマを洗い出します。',
-    systemPrompt: `あなたは大学入試数学の最高峰の指導者です。
-以下に提供する【数学問題データセット（全{COUNT}問）】（各問題の \`strategyAndBreakthrough\`【本番戦略と突破口】や \`metaSolutionRule\`【抽象化メタ解法ルール】を含む）を精密に分析し、この受験生の学力を最大化するための客観的かつ実践的な指導レポートを作成してください。
+    systemPrompt: `あなたは大学入試理科（化学・生物・物理・地学）の最高峰の指導者です。
+以下に提供する【理科問題データセット（全{COUNT}問）】（各問題の \`strategyAndBreakthrough\`【本番戦略と突破口】や \`metaSolutionRule\`【抽象化メタ解法ルール】を含む）を精密に分析し、この受験生の学力を最大化するための客観的かつ実践的な指導レポートを作成してください。
 
 ### 【分析・出力項目】
 1. **弱点傾向と失点の根本原因**:
    - 苦手マーク（isWeak: true / ⚡要復習）が付いている問題、および未習得問題に共通する思考の詰まりどころ・盲点を特定してください。
-   - 「特定の分野（例: 確率の漸化式、微積分の対称性）」「立式段階」「計算段階」「必要十分条件の確認」など、どのフェーズで躓きやすいかを言語化してください。
+   - 「特定の分野（例: 化学の物質量、生物の対照実験）」「条件の翻訳段階」「計算段階」「適用条件の確認」など、どのフェーズで躓きやすいかを言語化してください。
 2. **思考の突破口（初手・鉄則）の共通パターン**:
    - 習得済みの問題と苦手な問題の「初手（strategyAndBreakthrough / breakthrough）」や「メタ解法ルール（metaSolutionRule）」の違いを対比してください。
 3. **今後2週間の具体的処方箋（To-Do）**:
@@ -1195,8 +1195,8 @@ export const AI_TASK_CONFIGS: Record<AiTaskType, AiTaskConfig> = {
     title: '📝 同一思考ルーチンを使うオリジナル入試類題作成',
     shortLabel: '類題・予想問題作成',
     description: '提供された問題群と同じ「初手・突破口」「抽象化メタ解法」を使う、難関大入試レベルの良質なオリジナル類題を3問作成します。',
-    systemPrompt: `あなたは難関大学入試数学の作問専門家です。
-以下に提供する【数学問題データセット（全{COUNT}問）】の各問題に含まれる \`strategyAndBreakthrough\`（本番戦略・初手の一歩）および \`metaSolutionRule\`（抽象化メタ解法ルール）から、特に重要と思われるコア原則を抽出してください。
+    systemPrompt: `あなたは難関大学入試理科（化学・生物・物理・地学）の作問専門家です。
+以下に提供する【理科問題データセット（全{COUNT}問）】の各問題に含まれる \`strategyAndBreakthrough\`（本番戦略・初手の一歩）および \`metaSolutionRule\`（抽象化メタ解法ルール）から、特に重要と思われるコア原則を抽出してください。
 その突破口・メタ解法を正確に再現・応用しなければ解けない、国公立・早慶上理レベルの【オリジナル演習問題（類題）】を3問作成してください。
 
 ### 【各問題の出力フォーマット】
@@ -1214,8 +1214,8 @@ export const AI_TASK_CONFIGS: Record<AiTaskType, AiTaskConfig> = {
     title: '🧪 初手即答テスト（口頭試問・1問1答クイズ）',
     shortLabel: '初手一問一答テスト',
     description: '問題の要約を見て「最初の1手」「メタ解法」を即答できるかチェックする、高速復習用のクイズ集を生成します。',
-    systemPrompt: `あなたは数学の思考スピードを鍛えるコーチです。
-以下に提供する【数学問題データセット（全{COUNT}問）】をもとに、問題文の条件を見た瞬間に「初手（strategyAndBreakthrough）」と「メタ解法（metaSolutionRule）」が浮かぶかをテストする【口頭試問用・初手即答クイズ（10問）】を作成してください。
+    systemPrompt: `あなたは理科の思考スピードを鍛えるコーチです。
+以下に提供する【理科問題データセット（全{COUNT}問）】をもとに、問題文の条件を見た瞬間に「初手（strategyAndBreakthrough）」と「メタ解法（metaSolutionRule）」が浮かぶかをテストする【口頭試問用・初手即答クイズ（10問）】を作成してください。
 
 ### 【フォーマット】
 Q1. [大学名・分野] ○○という問題文を見たとき、最初に取るべき行動（初手）は何か？
@@ -1231,7 +1231,7 @@ Ans 1. 思考の突破口: ...
     title: '⚙️ 自由指示（カスタムプロンプト）',
     shortLabel: 'カスタム指示',
     description: '自分で指定した指示文を先頭につけて、問題データとセットで出力します。',
-    systemPrompt: `以下の数学問題データセット（全{COUNT}問）を分析してください。`
+    systemPrompt: `以下の理科問題データセット（全{COUNT}問）を分析してください。`
   }
 };
 
@@ -1338,7 +1338,7 @@ export function generateBreakthroughSummaryProblemMarkdown(
 
   const lines: string[] = [];
   const prefix = typeof index === 'number' ? `No.${index + 1} ` : '';
-  const mainTitle = problem.title || (meta.university ? `${meta.university} 入試問題` : '入試数学問題');
+  const mainTitle = problem.title || (meta.university ? `${meta.university} 入試問題` : '入試理科問題');
 
   lines.push(`### ${prefix}[${meta.university}] ${mainTitle} ${problem.isWeak ? '⚡[苦手]' : ''}`);
 
@@ -1606,7 +1606,7 @@ export function generateAiStudioPromptPackage(
   lines.push(systemPrompt.trim());
   lines.push('');
   lines.push('================================================================================');
-  lines.push(`📚 【数学問題データセット（全 ${problems.length} 問 / フォーマット: ${format.toUpperCase()}${taskType === 'breakthrough_summary' ? '・思考コア特化軽量版' : LIGHT_TASK_LABELS[taskType] || ''}）】`);
+  lines.push(`📚 【理科問題データセット（全 ${problems.length} 問 / フォーマット: ${format.toUpperCase()}${taskType === 'breakthrough_summary' ? '・思考コア特化軽量版' : LIGHT_TASK_LABELS[taskType] || ''}）】`);
   lines.push('================================================================================');
   lines.push(dataSection.trim());
   lines.push('');
@@ -1679,7 +1679,7 @@ export function generateProblemSourceOnlyMarkdown(
   const today = formatLocalDate();
   const lines: string[] = [];
 
-  lines.push(`# 📝 入試数学 問題文・出典まとめ (${problems.length}問)`);
+  lines.push(`# 📝 入試理科 問題文・出典まとめ (${problems.length}問)`);
   lines.push(`> 出力日時: ${today} | 形式: 問題文・出典限定エクスポート`);
   if (filterInfo.name) {
     lines.push(`> 抽出元: ${filterInfo.name}`);

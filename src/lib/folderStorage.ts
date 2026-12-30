@@ -33,10 +33,10 @@ export const INITIAL_FOLDERS: ProblemFolder[] = [
     order: 1,
   },
   {
-    id: 'folder_calculus',
-    name: '微積分・極限特訓',
+    id: 'folder_chemistry',
+    name: '化学・反応と計算特訓',
     color: 'emerald',
-    description: '頻出の求積・不等式評価・変形テクニック問題',
+    description: '頻出の反応計算・物質量・単位処理の問題',
     createdAt: '2026-06-01T00:00:00.000Z',
     updatedAt: '2026-06-01T00:00:00.000Z',
     order: 2,

@@ -25,82 +25,8 @@ const LOCAL_STORAGE_KEY_NOTES = 'science_cross_problem_notes';
 const LOCAL_STORAGE_KEY_INITIALIZED = 'science_cross_notes_initialized';
 
 // Sample initial heuristics data
-export const INITIAL_CROSS_NOTES: CrossProblemNote[] = [
-  {
-    id: 'cross_note_rule_moving_vars',
-    title: '動くものが2つ以上ある時の絶対ルール',
-    category: '全般',
-    content: `**動くものが2つ以上あるときは、絶対に同時に動かすな！**
-
-1. **1文字固定法（予選決勝法）**
-   まず $x$ を固定（定数とみなす）して、$y$ を動かしたときの最大・最小を $x$ の式 $M(x)$ として求める（予選）。
-   次に、その $M(x)$ において $x$ を変域内で動かして全体の最大・最小を決定する（決勝）。
-
-2. **独立か従属かの見極め**
-   $x$ と $y$ が互いに影響を与えず独立に動くなら別々に最適化してよいが、$x + y = 1$ や $x^2 + y^2 \\le 1$ のように縛り合っている場合は**独立に動かしてはならない**。必ず1文字消去か領域図示を検討すること。`,
-    relatedProblemIds: ['derangement_problem_root'],
-    createdAt: '2026-06-01T08:00:00.000Z',
-    updatedAt: '2026-06-01T08:00:00.000Z',
-  },
-  {
-    id: 'cross_note_zero_check',
-    title: '文字で割る前の0チェック',
-    category: '全般',
-    content: `**文字式で両辺を割る・分母に文字を置くときは、必ず「$0$ でないこと」を宣言・場合分けせよ。**
-
-- 方程式 $ax = b$ を解くとき：
-  - $a \\neq 0$ のとき：$x = \\frac{b}{a}$
-  - $a = 0$ かつ $b = 0$ のとき：解はすべての実数（不定）
-  - $a = 0$ かつ $b \\neq 0$ のとき：解なし（不能）
-- 等比数列の公比 $r$ で割る時、漸化式 $a_{n+1} = p a_n + q$ で $p=1$ の場合分け、接線の傾きで $x$ 座標が一致する場合など、入試の減点トラップの7割は「0除算の無意識な見落とし」である。`,
-    relatedProblemIds: [],
-    createdAt: '2026-06-02T09:15:00.000Z',
-    updatedAt: '2026-06-02T09:15:00.000Z',
-  },
-  {
-    id: 'cross_note_two_var_minmax',
-    title: '2変数の最大最小で迷ったら1文字固定',
-    category: '微積分',
-    content: `多変数関数の最大・最小問題で方針が立たない時は、以下の**3大アプローチ**を頭の中で順に点検せよ：
-
-1. **1文字消去（代入法）**
-   等式条件 $g(x, y) = 0$ があるなら、$y = f(x)$ と変形して1変数関数に帰着。ただし**消去した文字の存在範囲（$y$ の実数条件など）を必ず残る文字に引き継ぐこと！**
-2. **主客転倒（存在条件・逆手流）**
-   求めたい値を $k = f(x, y)$ とおき、「与えられた条件を満たす $(x, y)$ が存在するような $k$ の条件」を $D \\ge 0$ や領域の通過範囲から求める。
-3. **1文字固定（スライス法）**
-   3次元の立体や多変数関数は、平面 $x = t$ でスライスして断面の最大最小を求めてから $t$ を動かす。`,
-    relatedProblemIds: [],
-    createdAt: '2026-06-03T14:30:00.000Z',
-    updatedAt: '2026-06-03T14:30:00.000Z',
-  },
-  {
-    id: 'cross_note_complex_plane',
-    title: '複素数平面 メモ',
-    field: '数学Ⅲ',
-    category: '数学Ⅲ',
-    categories: ['数学Ⅲ', '複素数平面'],
-    description: '共役複素数の処理、絶対値計算、極形式・回転・軌跡の鉄則まとめ',
-    content: `複素数平面における入試頻出の定石とトラップ対策：
-
-- **共役複素数の処理**
-  実数条件は $z = \\bar{z}$、純虚数条件は $z = -\\bar{z}$ かつ $z \\neq 0$ と同値変形する。また $\\overline{z + w} = \\bar{z} + \\bar{w}$、$\\overline{zw} = \\bar{z}\\bar{w}$ を機械的に使え。
-
-- **絶対値の2乗展開**
-  $|z \\pm w|^2 = (z \\pm w)(\\bar{z} \\pm \\bar{w}) = |z|^2 \\pm 2\\mathrm{Re}(z\\bar{w}) + |w|^2$ を武器にせよ。絶対値を見たらまず2乗せよ。
-
-- **円とアポロニウスの軌跡**
-  $|z - c| = r$ は中心 $c$、半径 $r$ の円を表す。比の形 $|z - \\alpha| = k|z - \\beta|$ ($k > 0, k \\neq 1$) はアポロニウスの円となる。
-
-- **回転と拡大縮小の公式**
-  点 $z$ を点 $c$ を中心に角 $\\theta$ だけ回転し $r$ 倍した点は $w = c + r(\\cos\\theta + i\\sin\\theta)(z - c)$。必ず「中心を引いて回転し、中心を足し戻す」。
-
-- **ド・モアブルの定理と $n$ 乗根**
-  方程式 $z^n = 1$ の解は単位円周上に等間隔に並ぶ正 $n$ 角形の頂点である。解の総和 $\\sum_{k=0}^{n-1} \\omega^k = 0$ などの対称性をフル活用せよ。`,
-    relatedProblemIds: [],
-    createdAt: '2026-06-04T10:00:00.000Z',
-    updatedAt: '2026-06-04T10:00:00.000Z',
-  },
-];
+// 理科版は中身空で開始する（数学の初期サンプルは入れない）
+export const INITIAL_CROSS_NOTES: CrossProblemNote[] = [];
 
 let dbInstance: IDBDatabase | null = null;
 
