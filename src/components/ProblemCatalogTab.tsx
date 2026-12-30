@@ -99,6 +99,7 @@ import {
   RecordFilterKey,
 } from '../lib/catalogFilters';
 import type { MuseExplanationInboxItem } from '../lib/musePatrol';
+import { APP_VERSION } from '../lib/appVersion';
 
 export const CATALOG_SEARCH_STORAGE_KEY = 'science_catalog_search_term';
 export const CATALOG_FIELD_STORAGE_KEY = 'science_catalog_field_filter';
@@ -210,6 +211,8 @@ interface ProblemCatalogTabProps {
   /** 電車での軽い入口（v31）: 候補箱の承認待ち件数と入口。0件なら出さない */
   candidateWaitingCount?: number;
   onOpenCandidates?: () => void;
+  /** ホームから保管庫を開く（v36） */
+  onOpenVault?: () => void;
 }
 
 export type CatalogSortOrder = 'memo_newest' | 'newest' | 'oldest' | 'university' | 'weak';
@@ -269,7 +272,8 @@ export default memo(function ProblemCatalogTab({
   ownReviewCount = 0,
   onOpenToday,
   candidateWaitingCount = 0,
-  onOpenCandidates
+  onOpenCandidates,
+  onOpenVault
 }: ProblemCatalogTabProps) {
   const [filterMastery, setFilterMastery] = useState<MasteryFilter>(() => {
     try {
@@ -1994,6 +1998,50 @@ export default memo(function ProblemCatalogTab({
 
   return (
     <div id="problem-catalog-page" className="flex-1 w-full p-3 sm:p-5 md:p-6 space-y-6">
+      {/* ホーム（v36）: 起動直後の最前面。問題を解く流れへの入口と版番号を常に出す。 */}
+      <section aria-label="ホーム" data-testid="catalog-home" className="rounded-3xl border border-teal-200 bg-white p-3 sm:p-4 shadow-sm space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900">理科の箱 <span className="text-teal-700">ホーム</span></h1>
+            <p className="mt-1 text-xs sm:text-sm font-bold text-slate-600">問題を解く → 解説を読む → ミスを残す → 巡回が提案する</p>
+          </div>
+          <span data-testid="catalog-home-version" aria-label={`バージョン ${APP_VERSION}`}
+            className="shrink-0 rounded-full bg-teal-700 px-3 py-1.5 text-sm font-black text-white shadow-sm">
+            v{APP_VERSION}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" data-testid="catalog-today-strip" onClick={onOpenToday} disabled={!onOpenToday}
+            className="min-h-[76px] rounded-2xl bg-teal-700 px-3 py-3 text-left text-white shadow-sm hover:bg-teal-800 cursor-pointer active:scale-[0.99] transition-all disabled:cursor-default disabled:opacity-60">
+            <span className="block text-base font-black">今日解く問題</span>
+            <span className="mt-1 block text-xs font-bold text-teal-100">
+              {todayRecommendationCount + ownReviewCount > 0
+                ? `おすすめ ${todayRecommendationCount}件・復習 ${ownReviewCount}件`
+                : '今日解く・解き直す問題'}
+            </span>
+          </button>
+          <button type="button" data-testid="catalog-home-problems" onClick={() => {
+              setSubviewMode('problems');
+              document.getElementById('catalog-subject-shelves')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="min-h-[76px] rounded-2xl border border-blue-200 bg-blue-50 px-3 py-3 text-left text-blue-950 shadow-sm hover:bg-blue-100 cursor-pointer active:scale-[0.99] transition-all">
+            <span className="block text-base font-black">問題一覧</span>
+            <span className="mt-1 block text-xs font-bold text-blue-800">全{problems.length}件から選んで解く</span>
+          </button>
+          <button type="button" data-testid="catalog-candidates-strip" onClick={onOpenCandidates} disabled={!onOpenCandidates}
+            className="min-h-[76px] rounded-2xl border border-amber-300 bg-amber-50 px-3 py-3 text-left text-amber-950 shadow-sm hover:bg-amber-100 cursor-pointer active:scale-[0.99] transition-all disabled:cursor-default disabled:opacity-60">
+            <span className="block text-base font-black">候補箱{candidateWaitingCount > 0 ? `（${candidateWaitingCount}件）` : ''}</span>
+            <span className="mt-1 block text-xs font-bold text-amber-800">
+              {candidateWaitingCount > 0 ? '巡回の提案を承認・却下する' : '巡回の提案はここに入る'}
+            </span>
+          </button>
+          <button type="button" data-testid="catalog-home-vault" onClick={onOpenVault} disabled={!onOpenVault}
+            className="min-h-[76px] rounded-2xl border border-slate-300 bg-slate-50 px-3 py-3 text-left text-slate-900 shadow-sm hover:bg-slate-100 cursor-pointer active:scale-[0.99] transition-all disabled:cursor-default disabled:opacity-60">
+            <span className="block text-base font-black">保管庫</span>
+            <span className="mt-1 block text-xs font-bold text-slate-600">写真・記録を見返す</span>
+          </button>
+        </div>
+      </section>
       {onApproveExplanationInbox && onOverwriteExplanationInbox && onRejectExplanationInbox && (
         <ExplanationInboxCard
           items={explanationInboxItems}
@@ -2006,35 +2054,8 @@ export default memo(function ProblemCatalogTab({
           onMarkAppliedSeen={onMarkExplanationAppliedSeen}
         />
       )}
-      {/* 今日解く・解き直す問題（v27。起動直後の問題一覧の最前面） */}
-      {onOpenToday && (
-        <button type="button" data-testid="catalog-today-strip" onClick={onOpenToday}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl bg-teal-700 px-4 py-3.5 text-left text-white shadow-sm hover:bg-teal-800 cursor-pointer active:scale-[0.99] transition-all">
-          <span className="min-w-0">
-            <span className="block text-base font-black">今日解く・解き直す問題</span>
-            <span className="block text-xs font-bold text-teal-100 mt-0.5">
-              {todayRecommendationCount + ownReviewCount > 0
-                ? `巡回のおすすめ ${todayRecommendationCount}件・自分の復習リスト ${ownReviewCount}件`
-                : '問題を解いて、解説を読んで、ミスを残す'}
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-black">開く ›</span>
-        </button>
-      )}
-      {/* 電車での軽い入口（v31）: 解かずに済む判断だけを起動画面から1タップで。
-          候補箱の承認・却下は理由1行で決められる形にしてある */}
-      {onOpenCandidates && candidateWaitingCount > 0 && (
-        <button type="button" data-testid="catalog-candidates-strip" onClick={onOpenCandidates}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3.5 text-left text-amber-900 shadow-sm hover:bg-amber-100 cursor-pointer active:scale-[0.99] transition-all">
-          <span className="min-w-0">
-            <span className="block text-base font-black">候補箱を判断する（{candidateWaitingCount}件）</span>
-            <span className="block text-xs font-bold text-amber-800 mt-0.5">巡回の提案を理由1行で承認・却下する。解く作業なし</span>
-          </span>
-          <span className="shrink-0 text-sm font-black">開く ›</span>
-        </button>
-      )}
       {/* 科目で絞る（v27。棚ではなく絞り込み） */}
-      <section aria-label="科目で絞る" data-testid="catalog-subject-shelves">
+      <section id="catalog-subject-shelves" aria-label="科目で絞る" data-testid="catalog-subject-shelves">
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {SUBJECT_SHELVES.map((shelf) => {
             const active = subjectShelf === shelf.value;

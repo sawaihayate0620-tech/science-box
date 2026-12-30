@@ -94,7 +94,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
         <div
           aria-hidden="true"
           className="block shrink-0"
-          style={{ height: 'calc(66px + env(safe-area-inset-bottom))' }}
+          style={{ height: 'calc(78px + env(safe-area-inset-bottom))' }}
         />
 
         {/* 下タブバー（v145・v146で全画面化）：ホーム／復習／一覧／解説／メモ演習／その他。
@@ -154,6 +154,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                 <span className="w-[5px] h-[5px] bg-current" />
               </span>
               <span className="text-[10px] leading-tight whitespace-nowrap">その他</span>
+              <span data-testid="bottom-tab-version" aria-label={`バージョン ${APP_VERSION}`} className="text-[9px] leading-none font-black opacity-80">v{APP_VERSION}</span>
             </span>
           </button>
         </nav>
