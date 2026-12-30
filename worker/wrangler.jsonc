@@ -1,0 +1,43 @@
+{
+  // 理科の箱 専用同期 Worker（v62）。
+  // 数学アプリの Worker / KV / Durable Object / 合言葉とは一切共有しない。
+  // アプリ本体は GitHub Pages 配信のまま、ここは /api/sync/* と
+  // /api/push/* の受け口だけを持つ（静的アセット配信はしない）。
+  "name": "science-box-sync",
+  "main": "syncWorker.ts",
+  "compatibility_date": "2025-04-01",
+  "workers_dev": true,
+  "vars": {
+    "APP_ENV": "production",
+    // 理科の箱の公開オリジン。カスタムドメインへ移したらここを直す
+    "ALLOWED_ORIGIN": "https://sawaihayate0620-tech.github.io"
+  },
+  // 理科専用の新しい KV 名前空間。id は
+  // `npx wrangler kv namespace create SCIENCE_BOX_SYNC_KV` の出力で置き換える。
+  // 数学の KV id を絶対に入れない。
+  "kv_namespaces": [
+    {
+      "binding": "SYNC_KV",
+      "id": "REPLACE_WITH_SCIENCE_BOX_KV_ID"
+    }
+  ],
+  // 同期の単一ライター（理科専用の新しい Durable Object）
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SYNC_DO",
+        "class_name": "SyncStoreDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["SyncStoreDO"]
+    }
+  ]
+  // 合言葉3種はここに書かない。`wrangler secret put` で登録する:
+  //   SYNC_WRITE_KEY / SYNC_READ_KEY / SYNC_PATROL_KEY
+  // LINE の鍵も登録しない（理科では LINE 連携を使わない）。
+  // cron も付けない（復習リマインドは理科では回さない）。
+}
