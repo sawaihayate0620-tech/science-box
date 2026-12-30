@@ -49,9 +49,10 @@ describe('化学', () => {
 });
 
 describe('物理', () => {
-  it('白図の型は波・回路・力学だけ通り、問いが型で変わる', () => {
+  it('白図の型は波・回路・力学・グラフ・熱だけ通り、問いが型で変わる', () => {
     expect(sanitizeSubjectPayload({ subject: '物理', whiteDiagramType: '回路' })?.whiteDiagramType).toBe('回路');
-    expect(sanitizeSubjectPayload({ subject: '物理', whiteDiagramType: '熱' })).toBeUndefined();
+    expect(sanitizeSubjectPayload({ subject: '物理', whiteDiagramType: '熱' })?.whiteDiagramType).toBe('熱');
+    expect(sanitizeSubjectPayload({ subject: '物理', whiteDiagramType: '未知' })).toBeUndefined();
     const unit = createSmallUnit('p1', '回路図', '電流の向き', '電位の落差',
       { subject: '物理', whiteDiagramType: '回路' }, undefined, { subject: '物理', kind: 'modeling' });
     expect(smallUnitQuestion(unit)).toContain('電流の向き');
