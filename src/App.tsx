@@ -5100,6 +5100,7 @@ export default function App() {
                         alt={activeProblem.problemFile.name || activeProblem.title || '素材'}
                         masks={activeProblem.figureMasks}
                         pins={activeProblem.figurePins}
+                        strokes={activeProblem.figureStrokes}
                         overlaySrc={activeProblem.answerFigureFile?.data || undefined}
                         overlayAlt={activeProblem.answerFigureFile?.name || '正解図'}
                         onChangeAnnotations={handleUpdateProblemFigureAnnotations}

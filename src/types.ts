@@ -124,6 +124,20 @@ export interface FigurePin {
   deletedAt?: string;
 }
 
+/**
+ * 白図への書き込み1画（相対座標0-1の点列）。物理の力・軸・電流の向きを
+ * 素材の図の上にペンで描く。素材の項目として保存・同期に乗る。
+ * 削除は時刻付きの印（1手戻す・全消しも同期で伝わる）。
+ */
+export interface FigureStroke {
+  id: string;
+  points: { x: number; y: number }[];
+  color?: 'black' | 'red' | 'blue';
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string;
+}
+
 export type ScienceSubject = '化学' | '生物' | '物理' | '地学';
 
 /**
@@ -253,6 +267,8 @@ export interface MathProblem {
   /** 図の隠す場所・ピン（相対座標。旧データには無い） */
   figureMasks?: FigureMask[];
   figurePins?: FigurePin[];
+  /** 白図への書き込み（ペンの画。相対座標。旧データには無い） */
+  figureStrokes?: FigureStroke[];
   /** 解説側の図（正解図）。素材の図の上に半透明で重ねる切替用。既定は隠す。旧データには無い */
   answerFigureFile?: FilePayload | null;
   /** answerFigureFile の最終変更時刻。同期合体はこの時刻で新しい方を取る（消去も伝わる） */
