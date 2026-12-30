@@ -1222,7 +1222,7 @@ export default memo(function CrossNoteTab({
               }`}
             >
               <Columns className="w-3.5 h-3.5" />
-              <span>🗂️ 単元別フォーカス</span>
+              <span>🗂️ 分野別フォーカス</span>
             </button>
           </div>
 
@@ -1232,7 +1232,7 @@ export default memo(function CrossNoteTab({
             className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>新規経験則を書く</span>
+            <span>新規型メモを書く</span>
           </button>
           {onOpenSopPaste && (
             <button
@@ -1392,7 +1392,7 @@ export default memo(function CrossNoteTab({
             {filteredNotes.length === 0 ? (
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-12 text-center text-slate-500 space-y-3 my-4">
                 <FileText className="w-10 h-10 mx-auto text-slate-300" />
-                <p className="text-sm font-bold text-slate-600">該当する経験則ノートが見つかりませんでした</p>
+                <p className="text-sm font-bold text-slate-600">該当する型メモが見つかりませんでした</p>
                 <p className="text-xs text-slate-500">検索キーワードを変更するか、フィルターを「すべて」に切り替えてください。</p>
                 <button
                   type="button"
@@ -1400,7 +1400,7 @@ export default memo(function CrossNoteTab({
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-2xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>新しい経験則を作成する</span>
+                  <span>新しい型メモを作成する</span>
                 </button>
               </div>
             ) : showFolderList ? (
@@ -1572,7 +1572,7 @@ export default memo(function CrossNoteTab({
         </button>
       )}
 
-      {/* ================= MODE 2: 2-PANE UNIT FOCUS VIEW (単元別フォーカス) ================= */}
+      {/* ================= MODE 2: 2-PANE UNIT FOCUS VIEW (分野別フォーカス) ================= */}
       {displayMode === 'focus' && (
         <div className="flex-1 flex flex-col md:flex-row gap-3.5 items-start min-h-0 w-full">
           
@@ -1630,7 +1630,7 @@ export default memo(function CrossNoteTab({
                     data-group="all"
                     aria-pressed={drawerFieldGroup === 'all'}
                     onClick={() => setDrawerFieldGroup('all')}
-                    className={`px-2.5 py-1.5 rounded-full font-extrabold shrink-0 border text-[11px] cursor-pointer min-h-[36px] ${
+                    className={`px-2.5 py-1.5 rounded-full font-extrabold shrink-0 border text-[11px] cursor-pointer min-h-[44px] ${
                       drawerFieldGroup === 'all'
                         ? 'bg-blue-700 text-white border-blue-700'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50'
@@ -1646,7 +1646,7 @@ export default memo(function CrossNoteTab({
                       data-group={group}
                       aria-pressed={drawerFieldGroup === group}
                       onClick={() => setDrawerFieldGroup(group)}
-                      className={`px-2.5 py-1.5 rounded-full font-extrabold shrink-0 border text-[11px] cursor-pointer min-h-[36px] ${
+                      className={`px-2.5 py-1.5 rounded-full font-extrabold shrink-0 border text-[11px] cursor-pointer min-h-[44px] ${
                         drawerFieldGroup === group
                           ? 'bg-blue-700 text-white border-blue-700'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50'
@@ -1677,7 +1677,7 @@ export default memo(function CrossNoteTab({
                 {drawerNotes.length === 0 ? (
                   <div className="text-center py-12 text-slate-500 space-y-2">
                     <FileText className="w-8 h-8 mx-auto text-slate-300" />
-                    <p className="text-xs font-bold">該当する経験則ノートがありません</p>
+                    <p className="text-xs font-bold">該当する型メモがありません</p>
                     <button
                       type="button"
                       onClick={handleCreateNewAndEdit}
@@ -2529,7 +2529,7 @@ export default memo(function CrossNoteTab({
               <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">経験則メモが選択されていません</h3>
+              <h3 className="text-sm font-bold text-slate-800">型メモが選択されていません</h3>
               <p className="text-xs text-slate-500 max-w-sm">
                 右下の一覧ボタンからメモを選択するか、新規作成ボタンを押して新しい経験則を記録してください。
               </p>

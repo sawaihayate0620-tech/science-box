@@ -606,7 +606,7 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                     </h3>
                     <p className="text-xs text-amber-900/80 leading-relaxed">
                       長文の計算過程や詳細解説、チャット履歴を削ぎ落とし、AIが分析するために不可欠な
-                      <strong>「問題文」「思考の突破口（初手）」「分野・大学・弱点マーク」</strong>
+                      <strong>「問題文」「読み始め・落とし方」「分野・大学・弱点マーク」</strong>
                       だけに凝縮。100問でも数万文字（約{stats.estimatedDigestTokens.toLocaleString()}トークン）でAI Studioに一瞬で読み込めます！
                     </p>
                   </div>
@@ -1295,7 +1295,7 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                       </div>
                       <div>
                         <h4 className="text-xs font-black text-amber-950">
-                          体系化チートシート プロンプト管理＆実戦設定
+                          体系化チートシート プロンプト管理＆本番設定
                         </h4>
                         <p className="text-[10.5px] text-amber-800">
                           プロンプトを自由に編集・保存・切り替え。模範解答全計算を省略した軽量5大思考コアと最新設定を自動合成します。
@@ -1864,7 +1864,7 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                   <div className="space-y-1">
                     <h3 className="text-sm font-extrabold text-slate-900">従来の通常Markdown（完全詳細版）</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      問題文・思考の突破口だけでなく、詳細な途中計算やAI対話履歴も含めた完全なMarkdownです。
+                      問題文・読み始めだけでなく、詳細な途中計算やAI対話履歴も含めた完全なMarkdownです。
                       問題数が数問〜十数問程度の場合や、完全バックアップを保管したい場合に適しています。
                     </p>
                   </div>

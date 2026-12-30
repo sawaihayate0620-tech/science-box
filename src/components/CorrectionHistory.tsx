@@ -219,7 +219,7 @@ const DriveLinkBlock: React.FC<{ url: string; label: string }> = ({ url, label }
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-xs font-black transition-all active:scale-95"
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-xs font-black transition-all active:scale-95"
       >
         <ExternalLink className="w-3.5 h-3.5" />
         <span>{label}</span>
@@ -842,7 +842,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
       aria-label="この写真を全画面で見る"
       title="全画面で見る"
       onClick={() => setFullscreenPhoto({ recordId: record.id, index: photoIndex })}
-      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
+      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-[11px] font-black transition-all cursor-pointer active:scale-95"
     >
       <Maximize2 className="w-3.5 h-3.5" />
       <span>全画面で見る</span>
@@ -863,7 +863,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
           type="button"
           onClick={() => handleLoadPhotos(record)}
           disabled={photoState?.loading}
-          className="px-3 py-2 min-h-[40px] rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-black transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-95"
+          className="px-3 py-2 min-h-[44px] rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-black transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-95"
         >
           {photoState?.loading ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -981,7 +981,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
             data-testid={`vault-muse-comment-toggle-${c.id}${testIdSuffix}`}
             onClick={() => toggleMuseComment(openKey)}
             aria-expanded={isOpen}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 font-black transition-all cursor-pointer active:scale-95 ${compact ? 'px-2.5 py-1.5 min-h-[36px] text-[11px]' : 'px-3 py-2 min-h-[44px] text-xs'}`}
+            className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 font-black transition-all cursor-pointer active:scale-95 ${compact ? 'px-2.5 py-1.5 min-h-[44px] text-[11px]' : 'px-3 py-2 min-h-[44px] text-xs'}`}
             title={isOpen ? '講評を畳む（要点だけ残ります）' : '講評を開く'}
           >
             {isOpen ? (
@@ -1303,7 +1303,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                       data-record-id={record.id}
                       onClick={() => togglePhotos(record)}
                       aria-expanded={photoOpenIds.has(record.id)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-xs font-black transition-all cursor-pointer active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-xs font-black transition-all cursor-pointer active:scale-95"
                     >
                       {photoState?.loading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1392,7 +1392,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                         type="button"
                         onClick={() => handleLoadPhotos(record)}
                         disabled={photoState?.loading}
-                        className="px-3.5 py-2 min-h-[40px] rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                        className="px-3.5 py-2 min-h-[44px] rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                       >
                         {photoState?.loading ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1828,7 +1828,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                           type="button"
                           data-testid="correction-reimport-button"
                           onClick={() => onReimport(record)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-xs font-black transition-all cursor-pointer active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-xs font-black transition-all cursor-pointer active:scale-95"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           <span>取り込み直す</span>
@@ -1841,7 +1841,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                         type="button"
                         data-testid="correction-delete-button"
                         onClick={() => setDeleteConfirmId(record.id)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-600 text-xs font-black transition-all cursor-pointer active:scale-95 ml-auto"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-600 text-xs font-black transition-all cursor-pointer active:scale-95 ml-auto"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>削除</span>
@@ -1854,7 +1854,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                           type="button"
                           data-testid="correction-delete-confirm-button"
                           onClick={() => { setDeleteConfirmId(null); onDelete(record); }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 border border-rose-600 text-white text-xs font-black transition-all cursor-pointer active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 border border-rose-600 text-white text-xs font-black transition-all cursor-pointer active:scale-95"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>削除する</span>
@@ -1862,7 +1862,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                         <button
                           type="button"
                           onClick={() => setDeleteConfirmId(null)}
-                          className="inline-flex items-center px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 text-xs font-black transition-all cursor-pointer active:scale-95"
+                          className="inline-flex items-center px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 text-xs font-black transition-all cursor-pointer active:scale-95"
                         >
                           <span>やめる</span>
                         </button>

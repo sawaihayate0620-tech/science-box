@@ -26,7 +26,7 @@ export default function NotesTabSwitcher({
       data-testid="notes-tab-switcher"
       className="sticky top-5 z-20 mt-3 mb-3 bg-white/95 backdrop-blur border border-slate-200 rounded-full p-1 shadow-2xs flex items-center gap-1"
       role="tablist"
-      aria-label="経験則ノートとマイルールの切り替え"
+      aria-label="型メモとマイルールの切り替え"
     >
       <button
         type="button"
@@ -37,7 +37,7 @@ export default function NotesTabSwitcher({
         className={`${base} ${current === 'crossNotes' ? active : inactive}`}
       >
         <BookOpen className="w-4 h-4 shrink-0" />
-        <span>経験則ノート</span>
+        <span>型メモ</span>
       </button>
       <button
         type="button"

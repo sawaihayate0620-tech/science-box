@@ -416,7 +416,7 @@ export const CorrectionIntakeModal: React.FC<CorrectionIntakeModalProps> = ({
                           setCoachId(coach.id);
                           onCoachChange?.(coach.id);
                         }}
-                        className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-60 ${
+                        className={`px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-60 ${
                           active
                             ? 'bg-teal-600 text-white shadow-2xs font-black'
                             : 'bg-white text-slate-700 border border-slate-300 hover:bg-teal-50'
@@ -511,7 +511,7 @@ export const CorrectionIntakeModal: React.FC<CorrectionIntakeModalProps> = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isCompressing || isApiSending || isSaving || savedStatus !== null}
-              className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+              className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-teal-50 border border-teal-300 text-teal-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
             >
               {isCompressing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
               <span>{isCompressing ? '圧縮中…' : '写真を選ぶ'}</span>

@@ -182,7 +182,7 @@ export const PhotoOriginalsShare: React.FC<{
   };
 
   const shareBtnClass =
-    'px-3 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed';
+    'px-3 py-1.5 min-h-[44px] rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed';
 
   return (
     <div className="space-y-1.5 pt-1">
@@ -197,7 +197,7 @@ export const PhotoOriginalsShare: React.FC<{
         data-testid="share-originals-button"
         onClick={() => handleShareFiles(preparedFiles.filter((pf): pf is File => pf !== null))}
         disabled={disabled || isSharing || !canShareAll}
-        className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Share2 className="w-3.5 h-3.5" />
         <span>原本をまとめて共有（Driveへ送る）</span>
@@ -234,7 +234,7 @@ export const PhotoOriginalsShare: React.FC<{
                 data-testid={`download-original-${i}`}
                 onClick={() => handleDownload(file)}
                 disabled={disabled}
-                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 min-h-[44px] rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>原本を保存</span>
@@ -305,7 +305,7 @@ export const DriveUrlField: React.FC<{
             if (openUrl) window.open(openUrl, '_blank', 'noopener,noreferrer');
           }}
           disabled={!openUrl || disabled}
-          className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 min-h-[44px] rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ExternalLink className="w-3.5 h-3.5" />
           <span>Driveを開く</span>

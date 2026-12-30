@@ -68,7 +68,7 @@ export default function TransferPracticeSection({
               aria-selected={mode === m.value}
               data-testid={`transfer-mode-${m.value}`}
               onClick={() => setMode(m.value)}
-              className={`min-h-[40px] rounded-full px-3 py-1.5 text-xs font-black ${mode === m.value ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+              className={`min-h-[44px] rounded-full px-3 py-1.5 text-xs font-black ${mode === m.value ? 'bg-teal-700 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
             >
               {m.label}
             </button>

@@ -2316,7 +2316,7 @@ export default memo(function ProblemCatalogTab({
                       e.stopPropagation();
                       setIsReorderModalOpen(true);
                     }}
-                    className="px-3 min-h-[36px] rounded-lg bg-white border border-slate-300 text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-colors flex items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0"
+                    className="px-3 min-h-[44px] rounded-lg bg-white border border-slate-300 text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-colors flex items-center gap-1 text-[11px] font-bold cursor-pointer shrink-0"
                     title="フォルダの表示順を並び替え"
                   >
                     <ArrowUpDown className="w-4 h-4 text-slate-500" />
@@ -3118,7 +3118,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-batch-select-all-btn"
                   onClick={handleSelectAll}
-                  className={`min-h-[40px] px-3.5 py-2 rounded-xl border flex items-center space-x-2.5 transition-all cursor-pointer select-none active:scale-95 ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex items-center space-x-2.5 transition-all cursor-pointer select-none active:scale-95 ${
                     selectedProblemIds.size === sortedProblems.length && sortedProblems.length > 0
                       ? 'bg-blue-50 border-blue-300 text-blue-800 shadow-2xs'
                       : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300 shadow-2xs'

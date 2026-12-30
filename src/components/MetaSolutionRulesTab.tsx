@@ -252,7 +252,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
     onSaveToCrossNotes(item.problem);
     setSavedCrossNoteId(item.problemId);
     showToast(
-      '✅ 経験則ノートに保存しました！',
+      '✅ 型メモに保存しました！',
       onOpenCrossNotes ? 'ノートを開く' : undefined,
       () => {
         saveCurrentPosition(item.problemId);
@@ -1016,7 +1016,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 mx-auto">
               <Search className="w-6 h-6" />
             </div>
-            <h4 className="font-extrabold text-slate-800 text-sm">該当するメタ解法ルールが見つかりませんでした</h4>
+            <h4 className="font-extrabold text-slate-800 text-sm">該当する型メモ候補が見つかりませんでした</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               別のキーワードで検索するか、フォルダまたは分野フィルターを切り替えてお試しください。
             </p>

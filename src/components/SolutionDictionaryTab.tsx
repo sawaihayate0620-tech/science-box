@@ -704,7 +704,7 @@ export default memo(function SolutionDictionaryTab({
         <div className="flex items-center gap-2.5 min-w-0">
           <PixelIcon name="solutionDict" size={24} tile />
           <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="text-base font-black text-slate-900 tracking-tight shrink-0">解法インデックス辞典</h2>
+            <h2 className="text-base font-black text-slate-900 tracking-tight shrink-0">手順メモ</h2>
             <span className="text-xs font-bold text-slate-500">
               全{themes.length}件の手順
             </span>
@@ -747,7 +747,7 @@ export default memo(function SolutionDictionaryTab({
               }`}
             >
               <Columns className="w-3.5 h-3.5" />
-              <span>🗂️ 単元別フォーカス</span>
+              <span>🗂️ 分野別フォーカス</span>
             </button>
           </div>
 
@@ -770,7 +770,7 @@ export default memo(function SolutionDictionaryTab({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
                 <Layers className="w-4 h-4 text-amber-600" />
-                <span>単元フィルター:</span>
+                <span>分野フィルター:</span>
               </div>
               <span className="text-xs font-bold text-slate-500">
                 表示中: <strong className="text-amber-600 font-black">{filteredThemes.length}</strong> / 全{themes.length}件
@@ -926,7 +926,7 @@ export default memo(function SolutionDictionaryTab({
                                 setMigratingTheme(theme);
                               }}
                               className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-lg text-[11px] flex items-center gap-1 transition-colors border border-amber-200/60 cursor-pointer"
-                              title="経験則ノートへ移行（移動/複製）"
+                              title="型メモへ移行（移動/複製）"
                             >
                               <FileText className="w-3 h-3 text-amber-600" />
                               <span>ノートへ</span>
@@ -972,7 +972,7 @@ export default memo(function SolutionDictionaryTab({
         </button>
       )}
 
-      {/* ================= MODE 2: 2-PANE FOCUS VIEW (単元別フォーカス) ================= */}
+      {/* ================= MODE 2: 2-PANE FOCUS VIEW (分野別フォーカス) ================= */}
       {displayMode === 'focus' && (
         <div className="flex-1 flex flex-col md:flex-row gap-3.5 items-start min-h-0 w-full">
           
@@ -993,7 +993,7 @@ export default memo(function SolutionDictionaryTab({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-extrabold text-slate-700 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-amber-600" />
-                    <span>単元・カテゴリ別</span>
+                    <span>分野・カテゴリ別</span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-bold text-slate-500">
@@ -1288,11 +1288,11 @@ export default memo(function SolutionDictionaryTab({
                             type="button"
                             onClick={() => setMigratingTheme(activeTheme)}
                             className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
-                            title="この解法を経験則ノートへ移行（移動/複製）"
+                            title="この解法を型メモへ移行（移動/複製）"
                           >
                             <FileText className="w-3.5 h-3.5 text-amber-600" />
-                            <span className="hidden sm:inline">⇄ 経験則ノートへ移行</span>
-                            <span className="sm:hidden">経験則へ</span>
+                            <span className="hidden sm:inline">⇄ 型メモへ移行</span>
+                            <span className="sm:hidden">型メモへ</span>
                           </button>
                         )}
 
@@ -1960,7 +1960,7 @@ export default memo(function SolutionDictionaryTab({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-amber-900 font-black text-base">
                 <FileText className="w-5 h-5 text-amber-600" />
-                <span>📓 経験則ノートへ移行</span>
+                <span>📓 型メモへ移行</span>
               </div>
               <button
                 type="button"
@@ -1993,7 +1993,7 @@ export default memo(function SolutionDictionaryTab({
               >
                 <div>
                   <div className="text-xs font-black text-amber-950 flex items-center gap-1.5">
-                    <span>🚚 経験則ノートへ移動（推奨）</span>
+                    <span>🚚 型メモへ移動（推奨）</span>
                     <span className="text-[10px] bg-amber-200 text-amber-900 px-1.5 py-0.2 rounded font-bold">手順メモから削除</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
@@ -2014,7 +2014,7 @@ export default memo(function SolutionDictionaryTab({
               >
                 <div>
                   <div className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                    <span>📋 経験則ノートへ複製</span>
+                    <span>📋 型メモへ複製</span>
                     <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-bold">両方に保持</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">

@@ -412,7 +412,7 @@ export const BreakthroughPromptManagerModal: React.FC<BreakthroughPromptManagerM
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm sm:text-base font-extrabold flex items-center gap-1.5">
-                  <span>本番戦略＆抽象化メタ解法 プロンプト管理・AI連携</span>
+                  <span>読み始め・落とし方＆次に見る合図 プロンプト管理・AI連携</span>
                   <span className="text-[10px] bg-blue-500/30 text-cyan-200 border border-cyan-400/30 px-2 py-0.5 rounded-full font-mono font-bold">
                     breakthrough_summary専用
                   </span>
@@ -770,7 +770,7 @@ export const BreakthroughPromptManagerModal: React.FC<BreakthroughPromptManagerM
                       </span>
                     </h4>
                     <p className="text-xs text-purple-900/90 leading-relaxed">
-                      この機能は、現在のプロンプト本文・タスク目的・制約事項（全計算を入れない、プレースホルダー維持など）・改善してほしい観点（初手トリガー、If-Thenルール、泥沼化回避フロー）をまとめた<strong>「プロンプト改善依頼文」</strong>を自動生成します。
+                      この機能は、現在のプロンプト本文・タスク目的・制約事項（全計算を入れない、プレースホルダー維持など）・改善してほしい観点（読み始めの合図、If-Thenルール、詰まった時の切り方）をまとめた<strong>「プロンプト改善依頼文」</strong>を自動生成します。
                     </p>
                   </div>
                 </div>

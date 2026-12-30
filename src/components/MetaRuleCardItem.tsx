@@ -152,7 +152,7 @@ export const MetaRuleCardItem = memo(function MetaRuleCardItem({
       <div className="p-4 sm:p-5 space-y-3">
         <div className="min-w-0 space-y-1">
             <span className="text-xs font-black text-purple-950 flex items-center gap-1">
-              <PixelIcon name="metaRules" size={16} /><span>抽象化メタ解法ルール（普遍的テクニック）</span>
+              <PixelIcon name="metaRules" size={16} /><span>次に見る合図（型メモ候補）</span>
             </span>
             <div 
               className="meta-rule-body text-xs sm:text-sm text-slate-800 leading-relaxed font-sans bg-purple-50/40 p-3.5 rounded-xl border border-purple-100 max-w-full break-words"
@@ -186,7 +186,7 @@ export const MetaRuleCardItem = memo(function MetaRuleCardItem({
                   <div role="menu" data-testid="meta-rule-save-menu" className="absolute left-0 top-full mt-1 z-20 min-w-[200px] bg-white rounded-xl border border-slate-200 shadow-lg p-1 space-y-0.5">
                     {onSaveToCrossNotes && (
                       <button type="button" role="menuitem" data-testid="meta-rule-save-cross-notes" onClick={() => { setSaveMenuOpen(false); onSaveToCrossNotes(item); }} className="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50 flex items-center gap-2 cursor-pointer text-left">
-                        <span className="flex-1">経験則ノートに保存</span>
+                        <span className="flex-1">型メモに保存</span>
                         {isSavedCrossNote && <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />}
                       </button>
                     )}

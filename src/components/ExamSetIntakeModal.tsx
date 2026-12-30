@@ -616,7 +616,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
                     type="button"
                     onClick={() => setSingleKindChoice(value)}
                     data-testid={`single-intake-kind-${value}`}
-                    className={`px-3 py-2 min-h-[40px] rounded-xl border text-xs font-black cursor-pointer active:scale-95 ${
+                    className={`px-3 py-2 min-h-[44px] rounded-xl border text-xs font-black cursor-pointer active:scale-95 ${
                       singleKindChoice === value
                         ? 'bg-violet-600 border-violet-600 text-white'
                         : 'bg-white border-slate-300 text-slate-700 hover:bg-violet-50'
@@ -745,7 +745,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
                         type="button"
                         onClick={() => batchFileInputRefs.current.get(pid)?.click()}
                         disabled={isCompressing || isApiSending || isSaving || savedStatus !== null}
-                        className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 active:scale-95 disabled:opacity-60"
+                        className="px-3 py-1.5 min-h-[44px] rounded-lg bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 active:scale-95 disabled:opacity-60"
                       >
                         {isCompressing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
                         <span>写真を選ぶ</span>
@@ -804,7 +804,7 @@ export const ExamSetIntakeModal: React.FC<ExamSetIntakeModalProps> = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isCompressing || isApiSending || isSaving || savedStatus !== null}
-              className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+              className="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
             >
               {isCompressing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
               <span>{isCompressing ? '圧縮中…' : '写真を選ぶ'}</span>
