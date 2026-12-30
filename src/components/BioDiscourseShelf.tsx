@@ -4,6 +4,9 @@ import {
   attachDiscourseFeedback,
   createDiscourseSubmission,
   deleteDiscourseSubmission,
+  latestMissedKeywords,
+  maskDiscourseKeyword,
+  repeatedMissedKeywords,
   shouldShowDiscourseShelf,
   splitBioShelves,
   visibleDiscourseSubmissions,
@@ -18,13 +21,17 @@ import { subjectPayloadEntries } from '../lib/subjectPayload';
 export default function BioDiscourseShelf({
   problem,
   onChangeSubmissions,
+  onProposeKnowledgeCards,
 }: {
   problem: MathProblem;
   onChangeSubmissions: (problemId: string, submissions: DiscourseSubmission[]) => void;
+  /** 同じ語を2回落としたら知識カード候補として候補箱へ入れる */
+  onProposeKnowledgeCards?: (problem: MathProblem, keywords: string[]) => void;
 }) {
   const [answerDraft, setAnswerDraft] = useState('');
   const [missedDraft, setMissedDraft] = useState('');
   const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({});
+  const [revealedMasked, setRevealedMasked] = useState(false);
   if (!shouldShowDiscourseShelf(problem)) return null;
 
   const shelves = splitBioShelves(problem);
@@ -34,13 +41,19 @@ export default function BioDiscourseShelf({
   );
   const modelAnswer = problem.subjectPayload?.modelAnswer;
 
+  const latestMissed = latestMissedKeywords(problem.discourseSubmissions);
+  const repeated = repeatedMissedKeywords(problem.discourseSubmissions);
   const submit = () => {
     if (!answerDraft.trim()) return;
     const missed = missedDraft.split(/[・、,\n]/).map((k) => k.trim()).filter(Boolean);
-    onChangeSubmissions(problem.id, [
+    const nextSubmissions = [
       ...(problem.discourseSubmissions || []),
       createDiscourseSubmission(answerDraft, missed),
-    ]);
+    ];
+    onChangeSubmissions(problem.id, nextSubmissions);
+    const repeatedNow = repeatedMissedKeywords(nextSubmissions).map((entry) => entry.keyword);
+    if (repeatedNow.length) onProposeKnowledgeCards?.(problem, repeatedNow);
+    setRevealedMasked(false);
     setAnswerDraft('');
     setMissedDraft('');
   };
@@ -79,6 +92,31 @@ export default function BioDiscourseShelf({
           <summary className="text-sm font-extrabold text-teal-700 cursor-pointer">模範解答を開く</summary>
           <p className="mt-2 text-sm text-slate-800 whitespace-pre-wrap">{modelAnswer}</p>
         </details>
+      )}
+
+      {latestMissed.length > 0 && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5" data-testid="discourse-masked-keywords">
+          <p className="text-xs font-extrabold text-rose-800">次回は前回落とした語だけ伏せる</p>
+          <p className="mt-1 text-sm font-bold text-slate-800">
+            {latestMissed.map((keyword) => revealedMasked ? keyword : maskDiscourseKeyword(keyword)).join('・')}
+          </p>
+          <button type="button" onClick={() => setRevealedMasked((v) => !v)}
+            className="mt-1 text-xs font-extrabold text-rose-700 underline cursor-pointer">
+            {revealedMasked ? '伏せ直す' : '答え合わせで開く'}
+          </button>
+        </div>
+      )}
+      {repeated.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5" data-testid="discourse-repeated-keywords">
+          <p className="text-xs font-extrabold text-amber-900">
+            2回以上落とした語: {repeated.map((entry) => `${entry.keyword}（${entry.count}回）`).join('・')}
+          </p>
+          <button type="button"
+            onClick={() => onProposeKnowledgeCards?.(problem, repeated.map((entry) => entry.keyword))}
+            className="mt-1.5 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer">
+            知識カード候補として候補箱へ
+          </button>
+        </div>
       )}
 
       <div className="space-y-2">

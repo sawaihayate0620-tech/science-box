@@ -54,7 +54,7 @@ import {
 } from 'lucide-react';
 import { MathProblem, ProblemFolder, MasteryStatus, type ScienceSubject } from '../types';
 import { problemSubject } from '../lib/smallUnits';
-import { isScienceSubject } from '../lib/subjectPayload';
+import { BIO_FIELDS, bioClassificationValues, isScienceSubject, problemMatchesBioClassification } from '../lib/subjectPayload';
 import { getMasteryStatus, MasteryFilter } from '../lib/masteryUtils';
 import { getFolderColorConfig, FOLDER_COLORS } from '../lib/folderStorage';
 import { getProblemFolderIds, problemMatchesFolder } from '../lib/folderUtils';
@@ -570,6 +570,13 @@ export default memo(function ProblemCatalogTab({
     return counts;
   }, [problems]);
 
+  // 生物分類は棚の絞り込みだけ。今日の分の上限・順序には使わない。
+  const [bioFieldFilter, setBioFieldFilter] = useState('');
+  const [bioChapterFilter, setBioChapterFilter] = useState('');
+  const [bioThemeFilter, setBioThemeFilter] = useState('');
+  const bioChapters = useMemo(() => bioClassificationValues(problems, 'bioChapter'), [problems]);
+  const bioThemes = useMemo(() => bioClassificationValues(problems, 'bioTheme'), [problems]);
+
   useEffect(() => {
     if (!initialFieldFilter?.field) return;
     // 科目名で渡されたら棚を開く。それ以外は従来の分野タグ絞り込み。
@@ -939,6 +946,11 @@ export default memo(function ProblemCatalogTab({
         if (subjectShelf === 'other' ? subject !== undefined : subject !== subjectShelf) return false;
       }
 
+      // 1c. 生物分類（分野9分類・章・テーマ）。棚の絞り込み専用
+      if (subjectShelf === '生物' && !problemMatchesBioClassification(p, {
+        bioField: bioFieldFilter, bioChapter: bioChapterFilter, bioTheme: bioThemeFilter,
+      })) return false;
+
       // 2. Field filter (AND / OR matching)
       if (selectedFields.length > 0) {
         const fields = parseProblemFields(p.field);
@@ -997,7 +1009,7 @@ export default memo(function ProblemCatalogTab({
 
       return true;
     });
-  }, [problems, subviewMode, selectedFolderIds, subjectShelf, selectedFields, fieldMatchMode, onlyWeak, onlyFavorite, filterMastery, recordFilters, recordFlagsByProblem, searchTokens, folderMap, searchScope, searchSupplementIds]);
+  }, [problems, subviewMode, selectedFolderIds, subjectShelf, bioFieldFilter, bioChapterFilter, bioThemeFilter, selectedFields, fieldMatchMode, onlyWeak, onlyFavorite, filterMastery, recordFilters, recordFlagsByProblem, searchTokens, folderMap, searchScope, searchSupplementIds]);
 
   // 検索中の並び順用に、当たりの段を問題ごとに付ける（v245）。
   // 段付けは問題解説の左リスト（ProblemList）と同じ共通ロジック。
@@ -1959,6 +1971,9 @@ export default memo(function ProblemCatalogTab({
       clear: () => handleSetSubjectShelf('all'),
     });
   }
+  if (subjectShelf === '生物' && bioFieldFilter) activeFilterChips.push({ key: 'bio-field', label: bioFieldFilter, clear: () => setBioFieldFilter('') });
+  if (subjectShelf === '生物' && bioChapterFilter) activeFilterChips.push({ key: 'bio-chapter', label: `章: ${bioChapterFilter}`, clear: () => setBioChapterFilter('') });
+  if (subjectShelf === '生物' && bioThemeFilter) activeFilterChips.push({ key: 'bio-theme', label: `テーマ: ${bioThemeFilter}`, clear: () => setBioThemeFilter('') });
   selectedFields.forEach((f) => activeFilterChips.push({ key: `field-${f}`, label: f, clear: () => handleToggleField(f) }));
   recordFilters.forEach((k) => {
     const o = RECORD_FILTER_OPTIONS.find((x) => x.key === k);
@@ -2020,6 +2035,31 @@ export default memo(function ProblemCatalogTab({
           })}
         </div>
       </section>
+
+      {subjectShelf === '生物' && (
+        <section aria-label="生物の分野・章・テーマ" data-testid="catalog-bio-classification" className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2">
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => setBioFieldFilter('')}
+              className={`rounded-full px-3 py-1.5 text-xs font-black cursor-pointer ${!bioFieldFilter ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}`}>分野すべて</button>
+            {BIO_FIELDS.map((field) => (
+              <button key={field} type="button" onClick={() => setBioFieldFilter(field)}
+                className={`rounded-full px-3 py-1.5 text-xs font-black cursor-pointer ${bioFieldFilter === field ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}`}>{field}</button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <select aria-label="生物の章" value={bioChapterFilter} onChange={(e) => setBioChapterFilter(e.target.value)}
+              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
+              <option value="">章すべて</option>
+              {bioChapters.map((chapter) => <option key={chapter} value={chapter}>{chapter}</option>)}
+            </select>
+            <select aria-label="生物のテーマ" value={bioThemeFilter} onChange={(e) => setBioThemeFilter(e.target.value)}
+              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
+              <option value="">テーマすべて</option>
+              {bioThemes.map((theme) => <option key={theme} value={theme}>{theme}</option>)}
+            </select>
+          </div>
+        </section>
+      )}
 
       {/* Top Header Card */}
       <div className="bg-white rounded-3xl p-3 sm:p-4 border border-slate-200/90 shadow-2xs space-y-3">

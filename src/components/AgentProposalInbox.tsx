@@ -12,6 +12,7 @@ import {
   AGENT_PROPOSAL_KIND_LABELS,
   agentProposalTitle,
   type AgentProposal,
+  type ProposalFigurePoint,
   type ProposalFigureRect,
 } from '../lib/agentInbox';
 import { smallUnitKindDef } from '../lib/smallUnits';
@@ -26,7 +27,7 @@ import {
 export interface AgentProposalInboxProps {
   open: boolean;
   proposals: AgentProposal[];
-  onApprove: (proposalId: string, adjustedRect?: ProposalFigureRect) => void;
+  onApprove: (proposalId: string, adjustedFigure?: ProposalFigureRect | ProposalFigurePoint) => void;
   /** 種類ごと／全体のまとめて承認 */
   onApproveMany: (proposalIds: string[]) => void;
   /** 重複した解説を既存へ上書きする */
@@ -81,6 +82,10 @@ function proposalPreview(p: AgentProposal): string {
       p.unitAnswer ? `答え: ${p.unitAnswer}` : '',
       p.unitTrap ? `落とし方: ${p.unitTrap}` : '',
       p.figureRect ? '図の隠す場所の候補付き（承認前に下でずらせます）' : '',
+      p.unitSubjectPayload?.procedure ? `手順: ${p.unitSubjectPayload.procedure}` : '',
+      p.unitSubjectPayload?.verification ? `検算: ${p.unitSubjectPayload.verification}` : '',
+      p.unitSubjectPayload?.axisTrap ? `軸・凡例の罠: ${p.unitSubjectPayload.axisTrap}` : '',
+      p.readingStartPin ? '読み始めピンの候補付き（承認前に下でずらせます）' : '',
     ].filter(Boolean).join('\n\n');
   }
   if (p.kind === 'problem-delete') {
@@ -124,7 +129,15 @@ export default function AgentProposalInbox({
     return acc;
   }, {});
   const [rectDrafts, setRectDrafts] = useState<Record<string, ProposalFigureRect>>({});
+  const [pinDrafts, setPinDrafts] = useState<Record<string, ProposalFigurePoint>>({});
   const rectFor = (p: AgentProposal) => rectDrafts[p.id] || p.figureRect;
+  const pinFor = (p: AgentProposal) => pinDrafts[p.id] || p.readingStartPin;
+  const nudgePin = (p: AgentProposal, dx: number, dy: number) => {
+    const cur = pinFor(p);
+    if (!cur) return;
+    const clamp = (n: number) => Math.min(1, Math.max(0, n));
+    setPinDrafts((prev) => ({ ...prev, [p.id]: { x: clamp(cur.x + dx), y: clamp(cur.y + dy) } }));
+  };
   const nudgeRect = (p: AgentProposal, dx: number, dy: number, dw = 0, dh = 0) => {
     const cur = rectFor(p);
     if (!cur) return;
@@ -287,12 +300,27 @@ export default function AgentProposalInbox({
                   </div>
                 </div>
               )}
+              {p.kind === 'small-unit' && p.status === 'pending' && pinFor(p) && (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-pin-${p.id}`}>
+                  <p className="text-xs font-extrabold text-slate-700">読み始めピン（承認前にずらせる）</p>
+                  <div className="relative mt-2 h-24 rounded-lg bg-slate-100 overflow-hidden">
+                    <span className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
+                      style={{ left: `${pinFor(p)!.x * 100}%`, top: `${pinFor(p)!.y * 100}%` }}>始</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {([['←', -0.02, 0], ['→', 0.02, 0], ['↑', 0, -0.02], ['↓', 0, 0.02]] as const).map(([label, dx, dy]) => (
+                      <button key={label} type="button" onClick={() => nudgePin(p, dx, dy)}
+                        className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 {p.status === 'pending' && (
                   <button
                     type="button"
                     data-testid={`agent-proposal-approve-${p.id}`}
-                    onClick={() => onApprove(p.id, p.kind === 'small-unit' ? rectFor(p) : undefined)}
+                    onClick={() => onApprove(p.id, p.kind === 'small-unit' ? (pinFor(p) || rectFor(p)) : undefined)}
                     className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
                   >
                     {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : p.kind === 'small-unit' ? '承認して本登録' : '承認して反映'}

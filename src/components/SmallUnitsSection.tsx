@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitStatus } from '../types';
 import {
-  SMALL_UNIT_KINDS, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, problemSubject,
+  SMALL_UNIT_KINDS, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit, problemSubject,
   setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
   smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
 } from '../lib/smallUnits';
@@ -35,6 +35,8 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
   const [direction, setDirection] = useState<SmallUnitDirection | undefined>(undefined);
   const [kind, setKind] = useState<SmallUnitKind | undefined>(undefined);
   const [payloadValues, setPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
+  const [pinX, setPinX] = useState('');
+  const [pinY, setPinY] = useState('');
   const [editingPayloadId, setEditingPayloadId] = useState<string | null>(null);
   const [editPayloadValues, setEditPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
   const units = visibleSmallUnits(problem.smallUnits);
@@ -46,9 +48,14 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
       problem.id, prompt, answer, trap,
       buildSubjectPayload(subject, payloadValues),
       subject === '化学' ? direction : undefined,
-      { subject, kind },
+      {
+        subject, kind,
+        ...(subject === '地学' && pinX.trim() && pinY.trim()
+          ? { readingStartPin: { x: Number(pinX) / 100, y: Number(pinY) / 100 } }
+          : {}),
+      },
     )]);
-    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({}); setDirection(undefined); setKind(undefined);
+    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({}); setDirection(undefined); setKind(undefined); setPinX(''); setPinY('');
   };
 
   return (
@@ -89,6 +96,13 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
           ))}
         </div>
       )}
+      {subject === '地学' && (
+        <div className="mt-2 flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-bold text-slate-500">読み始めピン（任意・左上から%）</span>
+          <input aria-label="読み始めピン 横%" type="number" min="0" max="100" value={pinX} onChange={(e) => setPinX(e.target.value)} placeholder="横%" className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <input aria-label="読み始めピン 縦%" type="number" min="0" max="100" value={pinY} onChange={(e) => setPinY(e.target.value)} placeholder="縦%" className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+      )}
       {subject && (
         <div className="mt-2">
           <SubjectPayloadInputs subject={subject} values={payloadValues} idPrefix="small-unit-payload"
@@ -113,6 +127,16 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   </p>
                   {u.answer && <p className="mt-0.5 text-slate-600">{u.answer}</p>}
                   {u.trap && <p className="mt-0.5 text-rose-600">{u.trap}</p>}
+                  {u.readingStartPin && (
+                    <p className="mt-0.5 text-xs font-bold text-rose-600">
+                      読み始めピン 横{Math.round(u.readingStartPin.x * 100)}%・縦{Math.round(u.readingStartPin.y * 100)}%
+                    </p>
+                  )}
+                  {isChemistryCalculationUnit(u, subject) && !chemistryCalculationBack(u) && (
+                    <p className="mt-0.5 text-xs font-bold text-amber-700">
+                      化学計算の裏3段（手順・検算・落とし方）が揃うまで今日の仕分けに出ない
+                    </p>
+                  )}
                   <p className="mt-0.5 text-[11px] font-bold text-slate-400">
                     次回 {smallUnitDueAt(u).replace(/-/g, '/')}
                     {(u.reviewHistory || []).length > 0 ? `・仕分け履歴${(u.reviewHistory || []).length}回` : ''}

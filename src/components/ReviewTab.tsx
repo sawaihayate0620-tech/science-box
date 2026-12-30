@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import PixelIcon from './PixelIcon';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 import {
-  effectiveSmallUnitSubject, latestSmallUnitReview, problemSubject, selectSmallUnitsForReview,
+  chemistryCalculationBack, effectiveSmallUnitSubject, isChemistryCalculationUnit,
+  latestSmallUnitReview, problemSubject, selectSmallUnitsForReview,
   setSmallUnitStatus, smallUnitKindDef, smallUnitQuestion, undoSmallUnitSort,
 } from '../lib/smallUnits';
 import { SubjectPayloadView } from './SubjectPayloadFields';
@@ -448,6 +449,10 @@ export default function ReviewTab({
                       currentStatus === 'impossible' ? '無理' : currentStatus === 'vague' ? '曖昧'
                       : currentStatus === 'ok' ? '分かった' : '未確認';
                     const historyCount = (unit.reviewHistory || []).length;
+                    const chemBack = isChemistryCalculationUnit(unit, parentSubject)
+                      ? chemistryCalculationBack(unit) : null;
+                    const earthPin = unitSubject === '地学' ? unit.readingStartPin : undefined;
+                    const earthTrapReason = unit.subjectPayload?.axisTrap?.trim() || unit.trap;
                     return (
                       <div
                         key={entryKey}
@@ -474,7 +479,20 @@ export default function ReviewTab({
                                   {question}
                                 </span>
                               )}
-                              {shownPrompt}
+                              {earthPin ? (
+                                <span className="relative block overflow-hidden rounded-xl bg-slate-100" data-testid="review-earth-reading-start">
+                                  {parent?.problemFile?.data ? (
+                                    <img src={parent.problemFile.data} alt={parent.problemFile.name || '地学の図表'} className="block max-h-64 w-full object-contain" />
+                                  ) : (
+                                    <span className="block h-40" aria-label="地学の図表（画像なし）" />
+                                  )}
+                                  <span
+                                    aria-label="読み始めピン"
+                                    className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
+                                    style={{ left: `${earthPin.x * 100}%`, top: `${earthPin.y * 100}%` }}
+                                  >始</span>
+                                </span>
+                              ) : shownPrompt}
                               {subjectKindLabel && (
                                 <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600">{subjectKindLabel}</span>
                               )}
@@ -495,14 +513,33 @@ export default function ReviewTab({
                         </button>
                         {revealed && (
                           <div className="mt-2 space-y-1">
-                            {shownAnswer && (
-                              <p className="text-sm leading-relaxed text-slate-700">{shownAnswer}</p>
+                            {chemBack ? (
+                              <ol className="space-y-1.5" data-testid="review-chemistry-calculation-back">
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">1 手順 </span>{chemBack.procedure}</li>
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 検算 </span>{chemBack.verification}</li>
+                                <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{chemBack.trap}</li>
+                              </ol>
+                            ) : (
+                              <>
+                                {shownAnswer && (
+                                  <p className="text-sm leading-relaxed text-slate-700">{shownAnswer}</p>
+                                )}
+                                {earthPin ? (
+                                  earthTrapReason && (
+                                    <p className="text-sm leading-relaxed text-rose-600" data-testid="review-earth-axis-trap">
+                                      <span className="font-black">軸・凡例の罠 </span>{earthTrapReason}
+                                    </p>
+                                  )
+                                ) : unit.trap && (
+                                  <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
+                                )}
+                              </>
                             )}
-                            {unit.trap && (
-                              <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
-                            )}
-                            <SubjectPayloadView payload={unit.subjectPayload} />
-                            {!shownAnswer && !unit.trap && (
+                            <SubjectPayloadView
+                              payload={unit.subjectPayload}
+                              excludeKeys={chemBack ? ['procedure', 'verification'] : earthPin ? ['axisTrap'] : []}
+                            />
+                            {!shownAnswer && !unit.trap && !chemBack && (
                               <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
                             )}
                             <div className="flex gap-2 flex-wrap pt-1.5">

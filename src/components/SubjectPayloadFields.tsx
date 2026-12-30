@@ -1,14 +1,17 @@
 import React from 'react';
 import type { ScienceSubject, SubjectPayload } from '../types';
 import {
+  BIO_FIELDS,
   SUBJECT_PAYLOAD_FIELDS,
   subjectPayloadEntries,
   type SubjectPayloadKey,
 } from '../lib/subjectPayload';
 
 /** 値がある時だけ出す科目別項目の一覧。無ければ何も描かない。 */
-export function SubjectPayloadView({ payload, className = '' }: { payload?: SubjectPayload; className?: string }) {
-  const entries = subjectPayloadEntries(payload);
+export function SubjectPayloadView({ payload, className = '', excludeKeys = [] }: {
+  payload?: SubjectPayload; className?: string; excludeKeys?: SubjectPayloadKey[];
+}) {
+  const entries = subjectPayloadEntries(payload).filter((entry) => !excludeKeys.includes(entry.key));
   if (entries.length === 0) return null;
   return (
     <dl className={`flex flex-wrap gap-x-4 gap-y-1 text-sm ${className}`}>
@@ -38,14 +41,26 @@ export function SubjectPayloadInputs({ subject, values, onChange, idPrefix }: In
           <label htmlFor={`${idPrefix}-${def.key}`} className="mb-1 block text-xs font-bold text-slate-600">
             {def.label}（任意）
           </label>
-          <input
-            id={`${idPrefix}-${def.key}`}
-            type="text"
-            value={values[def.key] || ''}
-            onChange={(e) => onChange(def.key, e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm"
-            placeholder={`${def.label}を1行で`}
-          />
+          {def.key === 'bioField' ? (
+            <select
+              id={`${idPrefix}-${def.key}`}
+              value={values[def.key] || ''}
+              onChange={(e) => onChange(def.key, e.target.value)}
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm"
+            >
+              <option value="">分野なし</option>
+              {BIO_FIELDS.map((field) => <option key={field} value={field}>{field}</option>)}
+            </select>
+          ) : (
+            <input
+              id={`${idPrefix}-${def.key}`}
+              type="text"
+              value={values[def.key] || ''}
+              onChange={(e) => onChange(def.key, e.target.value)}
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm"
+              placeholder={`${def.label}を1行で`}
+            />
+          )}
         </div>
       ))}
     </div>
