@@ -60,7 +60,7 @@ export default function MultiSelectFolderPicker({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full min-h-[42px] px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer bg-white ${
+        className={`w-full min-h-[44px] px-3 py-1.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer bg-white ${
           isOpen
             ? 'border-blue-500 ring-2 ring-blue-500/20'
             : 'border-slate-300 hover:border-slate-400'
@@ -93,7 +93,7 @@ export default function MultiSelectFolderPicker({
                       e.stopPropagation();
                       handleRemoveFolder(fId);
                     }}
-                    className="hover:opacity-75 p-0.5 rounded cursor-pointer"
+                    className="hover:opacity-75 min-w-[44px] min-h-[44px] flex items-center justify-center rounded cursor-pointer"
                     title="解除" aria-label="解除"
                   >
                     <X className="w-3 h-3" />
@@ -132,7 +132,7 @@ export default function MultiSelectFolderPicker({
                   key={folder.id}
                   type="button"
                   onClick={() => handleToggleFolder(folder.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all text-left cursor-pointer ${
+                  className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all text-left cursor-pointer ${
                     isChecked
                       ? 'bg-blue-50 text-blue-900 font-extrabold'
                       : 'hover:bg-slate-50 text-slate-700'

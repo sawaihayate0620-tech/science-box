@@ -158,7 +158,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
             <button
               type="button"
               onClick={onOpenManagement}
-              className="text-[10.5px] text-slate-500 hover:text-blue-700 font-bold flex items-center gap-0.5 px-1.5 py-0.5 rounded hover:bg-slate-100 transition-colors cursor-pointer"
+              className="text-[10.5px] text-slate-500 hover:text-blue-700 font-bold flex items-center gap-0.5 px-2 py-1 min-h-[44px] rounded hover:bg-slate-100 transition-colors cursor-pointer"
               title="出典マスターを一括管理"
             >
               <Settings2 className="w-3 h-3 text-slate-500" />
@@ -169,7 +169,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
             <button
               type="button"
               onClick={() => onChange('')}
-              className="text-[10px] text-slate-500 hover:text-red-600 flex items-center gap-0.5 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors cursor-pointer font-medium"
+              className="text-[10px] text-slate-500 hover:text-red-600 flex items-center gap-0.5 px-2 py-1 min-h-[44px] rounded hover:bg-red-50 transition-colors cursor-pointer font-medium"
               title="入力をクリア"
             >
               <X className="w-3 h-3" />
@@ -187,13 +187,13 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full text-xs sm:text-sm p-2.5 pr-8 rounded-xl border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all font-sans text-slate-800 shadow-2xs"
+          className="w-full min-h-[44px] text-xs sm:text-sm p-2.5 pr-12 rounded-xl border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all font-sans text-slate-800 shadow-2xs"
         />
         {value && (
           <button
             type="button"
             onClick={() => onChange('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-500 hover:text-slate-600 rounded-full cursor-pointer"
+            className="absolute right-0 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-600 rounded-full cursor-pointer"
             title="消去" aria-label="消去"
           >
             <X className="w-3.5 h-3.5" />
@@ -214,7 +214,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1 max-h-[88px] overflow-y-auto scrollbar-thin p-1.5 bg-blue-50/70 rounded-xl border border-blue-200/80">
+          <div className="flex flex-wrap gap-1 max-h-[140px] overflow-y-auto scrollbar-thin p-1.5 bg-blue-50/70 rounded-xl border border-blue-200/80">
             {registeredStats.map((stat) => {
               const isExactMatch = value.trim() === stat.source.trim();
               return (
@@ -222,7 +222,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
                   key={stat.source}
                   type="button"
                   onClick={() => handleSelectExactSource(stat.source)}
-                  className={`text-[10.5px] font-bold px-2 py-1 rounded-lg border transition-all cursor-pointer select-none active:scale-95 flex items-center gap-1 ${
+                  className={`text-[10.5px] font-bold px-2 py-1 min-h-[44px] rounded-lg border transition-all cursor-pointer select-none active:scale-95 flex items-center gap-1 ${
                     isExactMatch
                       ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
                       : 'bg-white text-slate-800 border-blue-200/80 hover:bg-blue-100/60 hover:text-blue-900 hover:border-blue-300'
@@ -252,7 +252,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
           <button
             type="button"
             onClick={() => setShowHelpers(!showHelpers)}
-            className="text-[10px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-0.5 cursor-pointer"
+            className="text-[10px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-0.5 min-h-[44px] px-2 cursor-pointer"
           >
             <span>{showHelpers ? '年度・問数を閉じる' : '＋ 年度・問数・理文を追加'}</span>
             {showHelpers ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -260,7 +260,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
         </div>
 
         {/* University chips wrap */}
-        <div className="flex flex-wrap gap-1 max-h-[64px] overflow-y-auto scrollbar-thin p-1 bg-slate-50/90 rounded-xl border border-slate-200/80">
+        <div className="flex flex-wrap gap-1 max-h-[140px] overflow-y-auto scrollbar-thin p-1 bg-slate-50/90 rounded-xl border border-slate-200/80">
           {candidateUniversities.map((univ) => {
             const isMatch = value.includes(univ);
             return (
@@ -268,7 +268,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
                 key={univ}
                 type="button"
                 onClick={() => handleSelectUniversity(univ)}
-                className={`text-[10.5px] font-bold px-2 py-0.8 rounded-lg border transition-all cursor-pointer select-none active:scale-95 ${
+                className={`text-[10.5px] font-bold px-2 py-1 min-h-[44px] rounded-lg border transition-all cursor-pointer select-none active:scale-95 ${
                   isMatch
                     ? 'bg-slate-800 text-white border-slate-800 shadow-2xs'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
@@ -291,7 +291,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
                   key={yr}
                   type="button"
                   onClick={() => handleAppendModifier(yr)}
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border transition-all cursor-pointer ${
+                  className={`text-[10px] font-bold px-2 py-1 min-h-[44px] min-w-[44px] rounded-md border transition-all cursor-pointer ${
                     value.includes(yr)
                       ? 'bg-blue-700 text-white border-blue-700'
                       : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
@@ -310,7 +310,7 @@ export const SourcePicker: React.FC<SourcePickerProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => handleAppendModifier(cat)}
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border transition-all cursor-pointer ${
+                  className={`text-[10px] font-bold px-2 py-1 min-h-[44px] min-w-[44px] rounded-md border transition-all cursor-pointer ${
                     value.includes(cat)
                       ? 'bg-blue-700 text-white border-blue-700'
                       : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'

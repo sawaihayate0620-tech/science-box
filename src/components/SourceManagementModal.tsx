@@ -202,7 +202,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
            aria-label="閉じる">
             <X className="w-5 h-5" />
           </button>
@@ -223,7 +223,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
             <button
               type="button"
               onClick={handleSyncFromRegisteredProblems}
-              className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[10.5px] font-extrabold rounded-xl transition-all shadow-2xs shrink-0 cursor-pointer"
+              className="px-2.5 py-1 min-h-[44px] bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[10.5px] font-extrabold rounded-xl transition-all shadow-2xs shrink-0 cursor-pointer"
               title="登録済み問題の出典をすべてマスターに同期"
             >
               一括同期
@@ -245,13 +245,13 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
                 }
               }}
               placeholder="新しい大学名や模試名を入力..."
-              className="flex-1 text-xs p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 font-sans"
+              className="flex-1 min-h-[44px] text-xs p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/30 font-sans"
             />
             <button
               type="button"
               onClick={handleAddSource}
               disabled={!newSourceInput.trim()}
-              className="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 text-white text-xs font-bold rounded-xl flex items-center gap-1 transition-all cursor-pointer disabled:cursor-not-allowed shrink-0"
+              className="px-3 py-2 min-h-[44px] bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 text-white text-xs font-bold rounded-xl flex items-center gap-1 transition-all cursor-pointer disabled:cursor-not-allowed shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>追加</span>
@@ -288,13 +288,13 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
                       type="text"
                       value={editingNewName}
                       onChange={(e) => setEditingNewName(e.target.value)}
-                      className="flex-1 text-xs p-1 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                      className="flex-1 min-h-[44px] text-xs p-2 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                       autoFocus
                     />
                     <button
                       type="button"
                       onClick={() => handleSaveEdit(source)}
-                      className="p-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer"
                       title="保存" aria-label="保存"
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -302,7 +302,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setEditingSource(null)}
-                      className="p-1 text-slate-500 hover:text-slate-600 rounded-lg cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-600 rounded-lg cursor-pointer"
                       title="キャンセル" aria-label="キャンセル"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -332,7 +332,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleJumpToSource(source)}
-                        className="px-2 py-1 text-[10px] font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-0.5 cursor-pointer"
+                        className="px-2 py-1 min-h-[44px] text-[10px] font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-0.5 cursor-pointer"
                         title="この大学の問題を表示"
                       >
                         <ExternalLink className="w-3 h-3" />
@@ -343,7 +343,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartEdit(source)}
-                      className="p-1 text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                       title="名前を変更 / 一括置換" aria-label="名前を変更 / 一括置換"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -352,7 +352,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteSource(source)}
-                      className="p-1 text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                       title="候補から削除" aria-label="候補から削除"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -369,7 +369,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
           <button
             type="button"
             onClick={handleResetToDefaults}
-            className="text-[11px] text-slate-500 hover:text-slate-600 flex items-center gap-1 cursor-pointer"
+            className="text-[11px] text-slate-500 hover:text-slate-600 flex items-center gap-1 min-h-[44px] px-2 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>初期リストに戻す</span>
@@ -378,7 +378,7 @@ export const SourceManagementModal: React.FC<SourceManagementModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-1.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors cursor-pointer"
           >
             閉じる
           </button>

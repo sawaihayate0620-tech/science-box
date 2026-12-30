@@ -1111,12 +1111,12 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                     <h3 className="text-sm font-extrabold text-emerald-950 flex items-center gap-1.5 flex-wrap">
                       <span>JSON 構造化データ（AI Studio完全対応）</span>
                       <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-200 text-emerald-900 rounded-full">
-                        💡本番戦略・💎抽象化メタ解法ルール収録済
+                        💡読み始め・落とし方・💎次に見る合図収録済
                       </span>
                     </h3>
                     <p className="text-xs text-emerald-900/80 leading-relaxed">
                       AI（Gemini）にとって最もパースしやすく誤認が起きない構造化フォーマットです。
-                      各問題に<strong>「本番戦略と突破口：合否を分ける初手の一歩」</strong>(<code>strategyAndBreakthrough</code>) および <strong>「💎 6. 一生モノの武器にする抽象化メタ解法ルール」</strong>(<code>metaSolutionRule</code>) を独立キーとして完全収録しています。
+                      各問題に<strong>「読み始め・落とし方」</strong>(<code>strategyAndBreakthrough</code>) および <strong>「💎 6. 次に見る合図（型メモ候補）」</strong>(<code>metaSolutionRule</code>) を独立キーとして完全収録しています。
                       <strong>「.json」または「.txt」</strong>でダウンロードすれば、Google AI Studioのファイル添付欄にそのまま100%ドラッグ＆ドロップできます。
                     </p>
                   </div>
@@ -1689,7 +1689,7 @@ export const AiStudioExportModal: React.FC<AiStudioExportModalProps> = ({
                         • <strong>情報の峻別</strong>: 登録問題に基づく内容は【登録問題由来】、AIが補完した内容は【AI補足】と明記
                       </p>
                       <p>
-                        • <strong>5大セクション出力</strong>: ①技法の体系図 ②実戦攻略 ③実戦例 ④本番判断フロー ⑤直前チェックリスト
+                        • <strong>5大セクション出力</strong>: ①手順の体系図 ②本番の解き方 ③本番の例 ④本番判断フロー ⑤直前チェックリスト
                       </p>
                     </div>
                   </div>

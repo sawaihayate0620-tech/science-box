@@ -179,7 +179,7 @@ export default function InsightMemoSection({
               data-testid="insight-memo-close"
               aria-expanded={true}
               onClick={() => { userFoldedRef.current = true; setIsEditorOpen(false); }}
-              className="px-2 py-0.5 rounded-full text-[11px] font-black bg-white text-slate-600 border border-slate-300 flex items-center gap-0.5 cursor-pointer"
+              className="px-2.5 py-1 min-h-[44px] rounded-full text-[11px] font-black bg-white text-slate-600 border border-slate-300 flex items-center gap-0.5 cursor-pointer"
               title="気づきメモを畳む（書いた内容は消えません）"
             >
               <ChevronUp className="w-3.5 h-3.5" />
@@ -238,7 +238,7 @@ export default function InsightMemoSection({
             type="button"
             id="memo-edit-mode-btn"
             onClick={() => setIsPreviewMode(false)}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-extrabold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
+            className={`px-2.5 py-1 min-h-[44px] rounded-md text-[11px] font-extrabold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
               !isPreviewMode
                 ? isAmber 
                   ? 'bg-amber-600 text-white shadow-2xs' 
@@ -257,7 +257,7 @@ export default function InsightMemoSection({
               onChangeText(localText);
               setIsPreviewMode(true);
             }}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-extrabold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
+            className={`px-2.5 py-1 min-h-[44px] rounded-md text-[11px] font-extrabold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
               isPreviewMode
                 ? isAmber 
                   ? 'bg-amber-600 text-white shadow-2xs' 
@@ -295,7 +295,7 @@ export default function InsightMemoSection({
             type="button"
             id="insight-memo-open-scratchpad-btn"
             onClick={onOpenScratchpad}
-            className="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-black bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
             title="Apple Pencil・スタイラスペンで全画面の手書き計算用紙（下書き）を開く"
           >
             <PenTool className="w-3.5 h-3.5 text-blue-600" />

@@ -63,17 +63,17 @@ export default function MultiSelectTagPicker({
   return (
     <div ref={containerRef} className="relative w-full text-slate-800">
       {/* Selected tag badges preview */}
-      <div className="flex flex-wrap gap-1.5 mb-2 mínimo-h-[32px]">
+      <div className="flex flex-wrap gap-1.5 mb-2 min-h-[44px]">
         {selectedTags.map(tag => (
           <span
             key={tag}
-            className="inline-flex items-center space-x-1 pl-2.5 pr-1.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-lg text-xs font-bold shadow-xs hover:bg-blue-100 transition-colors"
+            className="inline-flex items-center space-x-1 pl-2.5 pr-1.5 py-1 min-h-[44px] bg-blue-50 text-blue-800 border border-blue-200 rounded-lg text-xs font-bold shadow-xs hover:bg-blue-100 transition-colors"
           >
             <span>{tag}</span>
             <button
               type="button"
               onClick={() => handleRemoveTag(tag)}
-              className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-blue-200/60 text-blue-600 hover:text-blue-900 transition-all cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-blue-200/60 text-blue-600 hover:text-blue-900 transition-all cursor-pointer"
               title={`${tag}を削除`} aria-label={`${tag}を削除`}
             >
               <X className="w-3.5 h-3.5" />
@@ -85,12 +85,12 @@ export default function MultiSelectTagPicker({
         )}
       </div>
 
-      {/* Dropdown trigger button - iPad optimized at 42px height */}
+      {/* Dropdown trigger button - iPad optimized at 44px height */}
       <button
         type="button"
         id="multi-tag-select-trigger"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:ring-2 focus:ring-blue-500 hover:border-blue-300 transition-all text-xs font-bold text-slate-700 min-h-[42px] cursor-pointer"
+        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:ring-2 focus:ring-blue-500 hover:border-blue-300 transition-all text-xs font-bold text-slate-700 min-h-[44px] cursor-pointer"
       >
         <span>
           {selectedTags.length > 0 
