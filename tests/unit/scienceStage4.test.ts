@@ -72,7 +72,8 @@ describe('biology discourse shelf', () => {
     expect(shelves.knowledge.map((u) => u.id)).toEqual(['u1']);
     expect(shelves.discourse.map((u) => u.id)).toEqual(['u2', 'u3']);
     const review = selectSmallUnitsForReview([{ id: 'p', smallUnits: problem.smallUnits }]);
-    expect(review.map((e) => e.unit.id)).toEqual(['u3', 'u1']);
+    // v25: 論述棚（論述・実験差）は今日の仕分け上限に入らない
+    expect(review.map((e) => e.unit.id)).toEqual(['u1']);
   });
 
   it('提出記録に落とした語とAIフィードバックが積み、合体で消えない', () => {
