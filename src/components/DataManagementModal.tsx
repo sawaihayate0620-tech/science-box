@@ -1055,7 +1055,7 @@ export default function DataManagementModal({
                   setParseError(null);
                   setParsedData(null);
                 }}
-                className={`flex-1 py-1.5 px-3 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 min-h-[44px] py-1.5 px-3 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   importMode === 'file'
                     ? 'bg-white text-indigo-700 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1072,7 +1072,7 @@ export default function DataManagementModal({
                   setParseError(null);
                   setParsedData(null);
                 }}
-                className={`flex-1 py-1.5 px-3 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 min-h-[44px] py-1.5 px-3 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   importMode === 'text'
                     ? 'bg-white text-indigo-700 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1154,7 +1154,7 @@ export default function DataManagementModal({
                         setParseError(null);
                       }
                     }}
-                    placeholder={`{\n  "title": "2024年 東大第1問",\n  "university": "東京大学",\n  "field": ["化学"],\n  "problemText": "物質Aと物質Bが完全に反応した...",\n  "analysisResult": "### 1. 突破口・初手の着眼点..."\n}`}
+                    placeholder={`{\n  "title": "2024年 東大第1問",\n  "university": "東京大学",\n  "field": ["化学"],\n  "problemText": "物質Aと物質Bが完全に反応した...",\n  "analysisResult": "### 1. 読み始め・手順の着眼点..."\n}`}
                     className="w-full p-2.5 text-xs font-mono bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y leading-relaxed"
                   />
                 </div>
@@ -1163,7 +1163,7 @@ export default function DataManagementModal({
                   <button
                     type="button"
                     onClick={() => handleParsePastedText()}
-                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    className="w-full min-h-[44px] py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>📥 貼り付けた内容を解析する</span>
@@ -1263,7 +1263,7 @@ export default function DataManagementModal({
                       <button
                         type="button"
                         onClick={() => setShowOverwriteConfirm(false)}
-                        className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white border border-slate-300 rounded-lg cursor-pointer"
+                        className="min-h-[44px] px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white border border-slate-300 rounded-lg cursor-pointer"
                       >
                         キャンセル
                       </button>
@@ -1271,7 +1271,7 @@ export default function DataManagementModal({
                         type="button"
                         id="confirm-overwrite-btn"
                         onClick={performExecuteOverwrite}
-                        className="px-3.5 py-1.5 text-xs font-black text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-xs cursor-pointer active:scale-95 transition-all"
+                        className="min-h-[44px] px-3.5 py-1.5 text-xs font-black text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-xs cursor-pointer active:scale-95 transition-all"
                       >
                         はい、上書き復元する
                       </button>
@@ -1726,7 +1726,7 @@ export default function DataManagementModal({
             type="button"
             id="close-modal-bottom-btn"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer min-h-[40px]"
+            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer min-h-[44px]"
           >
             閉じる
           </button>

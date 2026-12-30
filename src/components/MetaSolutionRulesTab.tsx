@@ -281,8 +281,8 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
     onSaveToSolutionDict(item.problem);
     setSavedSolutionDictId(item.problemId);
     showToast(
-      '✅ 解法辞典に登録しました！',
-      onOpenSolutionDict ? '辞典を開く' : undefined,
+      '✅ 手順メモに登録しました！',
+      onOpenSolutionDict ? '手順メモを開く' : undefined,
       () => {
         saveCurrentPosition(item.problemId);
         onOpenSolutionDict?.();
@@ -764,7 +764,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
           <SearchInputBar
             id="meta-rules-search-input"
             value={appliedSearchTerm}
-            placeholder="読み方の型・素材・大学名・キーワードを検索 (Enterで確定)..."
+            placeholder="読み方の型・問題・大学名・キーワードを検索 (Enterで確定)..."
             size="md"
             onSearch={handleExecuteSearch}
             onClear={handleClearSearch}

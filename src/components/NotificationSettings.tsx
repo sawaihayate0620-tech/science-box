@@ -78,7 +78,7 @@ export default function NotificationSettings() {
   ) => (
     <label
       htmlFor={id}
-      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-slate-700 font-bold cursor-pointer hover:bg-slate-50"
+      className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-sm text-slate-700 font-bold cursor-pointer hover:bg-slate-50"
     >
       <span>{label}</span>
       <input
@@ -133,7 +133,7 @@ export default function NotificationSettings() {
           id="notification-disable-btn"
           disabled={busy}
           onClick={handleDisable}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 cursor-pointer active:scale-[0.99] transition-all disabled:opacity-50"
+          className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 cursor-pointer active:scale-[0.99] transition-all disabled:opacity-50"
         >
           通知を止める
         </button>

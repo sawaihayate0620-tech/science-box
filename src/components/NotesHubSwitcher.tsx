@@ -37,7 +37,7 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
       role="tab"
       aria-selected={current === o.id}
       onClick={() => onSelect(o.id)}
-      className={`shrink-0 rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer transition-all ${current === o.id ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-teal-50'}`}
+      className={`shrink-0 min-h-[44px] rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer transition-all ${current === o.id ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-teal-50'}`}
     >
       {o.label}
     </button>
@@ -56,7 +56,7 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
             data-testid="notes-hub-open-deep"
             aria-expanded={false}
             onClick={() => setShowDeep(true)}
-            className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
+            className="shrink-0 min-h-[44px] rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
           >
             奥を開く
           </button>
@@ -68,7 +68,7 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
               data-testid="notes-hub-open-legacy"
               aria-expanded={false}
               onClick={() => setShowLegacy(true)}
-              className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
+              className="shrink-0 min-h-[44px] rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
             >
               旧形式を開く
             </button>
@@ -77,7 +77,7 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
               data-testid="notes-hub-close-deep"
               aria-expanded={true}
               onClick={() => setShowDeep(false)}
-              className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
+              className="shrink-0 min-h-[44px] rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
             >
               奥を閉じる
             </button>
@@ -93,7 +93,7 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
                 data-testid="notes-hub-close-legacy"
                 aria-expanded={true}
                 onClick={() => { setShowLegacy(false); setShowDeep(false); }}
-                className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
+                className="shrink-0 min-h-[44px] rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 cursor-pointer transition-all"
               >
                 畳む
               </button>

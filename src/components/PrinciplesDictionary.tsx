@@ -517,7 +517,7 @@ export default memo(function PrinciplesDictionary({
             <SearchInputBar
               id="principles-search-input"
               value={appliedSearchTerm}
-              placeholder="用語・図の型・素材・キーワードで検索（例: 物質量、対照実験、保存量、図表の読み順）..."
+              placeholder="用語・図の型・問題・キーワードで検索（例: 物質量、対照実験、保存量、図表の読み順）..."
               size="md"
               onSearch={handleExecuteSearch}
               onClear={handleClearSearch}
@@ -789,29 +789,29 @@ export default memo(function PrinciplesDictionary({
             )}
           </div>
 
-          {/* Bulk Expand / Collapse toggle for 原則・突破口・メモ */}
+          {/* Bulk Expand / Collapse toggle for 手順・読み始め・メモ */}
           {sortedPrinciples.length > 0 && (
             <div className="flex items-center gap-1.5 shrink-0 ml-auto">
               <button
                 type="button"
                 id="principles-bulk-toggle-btn"
                 onClick={() => setBulkExpandAll((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer active:scale-95 border ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer active:scale-95 border ${
                   bulkExpandAll
                     ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 shadow-2xs'
                     : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
                 }`}
-                title={bulkExpandAll ? 'すべてのカードの原則・突破口・メモを一括折りたたむ' : 'すべてのカードの原則・突破口・メモを一括展開する'}
+                title={bulkExpandAll ? 'すべてのカードの手順・読み始め・メモを一括折りたたむ' : 'すべてのカードの手順・読み始め・メモを一括展開する'}
               >
                 {bulkExpandAll ? (
                   <>
                     <ChevronUp className="w-3.5 h-3.5 text-blue-600" />
-                    <span>原則・突破口・メモを一括折りたたみ</span>
+                    <span>手順・読み始め・メモを一括折りたたみ</span>
                   </>
                 ) : (
                   <>
                     <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
-                    <span>原則・突破口・メモを一括展開</span>
+                    <span>手順・読み始め・メモを一括展開</span>
                   </>
                 )}
               </button>
@@ -833,14 +833,14 @@ export default memo(function PrinciplesDictionary({
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
             {problems.length === 0
-              ? '「問題・解説」画面から問題（画像・PDF・テキスト）を登録・分析すると、ここに問題文と大原則や鉄則が自動で蓄積されます。'
+              ? '問題一覧から問題（画像・PDF・テキスト）を登録して解き、解説と比べると、ここに手順と読み始めが蓄積されます。'
               : 'フォルダや分野フィルター、検索条件を変更してお試しください。'}
           </p>
           {(appliedSearchTerm || selectedTags.length > 0 || selectedFolderIds.length > 0 || showOnlyWeak) && (
             <button
               type="button"
               onClick={handleClearAllFilters}
-              className="mt-2 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl hover:bg-blue-700 transition-all shadow-sm cursor-pointer active:scale-95"
+              className="mt-2 min-h-[44px] px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl hover:bg-blue-700 transition-all shadow-sm cursor-pointer active:scale-95"
             >
               すべての定石を表示
             </button>

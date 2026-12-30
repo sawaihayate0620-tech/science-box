@@ -72,7 +72,7 @@ function KeyRow({
           }}
           placeholder={storedKey ? '新しいキーを貼り付けて貼り替え' : 'AI Studioで発行したキーを貼り付け'}
           data-testid={`${testId}-input`}
-          className="flex-1 min-w-0 rounded-xl border border-slate-300 focus:border-blue-500 outline-none px-3 py-2 text-base sm:text-xs font-mono"
+          className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-slate-300 focus:border-blue-500 outline-none px-3 py-2 text-base sm:text-xs font-mono"
         />
         <button
           type="button"
@@ -83,7 +83,7 @@ function KeyRow({
             setInput('');
             setSaved(true);
           }}
-          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
         >
           保存
         </button>
@@ -95,7 +95,7 @@ function KeyRow({
               onDelete();
               setSaved(false);
             }}
-            className="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
           >
             削除
           </button>
@@ -171,7 +171,7 @@ export const ApiKeySettingsGuide: React.FC<{ label?: string }> = ({
     type="button"
     data-testid="api-key-settings-guide"
     onClick={openApiKeySettings}
-    className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-extrabold rounded-lg cursor-pointer active:scale-95 transition-all"
+    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-extrabold rounded-lg cursor-pointer active:scale-95 transition-all"
   >
     <KeyRound className="w-3.5 h-3.5" />
     {label}

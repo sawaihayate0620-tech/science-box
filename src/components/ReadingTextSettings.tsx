@@ -86,7 +86,7 @@ export default function ReadingTextSettings() {
         type="button"
         data-testid="reading-text-settings-btn"
         onClick={() => setOpen((v) => !v)}
-        className={`px-2.5 py-1 border rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-2xs ${
+        className={`min-h-[44px] px-2.5 py-1 border rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-2xs ${
           open
             ? 'bg-blue-600 text-white border-blue-600'
             : 'text-slate-600 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border-slate-200 hover:border-blue-200'
@@ -113,7 +113,7 @@ export default function ReadingTextSettings() {
                   type="button"
                   data-testid={`reading-size-${size}`}
                   onClick={() => update({ ...settings, fontSize: size })}
-                  className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer active:scale-95 transition-all ${
+                  className={`flex-1 min-h-[44px] py-1.5 rounded-lg border font-bold cursor-pointer active:scale-95 transition-all ${
                     settings.fontSize === size
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
@@ -135,7 +135,7 @@ export default function ReadingTextSettings() {
                   type="button"
                   data-testid={`reading-line-${lh}`}
                   onClick={() => update({ ...settings, lineHeight: lh })}
-                  className={`flex-1 py-1.5 rounded-lg border text-xs font-bold cursor-pointer active:scale-95 transition-all ${
+                  className={`flex-1 min-h-[44px] py-1.5 rounded-lg border text-xs font-bold cursor-pointer active:scale-95 transition-all ${
                     settings.lineHeight === lh
                       ? 'bg-blue-600 text-white border-blue-600'
                       : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
