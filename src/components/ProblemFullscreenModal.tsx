@@ -19,7 +19,7 @@ import {
   Eye,
   Sliders
 } from 'lucide-react';
-import { MathProblem, FigureMask, FigurePin } from '../types';
+import { MathProblem, FigureMask, FigurePin, FigureStroke } from '../types';
 import { extractEffectiveProblemText } from '../lib/problemUtils';
 import { RenderMarkdown } from '../lib/math';
 import FigureMaskImage from './FigureMaskImage';
@@ -29,7 +29,7 @@ interface ProblemFullscreenModalProps {
   onClose: () => void;
   problem: MathProblem | null;
   onOpenLightbox?: (imgData: string, title: string) => void;
-  onChangeFigureAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[]) => void;
+  onChangeFigureAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[], strokes: FigureStroke[]) => void;
 }
 
 export type ModalSizeMode = 'standard' | 'ultrawide' | 'edgetoedge';
@@ -451,6 +451,7 @@ export default function ProblemFullscreenModal({
                   problemId={problem.id}
                   masks={problem.figureMasks}
                   pins={problem.figurePins}
+                  strokes={problem.figureStrokes}
                   overlaySrc={problem.answerFigureFile?.data || undefined}
                   overlayAlt={problem.answerFigureFile?.name || '正解図'}
                   onChangeAnnotations={onChangeFigureAnnotations}

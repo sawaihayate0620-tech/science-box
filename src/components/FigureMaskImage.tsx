@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { FigureMask, FigurePin } from '../types';
+import type { FigureMask, FigurePin, FigureStroke } from '../types';
 import {
   clearLegacyFigureMasks, loadLegacyFigureMasks, visibleFigureMasks, visibleFigurePins,
+  visibleFigureStrokes,
 } from '../lib/figureAnnotations';
 
 export type { FigureMask };
@@ -11,6 +12,12 @@ export type { FigureMask };
  * 隠す場所（矩形・相対座標）とピン（注目点＋読み取り手順）を素材の項目として
  * 保存・同期する。旧・端末内保存があれば初回に読み取って移す。
  * 切り取りはしない（図の関係を壊さないため）。
+ *
+ * 白図描画（v19、物理用）: ペンモードではペン（とマウス）だけが描き、
+ * 指はスクロールのまま。書き込みは素材ごとに保存され再描画で消えない。
+ * 1手戻す・全消し（全消しの直後は1手戻すで戻せる）。
+ * 手のひら（指・大きな接触）は描画にしない。pointercancel でも
+ * 描いた分は捨てずに保存する。正解図重ねは既定で隠し、濃さは固定。
  */
 interface Props {
   problemId: string;
@@ -18,21 +25,31 @@ interface Props {
   alt: string;
   masks?: FigureMask[];
   pins?: FigurePin[];
+  strokes?: FigureStroke[];
   /** 解説側の図（正解図）。素材の図がある所で半透明に重ねる切替を出す。既定は隠す（物理の白図用） */
   overlaySrc?: string;
   overlayAlt?: string;
-  onChangeAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[]) => void;
+  onChangeAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[], strokes: FigureStroke[]) => void;
   onOpenLightbox?: () => void;
 }
 
-type Mode = 'view' | 'mask' | 'pin';
+type Mode = 'view' | 'mask' | 'pin' | 'pen';
+
+const STROKE_COLORS: { value: NonNullable<FigureStroke['color']>; label: string; hex: string }[] = [
+  { value: 'black', label: '黒', hex: '#1e293b' },
+  { value: 'red', label: '赤', hex: '#dc2626' },
+  { value: 'blue', label: '青', hex: '#2563eb' },
+];
+const strokeHex = (c?: FigureStroke['color']) =>
+  STROKE_COLORS.find((x) => x.value === c)?.hex || '#1e293b';
 
 export default function FigureMaskImage({
-  problemId, src, alt, masks: masksProp, pins: pinsProp, overlaySrc, overlayAlt,
-  onChangeAnnotations, onOpenLightbox,
+  problemId, src, alt, masks: masksProp, pins: pinsProp, strokes: strokesProp,
+  overlaySrc, overlayAlt, onChangeAnnotations, onOpenLightbox,
 }: Props) {
   const masks = visibleFigureMasks(masksProp);
   const pins = visibleFigurePins(pinsProp);
+  const strokes = visibleFigureStrokes(strokesProp);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<Mode>('view');
   const [draft, setDraft] = useState<FigureMask | null>(null);
@@ -40,6 +57,12 @@ export default function FigureMaskImage({
   const [showOverlay, setShowOverlay] = useState(false);
   const [pinLabel, setPinLabel] = useState('');
   const [pinNote, setPinNote] = useState('');
+  const [penColor, setPenColor] = useState<NonNullable<FigureStroke['color']>>('black');
+  const [draftStroke, setDraftStroke] = useState<{ x: number; y: number }[]>([]);
+  // ペンが図の近くにある間だけ touch-action を止める（指スクロールと両立させるため）
+  const [penNear, setPenNear] = useState(false);
+  const activePenRef = useRef<number | null>(null);
+  const draftStrokeRef = useRef<{ x: number; y: number }[]>([]);
   const boxRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<{ x: number; y: number } | null>(null);
   const migratedRef = useRef<string | null>(null);
@@ -54,7 +77,7 @@ export default function FigureMaskImage({
       const now = new Date().toISOString();
       onChangeAnnotations(problemId,
         legacy.map((m) => ({ ...m, createdAt: m.createdAt || now, updatedAt: now })),
-        pinsProp || []);
+        pinsProp || [], strokesProp || []);
       clearLegacyFigureMasks(problemId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,11 +85,12 @@ export default function FigureMaskImage({
 
   useEffect(() => {
     setRevealed(new Set()); setMode('view'); setDraft(null); setSelectedPinId(null);
-    setShowOverlay(false);
+    setShowOverlay(false); setDraftStroke([]); draftStrokeRef.current = [];
+    activePenRef.current = null; setPenNear(false);
   }, [problemId, src, overlaySrc]);
 
-  const emit = (nextMasks: FigureMask[], nextPins: FigurePin[]) =>
-    onChangeAnnotations?.(problemId, nextMasks, nextPins);
+  const emit = (nextMasks: FigureMask[], nextPins: FigurePin[], nextStrokes: FigureStroke[] = strokesProp || []) =>
+    onChangeAnnotations?.(problemId, nextMasks, nextPins, nextStrokes);
 
   const relPos = (e: React.PointerEvent) => {
     const rect = boxRef.current?.getBoundingClientRect();
@@ -77,7 +101,38 @@ export default function FigureMaskImage({
     };
   };
 
+  const commitDraftStroke = () => {
+    const points = draftStrokeRef.current;
+    draftStrokeRef.current = [];
+    setDraftStroke([]);
+    activePenRef.current = null;
+    if (!points.length) return;
+    const now = new Date().toISOString();
+    emit(masksProp || [], pinsProp || [], [
+      ...(strokesProp || []),
+      {
+        id: `stroke_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        points, color: penColor, createdAt: now, updatedAt: now,
+      },
+    ]);
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
+    if (mode === 'pen') {
+      // 指と手のひら（大きな接触）は描かない。指はスクロールのまま。
+      if (e.pointerType !== 'pen' && e.pointerType !== 'mouse') return;
+      if (e.width > 40 || e.height > 40) return;
+      if (activePenRef.current !== null) return;
+      const p = relPos(e);
+      if (!p) return;
+      e.preventDefault();
+      setPenNear(true);
+      try { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); } catch { /* 合成イベント等 */ }
+      activePenRef.current = e.pointerId;
+      draftStrokeRef.current = [p];
+      setDraftStroke([p]);
+      return;
+    }
     if (mode === 'view') return;
     const p = relPos(e);
     if (!p) return;
@@ -102,6 +157,26 @@ export default function FigureMaskImage({
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    if (mode === 'pen') {
+      if (activePenRef.current !== e.pointerId) return;
+      e.preventDefault();
+      const events = typeof e.nativeEvent.getCoalescedEvents === 'function'
+        ? e.nativeEvent.getCoalescedEvents() : [e.nativeEvent];
+      const next = [...draftStrokeRef.current];
+      for (const ev of events) {
+        const rect = boxRef.current?.getBoundingClientRect();
+        if (!rect || rect.width === 0 || rect.height === 0) break;
+        const p = {
+          x: Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width)),
+          y: Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height)),
+        };
+        const last = next[next.length - 1];
+        if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 0.002) next.push(p);
+      }
+      draftStrokeRef.current = next;
+      setDraftStroke(next);
+      return;
+    }
     if (mode !== 'mask' || !startRef.current) return;
     const p = relPos(e);
     if (!p) return;
@@ -113,7 +188,12 @@ export default function FigureMaskImage({
     });
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (mode === 'pen') {
+      // pointercancel でもここに来る。描いた分は捨てず保存する。
+      if (activePenRef.current === e.pointerId) commitDraftStroke();
+      return;
+    }
     if (mode !== 'mask') return;
     startRef.current = null;
     if (draft && draft.w > 0.02 && draft.h > 0.02) {
@@ -142,6 +222,32 @@ export default function FigureMaskImage({
     if (selectedPinId === id) setSelectedPinId(null);
   };
 
+  const undoStroke = () => {
+    const now = new Date().toISOString();
+    if (strokes.length > 0) {
+      const last = strokes[strokes.length - 1];
+      emit(masksProp || [], pinsProp || [],
+        (strokesProp || []).map((s) => (s.id === last.id ? { ...s, deletedAt: now, updatedAt: now } : s)));
+      return;
+    }
+    // 全消しの直後: 同じ時刻で消えた画をまとめて戻す
+    const deleted = (strokesProp || []).filter((s) => s.deletedAt);
+    if (!deleted.length) return;
+    const latestDeletedAt = deleted.map((s) => s.deletedAt as string).sort().pop();
+    emit(masksProp || [], pinsProp || [],
+      (strokesProp || []).map((s) => {
+        if (s.deletedAt !== latestDeletedAt) return s;
+        const { deletedAt: _d, ...rest } = s;
+        return { ...rest, updatedAt: now };
+      }));
+  };
+  const clearStrokes = () => {
+    if (!strokes.length) return;
+    const now = new Date().toISOString();
+    emit(masksProp || [], pinsProp || [],
+      (strokesProp || []).map((s) => (s.deletedAt ? s : { ...s, deletedAt: now, updatedAt: now })));
+  };
+
   const selectedPin = pins.find((p) => p.id === selectedPinId) || null;
   const btn = 'px-3 py-1 rounded-xl font-bold transition-all cursor-pointer border text-xs active:scale-95';
   const btnIdle = `${btn} bg-white hover:bg-slate-100 text-slate-700 border-slate-200`;
@@ -151,11 +257,16 @@ export default function FigureMaskImage({
     <div>
       <div
         ref={boxRef}
-        className={`relative inline-block max-w-full ${mode !== 'view' ? 'touch-none cursor-crosshair' : ''}`}
+        className={`relative inline-block max-w-full ${
+          mode === 'mask' || mode === 'pin' ? 'touch-none cursor-crosshair'
+          : mode === 'pen' ? 'cursor-crosshair' : ''}`}
+        style={mode === 'pen' ? { touchAction: penNear ? 'none' : 'pan-x pan-y' } : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onPointerOver={(e) => { if (mode === 'pen' && e.pointerType === 'pen') setPenNear(true); }}
+        onPointerLeave={(e) => { if (e.pointerType === 'pen' && activePenRef.current === null) setPenNear(false); }}
         data-testid="figure-mask-box"
       >
         <img
@@ -163,7 +274,7 @@ export default function FigureMaskImage({
           alt={alt}
           draggable={false}
           className="max-h-[75vh] max-w-full rounded-xl object-contain shadow-md block"
-          onClick={() => { if (mode === 'view' && masks.length === 0 && pins.length === 0) onOpenLightbox?.(); }}
+          onClick={() => { if (mode === 'view' && masks.length === 0 && pins.length === 0 && strokes.length === 0) onOpenLightbox?.(); }}
         />
         {overlaySrc && showOverlay && (
           <img
@@ -173,6 +284,39 @@ export default function FigureMaskImage({
             data-testid="figure-overlay"
             className="pointer-events-none absolute inset-0 z-[5] h-full w-full rounded-xl object-contain opacity-50"
           />
+        )}
+        {(strokes.length > 0 || draftStroke.length > 0) && (
+          <svg
+            data-testid="figure-strokes"
+            className="pointer-events-none absolute inset-0 z-[6] h-full w-full"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {strokes.map((stroke) => (
+              <polyline
+                key={stroke.id}
+                points={stroke.points.map((p) => `${p.x * 100},${p.y * 100}`).join(' ')}
+                fill="none"
+                stroke={strokeHex(stroke.color)}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+            {draftStroke.length > 0 && (
+              <polyline
+                points={draftStroke.map((p) => `${p.x * 100},${p.y * 100}`).join(' ')}
+                fill="none"
+                stroke={strokeHex(penColor)}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+          </svg>
         )}
         {masks.map((m) => {
           const open = revealed.has(m.id);
@@ -260,6 +404,26 @@ export default function FigureMaskImage({
           </>
         )}
         {pins.length > 0 && <span className="text-xs text-slate-500 font-bold">ピン {pins.length}</span>}
+        <button type="button" aria-pressed={mode === 'pen'} data-testid="figure-pen-toggle"
+          onClick={() => setMode(mode === 'pen' ? 'view' : 'pen')}
+          className={mode === 'pen' ? btnActive : btnIdle}>
+          {mode === 'pen' ? 'ペンで描く（指はスクロール）' : '白図に描く'}
+        </button>
+        {mode === 'pen' && (
+          <>
+            {STROKE_COLORS.map((c) => (
+              <button key={c.value} type="button" aria-label={`ペンの色 ${c.label}`}
+                aria-pressed={penColor === c.value}
+                onClick={() => setPenColor(c.value)}
+                className={`h-6 w-6 rounded-full border-2 cursor-pointer ${penColor === c.value ? 'border-slate-800 scale-110' : 'border-white shadow'}`}
+                style={{ backgroundColor: c.hex }} />
+            ))}
+            <button type="button" onClick={undoStroke} className={btnIdle}>1手戻す</button>
+            <button type="button" onClick={clearStrokes} disabled={strokes.length === 0}
+              className={`${btnIdle} disabled:opacity-40`}>全消し</button>
+          </>
+        )}
+        {strokes.length > 0 && <span className="text-xs text-slate-500 font-bold">書き込み {strokes.length}画</span>}
         {overlaySrc && (
           <button type="button" aria-pressed={showOverlay} data-testid="figure-overlay-toggle"
             onClick={() => setShowOverlay((prev) => !prev)}

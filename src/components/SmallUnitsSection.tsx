@@ -3,7 +3,7 @@ import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUn
 import {
   SMALL_UNIT_KINDS, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit, problemSubject,
   setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
-  smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
+  smallUnitDirectionStates, smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
 } from '../lib/smallUnits';
 import { SubjectPayloadInputs, SubjectPayloadView } from './SubjectPayloadFields';
 import { buildSubjectPayload, type SubjectPayloadKey } from '../lib/subjectPayload';
@@ -27,6 +27,15 @@ const STATUS: { value: SmallUnitStatus; label: string }[] = [
   { value: 'vague', label: '曖昧' },
   { value: 'impossible', label: '無理' },
 ];
+const statusLabel = (status: SmallUnitStatus) =>
+  status === 'ok' ? '分かった' : status === 'vague' ? '曖昧'
+  : status === 'impossible' ? '無理' : '未確認';
+// 向きごとの弱さが見える色。無理=赤、曖昧=黄、未確認=灰、分かった=緑
+const directionChipClass = (status: SmallUnitStatus) =>
+  status === 'impossible' ? 'bg-rose-100 text-rose-800'
+  : status === 'vague' ? 'bg-amber-100 text-amber-800'
+  : status === 'ok' ? 'bg-emerald-100 text-emerald-800'
+  : 'bg-slate-100 text-slate-600';
 
 export default function SmallUnitsSection({ problem, onChange }: Props) {
   const [prompt, setPrompt] = useState('');
@@ -137,22 +146,54 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                       化学計算の裏3段（手順・検算・落とし方）が揃うまで今日の仕分けに出ない
                     </p>
                   )}
-                  <p className="mt-0.5 text-[11px] font-bold text-slate-400">
-                    次回 {smallUnitDueAt(u).replace(/-/g, '/')}
-                    {(u.reviewHistory || []).length > 0 ? `・仕分け履歴${(u.reviewHistory || []).length}回` : ''}
-                  </p>
+                  {u.direction ? (
+                    <p className="mt-1 flex flex-wrap gap-1.5" data-testid="small-unit-direction-states">
+                      {smallUnitDirectionStates(u).map((d) => (
+                        <span key={d.direction}
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-black ${directionChipClass(d.status)}`}>
+                          {directionLabel(d.direction)}：{statusLabel(d.status)}・次回 {d.dueAt.slice(5).replace('-', '/')}
+                          {d.historyCount > 0 ? `・${d.historyCount}回` : ''}
+                        </span>
+                      ))}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-[11px] font-bold text-slate-400">
+                      次回 {smallUnitDueAt(u).replace(/-/g, '/')}
+                      {(u.reviewHistory || []).length > 0 ? `・仕分け履歴${(u.reviewHistory || []).length}回` : ''}
+                    </p>
+                  )}
                   <SubjectPayloadView payload={u.subjectPayload} className="mt-1" />
                 </div>
                 <button type="button" aria-label="小さい単位を削除" onClick={() => onChange(problem.id, deleteSmallUnit(problem.smallUnits, u.id))} className="shrink-0 text-xs text-slate-400">削除</button>
               </div>
-              <div className="mt-2 flex gap-2">
-                {STATUS.map((s) => (
-                  <button key={s.value} type="button" onClick={() => onChange(problem.id, setSmallUnitStatus(problem.smallUnits, u.id, s.value))}
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${u.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+              {u.direction === 'both' ? (
+                smallUnitDirectionStates(u).map((d) => (
+                  <div key={d.direction} className="mt-2 flex items-center gap-2 flex-wrap">
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${directionChipClass(d.status)}`}>
+                      {directionLabel(d.direction)}
+                    </span>
+                    {STATUS.map((s) => (
+                      <button key={s.value} type="button"
+                        onClick={() => onChange(problem.id, setSmallUnitStatus(problem.smallUnits, u.id, s.value, { direction: d.direction }))}
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${d.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                ))
+              ) : (
+                <div className="mt-2 flex gap-2">
+                  {STATUS.map((s) => (
+                    <button key={s.value} type="button"
+                      onClick={() => onChange(problem.id, setSmallUnitStatus(problem.smallUnits, u.id, s.value,
+                        u.direction === 'forward' || u.direction === 'reverse'
+                          ? { direction: u.direction } : undefined))}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${u.status === s.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {subject && (
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-bold text-slate-500">種類</span>

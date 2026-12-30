@@ -3,7 +3,7 @@ import PixelIcon from './PixelIcon';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 import {
   chemistryCalculationBack, effectiveSmallUnitSubject, isChemistryCalculationUnit,
-  latestSmallUnitReview, problemSubject, selectSmallUnitsForReview,
+  latestSmallUnitReview, problemSubject, selectSmallUnitsForReview, smallUnitDirectionStates,
   setSmallUnitStatus, smallUnitKindDef, smallUnitQuestion, undoSmallUnitSort,
 } from '../lib/smallUnits';
 import { SubjectPayloadView } from './SubjectPayloadFields';
@@ -449,6 +449,16 @@ export default function ReviewTab({
                       currentStatus === 'impossible' ? '無理' : currentStatus === 'vague' ? '曖昧'
                       : currentStatus === 'ok' ? '分かった' : '未確認';
                     const historyCount = (unit.reviewHistory || []).length;
+                    // 両方向の単位は、もう片向きの状態も並べて片方だけ弱い所を見せる
+                    const otherDirectionState = unit.direction === 'both' && direction
+                      ? smallUnitDirectionStates(unit).find((d) => d.direction !== direction)
+                      : undefined;
+                    const otherDirectionLabel = otherDirectionState
+                      ? `${otherDirectionState.direction === 'forward' ? '条件→生成物' : '生成物→条件'}：${
+                          otherDirectionState.status === 'impossible' ? '無理'
+                          : otherDirectionState.status === 'vague' ? '曖昧'
+                          : otherDirectionState.status === 'ok' ? '分かった' : '未確認'}`
+                      : '';
                     const chemBack = isChemistryCalculationUnit(unit, parentSubject)
                       ? chemistryCalculationBack(unit) : null;
                     const earthPin = unitSubject === '地学' ? unit.readingStartPin : undefined;
@@ -498,6 +508,16 @@ export default function ReviewTab({
                               )}
                               {directionLabel && (
                                 <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">{directionLabel}</span>
+                              )}
+                              {otherDirectionState && (
+                                <span data-testid="review-small-unit-other-direction"
+                                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                                    otherDirectionState.status === 'impossible' ? 'bg-rose-100 text-rose-800'
+                                    : otherDirectionState.status === 'vague' ? 'bg-amber-100 text-amber-800'
+                                    : otherDirectionState.status === 'ok' ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-slate-100 text-slate-600'}`}>
+                                  逆向き {otherDirectionLabel}
+                                </span>
                               )}
                             </span>
                             <span className="shrink-0 text-[10px] font-black text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
