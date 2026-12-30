@@ -38,6 +38,8 @@ export type HomeNavTab =
 interface HomeTabProps {
   /** 巡回のおすすめの件数（今日の復習の中心） */
   recommendationCount: number;
+  /** 今日の復習の先頭に出る小さい単位の件数（最大10。件数だけ出す） */
+  smallUnitReviewCount?: number;
   /** 君の問題ぜんぶの件数 */
   problemCount: number;
   myRulesCount: number;
@@ -113,6 +115,7 @@ const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
 export default function HomeTab({
   recommendationCount,
+  smallUnitReviewCount = 0,
   problemCount,
   myRulesCount,
   crossNotesCount,
@@ -218,7 +221,15 @@ export default function HomeTab({
           tab: 'review',
           title: '今日の復習',
           icon: <PixelIcon name="review" size={24} tile />,
-          badge: recommendationCount > 0 ? `おすすめ${recommendationCount}件` : undefined,
+          badge:
+            recommendationCount > 0 || smallUnitReviewCount > 0
+              ? [
+                  recommendationCount > 0 ? `おすすめ${recommendationCount}件` : null,
+                  smallUnitReviewCount > 0 ? `小さい単位${smallUnitReviewCount}件` : null,
+                ]
+                  .filter(Boolean)
+                  .join('・')
+              : undefined,
         },
         {
           tab: 'museNote',
@@ -494,6 +505,7 @@ export default function HomeTab({
                   {recommendationCount > 0
                     ? '巡回 Muse が君の記録を読んで選んだ問題'
                     : '巡回がおすすめを選ぶとここに出ます'}
+                  {smallUnitReviewCount > 0 && `・小さい単位${smallUnitReviewCount}件`}
                 </span>
               </span>
               <span className="shrink-0 text-sm font-extrabold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">

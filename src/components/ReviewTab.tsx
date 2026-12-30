@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import PixelIcon from './PixelIcon';
-import type { MathProblem } from '../types';
+import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
+import { selectSmallUnitsForReview, setSmallUnitStatus } from '../lib/smallUnits';
 import type { MistakeRecord } from '../lib/mistakeRecords';
 import type { SelectedMistake } from '../lib/selectedMistakes';
 import type { MistakePatternDoc } from '../lib/mistakePatterns';
@@ -31,6 +32,8 @@ import { NextActionLabel } from './NextActionLabel';
 interface ReviewTabProps {
   problems: MathProblem[];
   onOpenProblem: (id: string) => void;
+  /** 小さい単位の仕分け更新（既存 handleUpdateProblemSmallUnits 経路） */
+  onUpdateProblemSmallUnits?: (problemId: string, units: SmallUnit[]) => void;
   /** ミス記録の目印から解説の該当箇所へ（v417） */
   onOpenExplanationAnchor?: (problemId: string, anchor: { explanationSectionTitle?: string; explanationQuote?: string }) => void;
   /** 巡回のおすすめ（Museのミスノートと同じデータ。巡回ごとに入れ替わる） */
@@ -156,6 +159,7 @@ function TopicRecommendationItem({
 export default function ReviewTab({
   problems,
   onOpenProblem,
+  onUpdateProblemSmallUnits,
   onOpenExplanationAnchor,
   recommendations = [],
   recommendationsUpdatedAt = null,
@@ -278,6 +282,39 @@ export default function ReviewTab({
     return map;
   }, [recommendations, records, recommendationsUpdatedAt]);
 
+  // 小さい単位（期限なし。status から導く最大10件。ok は出さない）
+  const smallUnitReviewAll = useMemo(
+    () => selectSmallUnitsForReview(problems, Number.MAX_SAFE_INTEGER),
+    [problems]
+  );
+  const smallUnitReviewEntries = smallUnitReviewAll.slice(0, 10);
+  const [revealedUnitIds, setRevealedUnitIds] = useState<Set<string>>(new Set());
+  const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string } | null>(null);
+
+  const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus) => {
+    const problem = problemById.get(problemId);
+    if (!problem || !onUpdateProblemSmallUnits) return;
+    onUpdateProblemSmallUnits(problemId, setSmallUnitStatus(problem.smallUnits, unitId, status));
+    setRevealedUnitIds((prev) => {
+      const next = new Set(prev);
+      next.delete(unitId);
+      return next;
+    });
+    setLastSortedUnit({ problemId, unitId, prompt });
+  };
+
+  const undoSortSmallUnit = () => {
+    if (!lastSortedUnit || !onUpdateProblemSmallUnits) return;
+    const problem = problemById.get(lastSortedUnit.problemId);
+    if (problem) {
+      onUpdateProblemSmallUnits(
+        lastSortedUnit.problemId,
+        setSmallUnitStatus(problem.smallUnits, lastSortedUnit.unitId, 'unseen')
+      );
+    }
+    setLastSortedUnit(null);
+  };
+
   return (
     <div className="flex-1 w-full overflow-y-auto">
       <div className="w-full px-3 sm:px-4 lg:px-6 py-4 space-y-4">
@@ -344,6 +381,126 @@ export default function ReviewTab({
               <PixelIcon name="review" size={28} tile />
               今日の復習
             </h2>
+
+            {/* 小さい単位（0件の時は節ごと出さない。仕分け直後の取り消しだけ残す） */}
+            {(smallUnitReviewEntries.length > 0 || lastSortedUnit) && (
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-small-units">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-extrabold text-slate-900 text-sm">小さい単位</h3>
+                  {smallUnitReviewEntries.length > 0 && (
+                    <span className="text-[10px] font-bold text-slate-500">
+                      {smallUnitReviewEntries.length}件
+                      {smallUnitReviewAll.length > smallUnitReviewEntries.length &&
+                        `（ほか${smallUnitReviewAll.length - smallUnitReviewEntries.length}件）`}
+                      ・無理→曖昧→未確認の順・期限なし
+                    </span>
+                  )}
+                </div>
+                {lastSortedUnit && (
+                  <div className="flex items-center gap-2 flex-wrap rounded-lg bg-slate-50 border border-slate-200 px-3 py-2" data-testid="review-small-unit-undo">
+                    <span className="text-[11px] font-bold text-slate-600 min-w-0 flex-1 truncate">
+                      仕分けた：{lastSortedUnit.prompt}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={undoSortSmallUnit}
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
+                    >
+                      取り消す（未確認に戻す）
+                    </button>
+                  </div>
+                )}
+                <div className="space-y-2.5">
+                  {smallUnitReviewEntries.map(({ problemId, unit }) => {
+                    const parent = problemById.get(problemId);
+                    const revealed = revealedUnitIds.has(unit.id);
+                    const statusLabel =
+                      unit.status === 'impossible' ? '無理' : unit.status === 'vague' ? '曖昧' : '未確認';
+                    return (
+                      <div
+                        key={unit.id}
+                        className="rounded-xl border border-slate-200 px-3.5 py-3"
+                        data-testid={`review-small-unit-${unit.id}`}
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={revealed}
+                          onClick={() =>
+                            setRevealedUnitIds((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(unit.id)) next.delete(unit.id);
+                              else next.add(unit.id);
+                              return next;
+                            })
+                          }
+                          className="w-full text-left cursor-pointer"
+                        >
+                          <span className="flex items-start gap-2">
+                            <span className="min-w-0 flex-1 font-extrabold text-sm leading-relaxed text-slate-800">
+                              {unit.prompt}
+                            </span>
+                            <span className="shrink-0 text-[10px] font-black text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
+                              {statusLabel}
+                            </span>
+                          </span>
+                          {!revealed && (
+                            <span className="mt-1 block text-[11px] font-bold text-teal-700">
+                              タップで答えと落とし方をめくる
+                            </span>
+                          )}
+                        </button>
+                        {revealed && (
+                          <div className="mt-2 space-y-1">
+                            {unit.answer && (
+                              <p className="text-sm leading-relaxed text-slate-700">{unit.answer}</p>
+                            )}
+                            {unit.trap && (
+                              <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
+                            )}
+                            {!unit.answer && !unit.trap && (
+                              <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
+                            )}
+                            <div className="flex gap-2 flex-wrap pt-1.5">
+                              {(
+                                [
+                                  { value: 'ok', label: '分かった' },
+                                  { value: 'vague', label: '曖昧' },
+                                  { value: 'impossible', label: '無理' },
+                                ] as { value: SmallUnitStatus; label: string }[]
+                              ).map((st) => (
+                                <button
+                                  key={st.value}
+                                  type="button"
+                                  disabled={!onUpdateProblemSmallUnits}
+                                  onClick={() => sortSmallUnit(problemId, unit.id, unit.prompt, st.value)}
+                                  className={`rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
+                                    unit.status === st.value
+                                      ? 'bg-slate-800 text-white'
+                                      : 'bg-slate-100 text-slate-700'
+                                  }`}
+                                >
+                                  {st.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="mt-2">
+                          <button
+                            type="button"
+                            onClick={() => onOpenProblem(problemId)}
+                            className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                            data-testid={`review-small-unit-open-parent-${unit.id}`}
+                          >
+                            親問題を開く{parent?.title ? `：${parent.title}` : ''}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* 巡回の復習トピック */}
             {(topicRecommendations.length > 0 || topicHistoryGroups.length > 0) && (
