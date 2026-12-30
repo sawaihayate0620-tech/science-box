@@ -80,6 +80,16 @@ export type ProblemMarkField =
 
 export type SmallUnitStatus = 'unseen' | 'ok' | 'vague' | 'impossible';
 
+/** 仕分け1回分。状態を上書きせず履歴として積む（v16）。 */
+export interface SmallUnitReviewHistoryEntry {
+  id: string;
+  at: string; // ISO
+  status: Exclude<SmallUnitStatus, 'unseen'>;
+  dueAt: string; // 次に出す日 YYYY-MM-DD（ローカル日付）
+  /** 化学の双方向めくりで、どちらの向きを仕分けたか。無い旧履歴は両向き共通 */
+  direction?: 'forward' | 'reverse';
+}
+
 /** 化学の双方向めくり。無い旧単位は方向なし（従来通り1方向）で読める。 */
 export type SmallUnitDirection = 'forward' | 'reverse' | 'both';
 
@@ -127,6 +137,8 @@ export interface SubjectPayload {
   reaction?: string;      // 反応
   condition?: string;     // 条件
   product?: string;       // 生成物
+  procedure?: string;     // 計算手順（計算単位の裏）
+  verification?: string;  // 検算（計算単位の裏）
   // 生物
   part?: string;          // 部位
   control?: string;       // 対照
@@ -139,6 +151,7 @@ export interface SubjectPayload {
   // 物理
   law?: string;           // 法則
   applicability?: string; // 適用条件
+  breakdownScene?: string; // 法則条件が崩れる場面（物理単位の裏）
   figure?: string;        // 図
   // 地学
   chart?: string;         // 図表
@@ -160,6 +173,12 @@ export interface SmallUnit {
   kind?: SmallUnitKind;
   direction?: SmallUnitDirection;
   subjectPayload?: SubjectPayload;
+  /** 仕分け履歴（v16）。無い旧単位は status と updatedAt から期限を引く */
+  reviewHistory?: SmallUnitReviewHistoryEntry[];
+  /** 取り消した履歴ID（同期合体で取り消しが復活しないための印） */
+  reviewHistoryDeletedIds?: string[];
+  /** 直近の仕分けで決まった次回日 YYYY-MM-DD。双方向は向きごとの履歴が正 */
+  dueAt?: string;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;

@@ -1164,7 +1164,7 @@ export default function App() {
     (theme: SolutionTheme, action: 'copy' | 'move') => {
       const newNote: CrossProblemNote = {
         id: `cross_note_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        title: theme.title || theme.themeTitle || '無題の解法',
+        title: theme.title || theme.themeTitle || '無題の手順メモ',
         content: theme.content || '',
         category: theme.category || (theme.categories && theme.categories[0]) || '',
         categories: theme.categories || (theme.category ? [theme.category] : []),
@@ -3641,12 +3641,9 @@ export default function App() {
                   singleVaultCount={correctionRecords.filter((r) => r.kind === 'single').length}
                   hiddenTabs={hiddenTabs}
                   onNavigate={(tab) => {
-                    // ホームの入口はモードまで決める（メモの入口→メモモード、本番の入口→本番モード）。
-                    // 下タブバーからの遷移は handleTabChange がそのまま受け、最後のモードを保持する。
-                    if (tab === 'examSet') { setVisitedExerciseExam(true); setExerciseMode('exam'); handleTabChange('memoExercise'); }
-                    else if (tab === 'singleExercise') { setVisitedExerciseSingle(true); setExerciseMode('single'); handleTabChange('memoExercise'); }
-                    else if (tab === 'memoExercise') { setExerciseMode('memo'); handleTabChange('memoExercise'); }
-                    else if (tab === 'examVault') { setVisitedVaultExam(true); setVaultMode('exam'); handleTabChange('vault'); }
+                    // 演習（本番セット／メモ演習／単問）への入口はホーム前面から消した。
+                    // 画面とデータは残し、ノート奥で二重に畳んだ旧形式からだけ開く。
+                    if (tab === 'examVault') { setVisitedVaultExam(true); setVaultMode('exam'); handleTabChange('vault'); }
                     else if (tab === 'singleVault') { setVisitedVaultSingle(true); setVaultMode('single'); handleTabChange('vault'); }
                     else if (tab === 'vault') { setVaultMode('memo'); handleTabChange('vault'); }
                     else handleTabChange(tab);
@@ -4464,17 +4461,17 @@ export default function App() {
                     <div className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
                       <div className="flex items-center gap-2">
                         <Archive className="w-4 h-4 text-rose-700" />
-                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">本番の記録（本番セットの採点履歴）</h2>
+                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">答案の記録（採点履歴）</h2>
                         <span className="text-[11px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">
                           {correctionRecords.filter((r) => r.kind === 'exam-set').length}件
                         </span>
                       </div>
-                      <span className="text-[11px] text-slate-500">メモ評価・採点の取り込みは演習タブの本番セットモードから行います</span>
+                      <span className="text-[11px] text-slate-500">メモ評価・採点の取り込みは奥の演習から行います</span>
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'exam-set').length === 0 ? (
                         <p className="text-[11px] text-slate-500 leading-relaxed">
-                          まだ本番セットの記録がありません。演習タブの本番セットモードでAI Studioのメモ評価・採点を受けて取り込むと、ここに保管されます（メモの記録とは別です）。
+                          まだ答案の記録がありません。奥の演習でAI Studioのメモ評価・採点を受けて取り込むと、ここに保管されます（メモの記録とは別です）。
                         </p>
                       ) : (
                         <CorrectionHistoryList
@@ -4513,7 +4510,7 @@ export default function App() {
                     <ExamSetIntakeModal
                       isOpen={true}
                       onClose={() => setExamVaultReimportRecord(null)}
-                      intakeLabel="本番セット記録の取り込み直し"
+                      intakeLabel="答案の記録の取り込み直し"
                       photoLabel="写真"
                       problemIds={examVaultReimportRecord.problemIds}
                       problems={problems}
@@ -4994,10 +4991,10 @@ export default function App() {
                                   id="active-problem-ifthen-btn"
                                   onClick={() => { setIsProblemMoreMenuOpen(false); handleSaveIfThenFromProblem(activeProblem); }}
                                   className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold text-slate-800 hover:bg-slate-50 cursor-pointer text-left"
-                                  title="解説の第6章「抽象化メタ解法ルール」からIf-Thenを抽出して経験則ノートに保存"
+                                  title="解説の第6章「読み方の型」からIf-Thenを抽出して型メモに保存"
                                 >
                                   <Sparkles className="w-4 h-4 text-slate-500 shrink-0" />
-                                  <span>If-Thenルールを経験則ノートに保存</span>
+                                  <span>If-Thenルールを型メモに保存</span>
                                 </button>
                                 <button
                                   type="button"
@@ -5112,7 +5109,7 @@ export default function App() {
                   </section>
                 )}
 
-                {/* 初手クイズは前面から消した（v14 大胆化。入口は下タブ「その他」の奥） */}
+                {/* 突破口クイズの入口は消した（下タブ「その他」にも出さない。データ・画面は消していない） */}
 
                 {/* 問題の画面から直接トーク（v208〜）: 問題ID付きでトークに積み、巡回が文脈付きで読む。
                     v366: 閉じている時は初手トレーニングと同じ細さの1行（px-3 py-2）でそのすぐ下に並べる。
@@ -5394,15 +5391,15 @@ export default function App() {
                     aria-expanded={false}
                     onClick={() => setLinkedFoldOpen(true)}
                     className="w-full flex items-center gap-2 px-4 py-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-500/10 via-indigo-500/10 to-blue-500/10 text-left cursor-pointer hover:bg-amber-50/60"
-                    title="紐づいた経験則ノート・解法インデックスを開く"
+                    title="紐づいた型メモ・手順メモを開く"
                   >
                     <ChevronRight className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span className="sr-only" data-jump-heading>マイ経験則ノートとの相互リンク</span>
-                    <span className="sr-only" data-jump-heading>解法インデックス辞典との相互リンク</span>
+                    <span className="sr-only" data-jump-heading>型メモとの相互リンク</span>
+                    <span className="sr-only" data-jump-heading>手順メモとの相互リンク</span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-black text-slate-900">紐づいたノート・解法</span>
+                      <span className="block text-sm font-black text-slate-900">紐づいた型メモ・手順メモ</span>
                       <span className="block text-[11px] text-slate-500">
-                        経験則ノート {problemLinkedNotes.length}件 ／ 解法インデックス {problemLinkedThemes.length}件
+                        型メモ {problemLinkedNotes.length}件 ／ 手順メモ {problemLinkedThemes.length}件
                       </span>
                     </span>
                   </button>
@@ -5422,7 +5419,7 @@ export default function App() {
                               : 'text-slate-600 hover:text-amber-900'
                           }`}
                         >
-                          経験則ノート {problemLinkedNotes.length}件
+                          型メモ {problemLinkedNotes.length}件
                         </button>
                         <button
                           type="button"
@@ -5436,7 +5433,7 @@ export default function App() {
                               : 'text-slate-600 hover:text-amber-900'
                           }`}
                         >
-                          解法インデックス {problemLinkedThemes.length}件
+                          手順メモ {problemLinkedThemes.length}件
                         </button>
                       </div>
                       <button
@@ -5477,14 +5474,14 @@ export default function App() {
                                 className="px-3 py-1.5 bg-white hover:bg-amber-50/70 border border-amber-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-900 transition-all flex items-center gap-1.5 shadow-2xs group cursor-pointer"
                               >
                                 <Notebook className="w-3.5 h-3.5 text-amber-600" />
-                                <span className="truncate max-w-[200px]">{note.title || '無題の経験則'}</span>
+                                <span className="truncate max-w-[200px]">{note.title || '無題の型メモ'}</span>
                                 <ExternalLink className="w-3 h-3 text-slate-500 group-hover:text-amber-600" />
                               </button>
                             ))}
                           </div>
                         ) : (
                           <div className="text-[11px] text-slate-500 bg-white/70 rounded-xl p-2.5 border border-dashed border-amber-200/60">
-                            💡 まだこの問題に紐付いた経験則ノートはありません。「新規手動作成」を押すと、この問題を紐付けた状態で新しい経験則を記録できます。
+                            💡 まだこの素材に紐付いた型メモはありません。「新規手動作成」を押すと、この素材を紐付けた状態で新しい型メモを記録できます。
                           </div>
                         )}
                       </>
@@ -5497,7 +5494,7 @@ export default function App() {
                             className="px-3.5 py-1.5 bg-orange-700 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                           >
                             <Plus className="w-3.5 h-3.5" />
-                            <span>新規解法を登録</span>
+                            <span>新規手順メモを登録</span>
                           </button>
                         </div>
                         {problemLinkedThemes.length > 0 ? (
@@ -5513,14 +5510,14 @@ export default function App() {
                                 className="px-3 py-1.5 bg-white hover:bg-amber-50/70 border border-amber-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-900 transition-all flex items-center gap-1.5 shadow-2xs group cursor-pointer"
                               >
                                 <BookOpen className="w-3.5 h-3.5 text-amber-600" />
-                                <span className="truncate max-w-[200px]">{theme.title || theme.themeTitle || '無題の解法'}</span>
+                                <span className="truncate max-w-[200px]">{theme.title || theme.themeTitle || '無題の手順メモ'}</span>
                                 <ExternalLink className="w-3 h-3 text-slate-500 group-hover:text-amber-600" />
                               </button>
                             ))}
                           </div>
                         ) : (
                           <div className="text-[11px] text-slate-500 bg-white/70 rounded-xl p-2.5 border border-dashed border-amber-200/60">
-                            💡 まだこの問題に紐付いた解法辞典のエントリはありません。「新規解法を登録」を押すと、この問題を紐付けた状態で新しい典型解法パターンを記録できます。
+                            💡 まだこの素材に紐付いた手順メモはありません。「新規手順メモを登録」を押すと、この素材を紐付けた状態で新しい手順の型を記録できます。
                           </div>
                         )}
                       </>
@@ -6563,14 +6560,6 @@ export default function App() {
             setMarkdownImportInitialMode('update');
             setIsMarkdownImportOpen(true);
           }}
-          onStartQuizButton={() => {
-            if (activeProblem && (activeProblem.analysisResult || activeProblem.breakthroughPoint)) {
-              handleStartQuiz(activeProblem);
-            } else {
-              handleOpenQuizConfig();
-            }
-          }}
-          onOpenQuizConfig={() => handleOpenQuizConfig()}
           onOpenDataManagement={() => setIsDataManagementOpen(true)}
           bottomBarTabs={bottomBarTabs}
           onOpenSyncPanel={() => window.dispatchEvent(new Event('shisou:open-sync'))}
