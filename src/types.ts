@@ -99,10 +99,13 @@ export type SmallUnitDirection = 'forward' | 'reverse' | 'both';
  * 定義・問い文は lib/smallUnits.ts。
  */
 export type SmallUnitKind =
-  | 'reaction' | 'calculation' | 'separation' | 'apparatus' | 'graph-reading'
-  | 'part' | 'experiment' | 'discourse'
+  | 'reaction' | 'calculation' | 'separation' | 'apparatus' | 'graph-reading' | 'structure-isomer'
+  | 'part' | 'experiment' | 'discourse' | 'pathway-arrow'
   | 'modeling' | 'law-condition' | 'physics-calculation'
-  | 'reading-start' | 'axis-trap';
+  | 'reading-start' | 'axis-trap' | 'earth-chart';
+
+/** 小さい単位が隠す場所（親素材の図の相対座標0-1。v23） */
+export interface FigureRect { x: number; y: number; w: number; h: number }
 
 /** 図の隠す場所（相対座標0-1）。素材の項目として保存・同期に乗る。 */
 export interface FigureMask {
@@ -158,6 +161,8 @@ export interface SubjectPayload {
   colorChange?: string;   // 色変化（系統分離の分岐先）
   apparatusPart?: string; // 装置図の部位名（隠す場所で切る）
   graphPoint?: string;    // グラフの読み取り点（終点・半中和点など）
+  structureKind?: string; // 構造式の種類（官能基／骨格／立体など。定義は lib/subjectPayload.ts）
+  isomerKind?: string;    // 異性体の種類（構造異性体／幾何異性体／光学異性体など）
   // 生物
   part?: string;          // 部位
   control?: string;       // 対照
@@ -170,17 +175,19 @@ export interface SubjectPayload {
   bioField?: string;         // 生物分野9分類（棚の絞り込み専用。定義は lib/subjectPayload.ts）
   bioChapter?: string;       // 章（任意）
   bioTheme?: string;         // テーマ（任意）
+  pathwayArrow?: string;     // 代謝経路の矢印の種類（酵素／場所／生成物／調節など）
   // 物理
   law?: string;           // 法則
   applicability?: string; // 適用条件
   breakdownScene?: string; // 法則条件が崩れる場面（物理単位の裏）
-  whiteDiagramType?: string; // 白図の型（波／回路／力学）
+  whiteDiagramType?: string; // 白図の型（波／回路／力学／グラフ／熱）
   dimensionCheck?: string;   // 単位と次元の検算（物理計算単位の裏に固定）
   figure?: string;        // 図
   // 地学
   chart?: string;         // 図表
   axis?: string;          // 軸
   axisTrap?: string;      // 軸・凡例の罠1行（裏で理由として出す）
+  earthChartType?: string; // 図表の型（走時曲線／H-R図／天気図／地質柱状図）
   // 生物・地学 共通
   term?: string;          // 用語
 }
@@ -206,6 +213,8 @@ export interface SmallUnit {
   readingStartPin?: ReadingStartPin;
   /** 読み始めピンを置いた・移した履歴（旧単位には無い） */
   readingStartPinHistory?: ReadingStartPinHistoryEntry[];
+  /** この単位が隠す場所（親素材の図の相対座標。無い旧単位は親の隠す場所で読む） */
+  figureRect?: FigureRect;
   /** 仕分け履歴（v16）。無い旧単位は status と updatedAt から期限を引く */
   reviewHistory?: SmallUnitReviewHistoryEntry[];
   /** 取り消した履歴ID（同期合体で取り消しが復活しないための印） */

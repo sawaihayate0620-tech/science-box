@@ -2120,6 +2120,7 @@ export default function App() {
               ...(proposal.unitDirection ? { direction: proposal.unitDirection } : {}),
               ...(proposal.unitSubjectPayload ? { subjectPayload: proposal.unitSubjectPayload } : {}),
               ...(readingStartPin ? { readingStartPin } : {}),
+              ...(rect ? { figureRect: rect } : {}),
               createdAt: now,
               updatedAt: now,
             },
@@ -4105,6 +4106,9 @@ export default function App() {
                     problems={problems}
                     viewSignal={reviewViewSignal}
                     onUpdateProblemSmallUnits={handleUpdateProblemSmallUnits}
+                    onChangeFigureAnnotations={handleUpdateProblemFigureAnnotations}
+                    onOpenProblemIntake={() => setIsProblemIntakeOpen(true)}
+                    onOpenHokudaiImport={() => setHokudaiImportOpen(true)}
                     onProposeAxisTrapUnits={handleProposeAxisTrapUnits}
                     recommendations={musePatrolHook.doc?.recommendations ?? []}
                     recommendationsUpdatedAt={musePatrolHook.doc?.recommendationsUpdatedAt ?? null}
@@ -5126,10 +5130,10 @@ export default function App() {
                               handleTabChange('metaRules');
                             }}
                             className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
-                            title="メタ解法の前回表示していたところに戻る"
+                            title="読み方の型の前回表示していたところに戻る"
                           >
                             <RotateCcw className="w-3.5 h-3.5 text-purple-600" />
-                            <span>メタ解法に戻る</span>
+                            <span>読み方の型に戻る</span>
                           </button>
                         </div>
                       </div>
