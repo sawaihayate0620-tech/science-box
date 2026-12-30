@@ -7,7 +7,7 @@ const source = (path: string) => readFileSync(new URL(`../../${path}`, import.me
 
 describe('v27 plan steps 2-3 check', () => {
   it('lights the bottom tab for internal screen ids', () => {
-    expect(APP_VERSION).toBe(40);
+    expect(APP_VERSION).toBe(41);
     expect(primaryTabFor('catalog')).toBe('materials');
     expect(primaryTabFor('problems')).toBe('materials');
     expect(primaryTabFor('review')).toBe('today');

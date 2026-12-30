@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('v36 ホームと版番号', () => {
-  it('版番号は40', () => expect(APP_VERSION).toBe(40));
+  it('版番号は41', () => expect(APP_VERSION).toBe(41));
 
   it('起動直後の最前面にホームの入口と版番号を出す', () => {
     const catalog = source('src/components/ProblemCatalogTab.tsx');
@@ -35,6 +35,6 @@ describe('v36 ホームと版番号', () => {
     expect(nav).toContain('data-testid="bottom-tab-version"');
     expect(nav).toContain('v{APP_VERSION}');
     const app = source('src/App.tsx');
-    expect(app).toContain("onOpenVault={() => { setVaultMode('memo'); handleTabChange('vault'); }}");
+    expect(app).toContain("onOpenVault={() => { setVisitedVaultSingle(true); setVaultMode('single'); handleTabChange('vault'); }}");
   });
 });
