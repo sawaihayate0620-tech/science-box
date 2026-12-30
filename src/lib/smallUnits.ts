@@ -83,6 +83,78 @@ export function problemSubject(
 }
 
 /**
+ * 図の道具の置き場所（v29、計画順7・9）。
+ * 主役は全科目とも問題を解くことで、図の道具は問題画面の中の補助。
+ * 科目で主役を変えず、補助の中身だけ科目に合わせる。
+ */
+export function figureToolGuidance(subject: ScienceSubject | undefined): string {
+  switch (subject) {
+    case '化学':
+      return '補助：反応マップと系統分離は、解説と下の小さい単位で条件と生成物をめくって確かめる。';
+    case '物理':
+      return '補助：白図に力・軸・電流を描いてから、正解図を重ねて解説と比べる。';
+    case '生物':
+      return '補助：小さい単位は、解けなかった問題の図からだけ切る。解いていない図からは作らない。';
+    case '地学':
+      return '補助：小さい単位は、解けなかった問題の図表からだけ切る。読み始めと軸の罠を残す。';
+    default:
+      return '補助：図の道具は、問題を解いて解説を読むための補助として使う。';
+  }
+}
+
+/** 図から切る種類か（生物の部位・経路矢印、地学の読み始め・図表の型）。 */
+export function isFigureDerivedSmallUnitKind(
+  subject: ScienceSubject | undefined,
+  kind: SmallUnitKind | undefined,
+): boolean {
+  if (subject === '生物') return kind === 'part' || kind === 'pathway-arrow';
+  if (subject === '地学') return kind === 'reading-start' || kind === 'earth-chart';
+  return false;
+}
+
+/**
+ * 生物・地学で図から切る小さい単位の承認条件（v29）。
+ * 解けなかった問題の図からだけ作る。図が無い、または解けなかった
+ * 証拠（出来なかった印・ミス記録・根拠ミス）が無い候補は本登録しない。
+ * 論述キーワードや繰り返した軸の罠のようなミス由来の単位は図切りでは
+ * ないため、ここでは止めない。既存単位の読み取り・仕分けにも影響しない。
+ */
+export function figureSmallUnitApproval(input: {
+  subject: ScienceSubject | undefined;
+  kind?: SmallUnitKind;
+  hasFigureRect?: boolean;
+  hasReadingStartPin?: boolean;
+  problem: Pick<MathProblem, 'problemFile' | 'masteryStatus'> | undefined;
+  hasMistakeRecord?: boolean;
+  sourceMistakeId?: string;
+}): { ok: boolean; reason?: string } {
+  const { subject, kind } = input;
+  if (subject !== '生物' && subject !== '地学') return { ok: true };
+  const figureDerived = Boolean(input.hasFigureRect || input.hasReadingStartPin)
+    || isFigureDerivedSmallUnitKind(subject, kind);
+  if (!figureDerived) return { ok: true };
+  if (!input.problem?.problemFile?.data) {
+    return { ok: false, reason: '解けなかった問題の図が無いため、図から切る小さい単位は本登録しません。問題に図を入れてから承認してください。' };
+  }
+  const unsolved = input.problem.masteryStatus === 'failed'
+    || Boolean(input.hasMistakeRecord)
+    || Boolean(input.sourceMistakeId);
+  if (!unsolved) {
+    return { ok: false, reason: '解けなかった証拠（出来なかった印・ミス記録）が無いため、図から切る小さい単位は本登録しません。解いてミスを残してから承認してください。' };
+  }
+  return { ok: true };
+}
+
+/**
+ * 手で足す小さい単位（v29）。生物・地学は図の座標を持たない手入力では
+ * 作らず、解けなかった問題の図から切った候補を候補箱で承認して作る。
+ * 化学・物理は補助の中で従来どおり手で足せる。
+ */
+export function canManuallyAddSmallUnit(subject: ScienceSubject | undefined): boolean {
+  return subject !== '生物' && subject !== '地学';
+}
+
+/**
  * 今日の分で出す科目ごとの問い文。
  * 化学はめくる方向で問いが変わる。種類が無い旧単位は科目だけの問い。
  * 科目も分からなければ空（従来表示のまま）。
