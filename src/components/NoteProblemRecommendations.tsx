@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * 経験則ノート詳細のおすすめブロック（AI不使用・ローカル類似度計算）
- * - この経験則が効いた問題：既存問題の突破口テキストとの一致による「実績」表示
+ * 型メモ詳細のおすすめブロック（AI不使用・ローカル類似度計算）
+ * - この型メモが効いた問題：既存問題の突破口テキストとの一致による「実績」表示
  * - 練習セット：未挑戦・要復習の問題から、問題文とタグだけで選定。
  *   突破口・解法などのネタバレ情報は一切表示しない。
  */
@@ -120,7 +120,7 @@ export const NoteProblemRecommendations = memo(function NoteProblemRecommendatio
         <span className="flex items-center gap-1.5">
           <Dumbbell className="w-4 h-4 text-emerald-600" />
           <span>
-            この経験則のおすすめ問題（実績{recs.proven.length}問・練習{recs.practice.length}問）
+            この型メモのおすすめ問題（実績{recs.proven.length}問・練習{recs.practice.length}問）
           </span>
         </span>
         {isOpen ? (
@@ -135,7 +135,7 @@ export const NoteProblemRecommendations = memo(function NoteProblemRecommendatio
           <section>
             <h6 className="text-[11px] font-extrabold text-slate-700 flex items-center gap-1 mb-1.5">
               <History className="w-3.5 h-3.5 text-emerald-600" />
-              この経験則が効いた問題（実績）
+              この型メモが効いた問題（実績）
             </h6>
             {recs.proven.length === 0 ? (
               <p className="text-[11px] text-slate-500">

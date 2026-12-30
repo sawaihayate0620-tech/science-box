@@ -155,7 +155,7 @@ export function HeuristicCardFormModal({
     }
     const trimmedContent = content.trim();
     if (!trimmedContent) {
-      setErrorMessage('経験則本文を入力してください');
+      setErrorMessage('型メモ本文を入力してください');
       return;
     }
 
@@ -205,7 +205,7 @@ export function HeuristicCardFormModal({
             </span>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold truncate">
-                {editingCard ? '経験則カードの編集' : '新しい経験則カードの作成'}
+                {editingCard ? '型メモカードの編集' : '新しい型メモカードの作成'}
               </h2>
               <p className="text-[11px] text-slate-500 truncate">
                 まとめノート「{currentNote.title}」内に独立保存されます
@@ -273,12 +273,12 @@ export function HeuristicCardFormModal({
             </select>
           </div>
 
-          {/* 3. 経験則本文（Markdown / LaTeX） */}
+          {/* 3. 型メモ本文（Markdown / LaTeX） */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1">
                 <BookOpen className="w-3.5 h-3.5 text-blue-500" />
-                <span>経験則本文</span>
+                <span>型メモ本文</span>
                 <span className="text-rose-500">*</span>
                 <span className="text-slate-500 text-[10px] font-normal">（Markdown & LaTeX数式対応）</span>
               </label>
@@ -379,7 +379,7 @@ export function HeuristicCardFormModal({
                 ref={textareaRef}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="経験則の内容、解法アプローチ、判断基準、注意点を記述してください。LaTeX数式は $...$ または $$...$$ で記述できます。"
+                placeholder="型メモの内容、解法アプローチ、判断基準、注意点を記述してください。LaTeX数式は $...$ または $$...$$ で記述できます。"
                 rows={10}
                 className="w-full p-3.5 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all placeholder:text-slate-500 custom-scrollbar resize-y leading-relaxed"
               />

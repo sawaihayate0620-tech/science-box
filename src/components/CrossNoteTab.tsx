@@ -163,7 +163,7 @@ export const CROSSNOTE_DISPLAY_MODE_STORAGE_KEY = 'science_crossnote_display_mod
 export const CROSSNOTE_SIDEBAR_COLLAPSED_KEY = 'science_crossnote_sidebar_collapsed';
 
 /**
- * 経験則カード（箇条書きカード化 / HeuristicRuleCard）のUI表示フラグ。
+ * 型メモカード（箇条書きカード化 / HeuristicRuleCard）のUI表示フラグ。
  * 2026-11-12: ユーザー判断でカードUIを一時停止（「邪魔な感じ」のため）。
  * カードのデータ自体はノート内に保持され続け、同期にも載る。消しているのはUIだけ。
  * 復活させる場合は true に戻す。
@@ -224,7 +224,7 @@ export default memo(function CrossNoteTab({
     [notes]
   );
 
-  // Notes displayed inside 経験則ノート: pinning is a MOVE to マイルール,
+  // Notes displayed inside 型メモ: pinning is a MOVE to マイルール,
   // so pinned notes are hidden from every list/count/selection in this tab.
   // (The pin migration and handleTogglePin below still use the full
   // `notes` prop so they can see and move every note.)
@@ -715,7 +715,7 @@ export default memo(function CrossNoteTab({
   // カードの削除 (Stage B-2 / B-3: 単一アトミック削除)
   const handleDeleteCard = useCallback(async (cardId: string) => {
     if (!activeNote) return;
-    if (!await confirmDialog({ message: 'この経験則カードを削除してもよろしいですか？', confirmText: '削除する', danger: true })) return;
+    if (!await confirmDialog({ message: 'この型メモカードを削除してもよろしいですか？', confirmText: '削除する', danger: true })) return;
     try {
       if (onDeleteCardFromNote) {
         await onDeleteCardFromNote(activeNote.id, cardId);
@@ -834,7 +834,7 @@ export default memo(function CrossNoteTab({
       id: `hcard_${Date.now()}_m_${Math.random().toString(36).slice(2, 6)}`,
       noteId: activeNote.id,
       themeId: mergedCardPartial.themeId ?? null,
-      title: mergedCardPartial.title || '統合経験則',
+      title: mergedCardPartial.title || '統合型メモ',
       content: mergedCardPartial.content || '',
       relatedProblemIds: mergedCardPartial.relatedProblemIds || [],
       order: existing.length,
@@ -1309,7 +1309,7 @@ export default memo(function CrossNoteTab({
             {/* Quick Search with Search Button (Fully Isolated from Parent Re-renders) */}
             <SearchInputBar
               value={searchQuery}
-              placeholder="経験則のタイトル、合図、手順で検索 (Enterで確定)..."
+              placeholder="型メモのタイトル、合図、手順で検索 (Enterで確定)..."
               size="md"
               onSearch={handleExecuteSearch}
               onClear={handleClearSearch}
@@ -1507,7 +1507,7 @@ export default memo(function CrossNoteTab({
                         </span>
                       )}
                       <h3 className="flex-1 min-w-0 truncate text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
-                        {note.title || '（無題の経験則メモ）'}
+                        {note.title || '（無題の型メモ）'}
                       </h3>
                       {openComments > 0 && (
                         <span data-testid="crossnote-open-comments-badge" className="shrink-0 text-[10px] font-extrabold text-amber-800 bg-yellow-100 border border-yellow-300 px-1.5 py-0.5 rounded">
@@ -1683,7 +1683,7 @@ export default memo(function CrossNoteTab({
                       onClick={handleCreateNewAndEdit}
                       className="text-xs text-blue-600 hover:underline font-bold"
                     >
-                      新しい経験則を書く
+                      新しい型メモを書く
                     </button>
                   </div>
                 ) : (
@@ -1706,7 +1706,7 @@ export default memo(function CrossNoteTab({
                         <h3 className={`flex-1 min-w-0 truncate text-xs sm:text-sm font-black ${
                           isActive ? 'text-blue-950' : 'text-slate-800'
                         }`}>
-                          {note.title || '無題の経験則メモ'}
+                          {note.title || '無題の型メモ'}
                         </h3>
                         {openComments > 0 && (
                           <span data-testid="crossnote-open-comments-badge" className="shrink-0 text-[10px] font-extrabold text-amber-800 bg-yellow-100 px-1.5 py-0.5 rounded border border-yellow-300">
@@ -1776,8 +1776,8 @@ export default memo(function CrossNoteTab({
                             type="button"
                             onClick={async () => {
                               if (await confirmDialog({ message: (activeNote.relatedProblemIds || []).length > 0
-                                  ? `「${activeNote.title || 'この経験則メモ'}」を、リンク先の問題の気づきメモに追加しますか？（余計な見出し等は取り除いて統合し、ノートからは削除されます）`
-                                  : `「${activeNote.title || 'この経験則メモ'}」を気づき置き場へ移しますか？（ノートからは削除されます）`, confirmText: '移す' })) {
+                                  ? `「${activeNote.title || 'この型メモ'}」を、リンク先の問題の気づきメモに追加しますか？（余計な見出し等は取り除いて統合し、ノートからは削除されます）`
+                                  : `「${activeNote.title || 'この型メモ'}」を気づき置き場へ移しますか？（ノートからは削除されます）`, confirmText: '移す' })) {
                                 onMoveNoteToFreeInsight(activeNote);
                               }
                             }}
@@ -1815,7 +1815,7 @@ export default memo(function CrossNoteTab({
                         <button
                           type="button"
                           onClick={async () => {
-                            if (await confirmDialog({ message: `「${activeNote.title || 'この経験則メモ'}」を削除しますか？`, confirmText: '削除する', danger: true })) {
+                            if (await confirmDialog({ message: `「${activeNote.title || 'この型メモ'}」を削除しますか？`, confirmText: '削除する', danger: true })) {
                               onDeleteNote(activeNote.id);
                               setMobileView('list');
                             }
@@ -1870,7 +1870,7 @@ export default memo(function CrossNoteTab({
                             <span>⚡ 整理モード（箇条書きカード化）</span>
                           </button>
 
-                          {/* 経験則カードの新規作成 */}
+                          {/* 型メモカードの新規作成 */}
                           <button
                             type="button"
                             onClick={() => handleOpenCreateCard()}
@@ -1958,7 +1958,7 @@ export default memo(function CrossNoteTab({
                       </div>
                     </div>
 
-                    {/* 経験則カードの検索・絞り込みサブツールバー */}
+                    {/* 型メモカードの検索・絞り込みサブツールバー */}
                     <div className="bg-white rounded-xl border border-slate-200/90 p-2.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
                       <div className="flex items-center gap-2 flex-1 min-w-[200px]">
                         <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
@@ -2143,7 +2143,7 @@ export default memo(function CrossNoteTab({
                                   <ChevronRight className="w-4 h-4 text-slate-500" />
                                 )}
                                 <h3 className="text-sm font-black text-slate-800 truncate">
-                                  未分類の経験則
+                                  未分類の型メモ
                                 </h3>
                                 <span className="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full shrink-0">
                                   {unclassifiedCards.length}枚
@@ -2205,7 +2205,7 @@ export default memo(function CrossNoteTab({
                             独立カードをまだ作成していません
                           </h3>
                           <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                            このまとめノートの本文に書かれた箇条書きから、1項目ずつ独立した経験則カードへ安全に自動変換できます。元の本文は消去されず完全に保護されます。
+                            このまとめノートの本文に書かれた箇条書きから、1項目ずつ独立した型メモカードへ安全に自動変換できます。元の本文は消去されず完全に保護されます。
                           </p>
                           <div className="flex justify-center gap-2 pt-2">
                             <button
@@ -2346,7 +2346,7 @@ export default memo(function CrossNoteTab({
                     >
                       <span className="flex items-center gap-1.5">
                         <Link2 className="w-4 h-4 text-indigo-600" />
-                        <span>この経験則を痛感した関連問題（{linkedProblems.length}問）</span>
+                        <span>この型メモを痛感した関連問題（{linkedProblems.length}問）</span>
                       </span>
                       <div className="flex items-center gap-2">
                         <span 
@@ -2463,7 +2463,7 @@ export default memo(function CrossNoteTab({
                     )}
                   </div>
 
-                  {/* この経験則のおすすめ問題（実績＋練習セット、ローカル類似度・AI不使用） */}
+                  {/* この型メモのおすすめ問題（実績＋練習セット、ローカル類似度・AI不使用） */}
                   <NoteProblemRecommendations
                     note={activeNote}
                     problems={problems}
@@ -2531,7 +2531,7 @@ export default memo(function CrossNoteTab({
               </div>
               <h3 className="text-sm font-bold text-slate-800">型メモが選択されていません</h3>
               <p className="text-xs text-slate-500 max-w-sm">
-                右下の一覧ボタンからメモを選択するか、新規作成ボタンを押して新しい経験則を記録してください。
+                右下の一覧ボタンからメモを選択するか、新規作成ボタンを押して新しい型メモを記録してください。
               </p>
               <div className="flex items-center gap-2 pt-1 flex-wrap justify-center">
                 <button
@@ -2547,7 +2547,7 @@ export default memo(function CrossNoteTab({
                   onClick={handleCreateNewAndEdit}
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold shadow-sm transition-all cursor-pointer"
                 >
-                  ＋ 新規経験則メモを書く
+                  ＋ 新規型メモを書く
                 </button>
               </div>
             </div>
@@ -2594,7 +2594,7 @@ export default memo(function CrossNoteTab({
             <div className="space-y-2">
               <p className="text-xs text-slate-500 font-bold">移行対象のノート:</p>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-bold text-slate-800">
-                {migratingNote.title || '無題の経験則'}
+                {migratingNote.title || '無題の型メモ'}
               </div>
               <p className="text-xs text-slate-500">
                 この型メモを「手順メモ」に移行します。移行方法を選択してください：
@@ -2679,7 +2679,7 @@ export default memo(function CrossNoteTab({
         />
       )}
 
-      {/* 経験則カード詳細・関連問題モーダル */}
+      {/* 型メモカード詳細・関連問題モーダル */}
       {activeCardForDetail && activeNote && (
         <HeuristicCardDetailModal
           card={activeCardForDetail}
@@ -2857,7 +2857,7 @@ export default memo(function CrossNoteTab({
         />
       )}
 
-      {/* 経験則カードの手動作成・編集モーダル (Stage B-3) */}
+      {/* 型メモカードの手動作成・編集モーダル (Stage B-3) */}
       {isCardFormModalOpen && activeNote && (
         <HeuristicCardFormModal
           isOpen={isCardFormModalOpen}

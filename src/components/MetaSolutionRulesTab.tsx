@@ -841,7 +841,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
             type="button"
             id="meta-rules-folder-all-btn"
             onClick={() => handleToggleFolder('all')}
-            className={`min-h-[40px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            className={`min-h-[44px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
               selectedFolderIds.length === 0
                 ? 'bg-amber-600 text-white shadow-2xs font-extrabold'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
@@ -857,7 +857,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
             type="button"
             id="meta-rules-folder-uncategorized-btn"
             onClick={() => handleToggleFolder('uncategorized')}
-            className={`min-h-[40px] max-w-full min-h-[40px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 border ${
+            className={`min-h-[44px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 border ${
               selectedFolderIds.includes('uncategorized')
                 ? 'bg-amber-600 text-white border-amber-600 shadow-2xs font-extrabold ring-1 ring-amber-400'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-transparent'
@@ -879,7 +879,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
                 type="button"
                 id={`meta-rules-folder-${f.id}`}
                 onClick={() => handleToggleFolder(f.id)}
-                className={`min-h-[40px] max-w-full min-h-[40px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 border ${
+                className={`min-h-[44px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 border ${
                   isSelected
                     ? 'bg-amber-600 text-white border-amber-600 shadow-2xs font-extrabold ring-1 ring-amber-400'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-transparent'
@@ -909,7 +909,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
             <button type="button" onClick={() => setFieldMatchMode('all')} className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${fieldMatchMode === 'all' ? 'bg-indigo-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900'}`} title="AND絞り込み: 選択したすべてのタグを含むルールを表示">AND</button>
             <button type="button" onClick={() => setFieldMatchMode('any')} className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${fieldMatchMode === 'any' ? 'bg-indigo-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900'}`} title="OR絞り込み: 選択したタグのいずれかを含むルールを表示">OR</button>
           </div>
-          <button type="button" id="meta-rules-field-all-btn" onClick={() => handleToggleField('すべて')} className={`min-h-[40px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${selectedFields.length === 0 ? 'bg-indigo-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}>
+          <button type="button" id="meta-rules-field-all-btn" onClick={() => handleToggleField('すべて')} className={`min-h-[44px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${selectedFields.length === 0 ? 'bg-indigo-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}>
             <span>すべて</span>
             <span className={`text-[10.5px] font-mono ${selectedFields.length === 0 ? 'text-indigo-200' : 'text-slate-500'}`}>{allRuleItems.length}</span>
           </button>
@@ -917,7 +917,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
             const count = tagCounts[tag] || 0;
             const isSelected = selectedFields.includes(tag);
             return (
-              <button key={tag} type="button" id={`meta-rules-field-tag-${tag}`} onClick={() => handleToggleField(tag)} className={`min-h-[40px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${isSelected ? 'bg-indigo-600 text-white shadow-2xs font-extrabold ring-1 ring-indigo-400' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}>
+              <button key={tag} type="button" id={`meta-rules-field-tag-${tag}`} onClick={() => handleToggleField(tag)} className={`min-h-[44px] max-w-full px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${isSelected ? 'bg-indigo-600 text-white shadow-2xs font-extrabold ring-1 ring-indigo-400' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}>
                 <span className="min-w-0 break-all text-left">{tag}</span>
                 {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
                 <span className={`text-[10.5px] font-mono ${isSelected ? 'text-indigo-200' : 'text-slate-500'}`}>{count}</span>

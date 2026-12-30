@@ -416,7 +416,7 @@ export default function NoteBodyAnnotations({
           type="button"
           data-testid={`${testIdPrefix}-group-chip-remove`}
           onClick={() => removeGroupLink(link.id)}
-          className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full text-indigo-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-indigo-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
           aria-label="この問題の紐付けを外す"
           title="紐付けを外す"
         >
@@ -549,7 +549,7 @@ export default function NoteBodyAnnotations({
                   data-testid={`${testIdPrefix}-group-add-btn`}
                   data-block-index={block.index}
                   onClick={() => setPickerBlockIndex(block.index)}
-                  className="absolute top-3 right-0 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-indigo-700 hover:border-indigo-300 shadow-2xs cursor-pointer"
+                  className="absolute top-3 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-indigo-700 hover:border-indigo-300 shadow-2xs cursor-pointer"
                   aria-label="この箇条書きに問題を付ける"
                   title="この箇条書きに問題を付ける"
                 >
@@ -652,7 +652,7 @@ export default function NoteBodyAnnotations({
               setPendingSelection(null);
               window.getSelection()?.removeAllRanges();
             }}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full hover:bg-white/10 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/10 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -688,7 +688,7 @@ export default function NoteBodyAnnotations({
                   setOpenCommentId(null);
                   setDraftText(null);
                 }}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full hover:bg-slate-100 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

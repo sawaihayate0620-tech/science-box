@@ -126,7 +126,7 @@ export function HeuristicCardDetailModal({
                 </span>
               </div>
               <h2 className="text-sm sm:text-base font-extrabold truncate">
-                {title || '経験則カード'}
+                {title || '型メモカード'}
               </h2>
             </div>
           </div>
@@ -231,7 +231,7 @@ export function HeuristicCardDetailModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full text-sm font-extrabold px-3 py-2 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-slate-900"
-                  placeholder="経験則のタイトルを入力"
+                  placeholder="型メモのタイトルを入力"
                 />
               </div>
 
@@ -245,7 +245,7 @@ export function HeuristicCardDetailModal({
                   onChange={(e) => setContent(e.target.value)}
                   rows={8}
                   className="w-full text-xs font-mono px-3 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-slate-900 leading-relaxed"
-                  placeholder="経験則の内容や思考手順を入力..."
+                  placeholder="型メモの内容や思考手順を入力..."
                 />
               </div>
 
@@ -288,7 +288,7 @@ export function HeuristicCardDetailModal({
 
             {linkedProblems.length === 0 ? (
               <div className="bg-slate-50 rounded-xl p-6 text-center text-slate-500 text-xs">
-                この経験則カードに紐づいている問題はありません。「問題を追加」から登録できます。
+                この型メモカードに紐づいている問題はありません。「問題を追加」から登録できます。
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-2">
@@ -402,7 +402,7 @@ export function HeuristicCardDetailModal({
           onClose={() => setIsPickerOpen(false)}
           problems={problems}
           tags={[]}
-          activeNoteTitle={card.title || '経験則カード'}
+          activeNoteTitle={card.title || '型メモカード'}
           relatedProblemIds={relatedProblemIds}
           onToggleProblemLink={(id) => {
             if (relatedProblemIds.includes(id)) {

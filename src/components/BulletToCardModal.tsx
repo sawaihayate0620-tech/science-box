@@ -208,7 +208,7 @@ export function BulletToCardModal({
 
     const mergedRawText = selectedItems.map((item) => item.rawText.trim()).join('\n\n');
     const firstTitle = itemTitles[firstSelected.id] || firstSelected.suggestedTitle;
-    const mergedTitle = firstTitle || extractRuleBasedTitle(mergedContent) || '統合された経験則';
+    const mergedTitle = firstTitle || extractRuleBasedTitle(mergedContent) || '統合された型メモ';
     const mergedHash = computeBulletHash(mergedRawText);
     const mergedId = `bullet_merged_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const marker = firstSelected.bulletMarker || '・';
@@ -371,7 +371,7 @@ export function BulletToCardModal({
 
     // 新規独立カードの生成
     const newCards: HeuristicRuleCard[] = selectedItems.map((item, idx) => {
-      const cardTitle = (itemTitles[item.id] || item.suggestedTitle || '経験則').trim();
+      const cardTitle = (itemTitles[item.id] || item.suggestedTitle || '型メモ').trim();
       const cardContent = (itemContents[item.id] || item.suggestedContent || '').trim();
       const assignedThemeId = itemThemeIds[item.id] ?? null;
 
@@ -978,7 +978,7 @@ export function BulletToCardModal({
                     </div>
                   </div>
                   <p className="text-xs text-emerald-800 leading-relaxed font-medium">
-                    ※ 「変更を確定してカードを登録」を押すと、独立した経験則カードが生成されます。元のまとめノート本文・全体メモは完全な状態で残され、カード化後もそのまま閲覧・利用できます。元ノートと分割カードは独立したデータとして保持されます。
+                    ※ 「変更を確定してカードを登録」を押すと、独立した型メモカードが生成されます。元のまとめノート本文・全体メモは完全な状態で残され、カード化後もそのまま閲覧・利用できます。元ノートと分割カードは独立したデータとして保持されます。
                   </p>
                 </div>
               ) : (

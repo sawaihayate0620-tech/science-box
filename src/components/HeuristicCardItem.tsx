@@ -79,7 +79,7 @@ export const HeuristicCardItem = React.memo(function HeuristicCardItem({
     <div 
       role="button"
       tabIndex={0}
-      aria-label={`経験則カード: ${card.title} の詳細を表示`}
+      aria-label={`型メモカード: ${card.title} の詳細を表示`}
       onClick={() => onOpenDetail(card)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -109,7 +109,7 @@ export const HeuristicCardItem = React.memo(function HeuristicCardItem({
                   e.stopPropagation();
                   onMoveOrder(card.id, 'up');
                 }}
-                className="min-w-10 min-h-10 flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg cursor-pointer"
                 title="上へ移動"
                 aria-label="カードを上へ移動"
               >
@@ -122,7 +122,7 @@ export const HeuristicCardItem = React.memo(function HeuristicCardItem({
                   e.stopPropagation();
                   onMoveOrder(card.id, 'down');
                 }}
-                className="min-w-10 min-h-10 flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg cursor-pointer"
                 title="下へ移動"
                 aria-label="カードを下へ移動"
               >
@@ -140,7 +140,7 @@ export const HeuristicCardItem = React.memo(function HeuristicCardItem({
             }}
             className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
             title="カードを編集"
-            aria-label={`経験則「${card.title}」を編集`}
+            aria-label={`型メモ「${card.title}」を編集`}
           >
             <Edit3 className="w-3.5 h-3.5" />
           </button>
@@ -154,7 +154,7 @@ export const HeuristicCardItem = React.memo(function HeuristicCardItem({
             }}
             className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
             title="カードを削除"
-            aria-label={`経験則「${card.title}」を削除`}
+            aria-label={`型メモ「${card.title}」を削除`}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -303,7 +303,7 @@ export const HeuristicCardItem = React.memo(function HeuristicCardItem({
                   type="button"
                   onClick={async () => {
                     setIsMenuOpen(false);
-                    if (await confirmDialog({ message: `経験則カード「${card.title}」を削除しますか？`, confirmText: '削除する', danger: true })) {
+                    if (await confirmDialog({ message: `型メモカード「${card.title}」を削除しますか？`, confirmText: '削除する', danger: true })) {
                       onDeleteCard(card.id);
                     }
                   }}

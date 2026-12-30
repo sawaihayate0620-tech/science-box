@@ -408,7 +408,7 @@ export default function QuizModal({
                 type="button"
                 id="quiz-modal-favorite-btn"
                 onClick={() => onToggleFavorite(problem.id)}
-                className={`min-w-[40px] min-h-[40px] p-2 rounded-xl border transition-all cursor-pointer active:scale-95 touch-manipulation flex items-center justify-center ${
+                className={`min-w-[44px] min-h-[44px] p-2 rounded-xl border transition-all cursor-pointer active:scale-95 touch-manipulation flex items-center justify-center ${
                   problem.isFavorite
                     ? 'bg-rose-50 border-rose-300 text-rose-600 ring-2 ring-rose-200 shadow-xs'
                     : 'bg-white border-slate-200/90 text-slate-500 hover:text-rose-500 hover:bg-rose-50/70 hover:border-rose-300 shadow-2xs'

@@ -21,7 +21,7 @@ interface ZipNoteEntry {
 }
 
 /**
- * AI Studio 等で生成した SOP ノートの出力を貼り付けて、そのまま経験則ノート化するモーダル。
+ * AI Studio 等で生成した SOP ノートの出力を貼り付けて、そのまま型メモ化するモーダル。
  * 前置き・全体フェンスは自動で取り除き、タイトルはテーマ or 最初の見出しから提案する。
  */
 export const SopPasteNoteModal: React.FC<SopPasteNoteModalProps> = ({ isOpen, theme, onClose, onCreate, onCreateMany, getOverwriteTargets }) => {
@@ -344,7 +344,7 @@ export const SopPasteNoteModal: React.FC<SopPasteNoteModalProps> = ({ isOpen, th
               disabled={!cleaned}
               className="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-extrabold cursor-pointer transition-colors shadow-sm"
             >
-              この内容で経験則ノートを作成
+              この内容で型メモを作成
             </button>
           )}
         </div>

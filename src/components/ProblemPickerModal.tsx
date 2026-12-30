@@ -1003,7 +1003,7 @@ export const ProblemPickerModal: React.FC<ProblemPickerModalProps> = ({
                 type="button"
                 id="picker-batch-select-all-btn"
                 onClick={handleBatchSelectCandidates}
-                className="min-h-[36px] px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-xs rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
+                className="min-h-[44px] px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-xs rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
                 title="現在検索・絞り込み表示中のすべての問題を選択（一括追加）"
               >
                 <CheckSquare className="w-4 h-4 shrink-0" />
@@ -1015,7 +1015,7 @@ export const ProblemPickerModal: React.FC<ProblemPickerModalProps> = ({
                   type="button"
                   id="picker-batch-deselect-all-btn"
                   onClick={handleBatchDeselectCandidates}
-                  className="min-h-[36px] px-3 py-1.5 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 hover:text-slate-900 border border-slate-200 font-bold text-xs rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 hover:text-slate-900 border border-slate-200 font-bold text-xs rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
                   title="現在検索・絞り込み表示中の問題の選択を解除"
                 >
                   <Square className="w-4 h-4 text-slate-500 shrink-0" />
