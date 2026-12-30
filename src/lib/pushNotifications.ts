@@ -9,7 +9,7 @@
  *   通知を受け取れない。Android / PC はブラウザのままでも可。
  */
 
-import { getStoredCfSyncKey } from "./cloudflareSync";
+import { getCfSyncOrigin, getStoredCfSyncKey } from "./cloudflareSync";
 
 export interface NotificationPrefs {
   patrol: boolean;
@@ -128,7 +128,9 @@ async function pushApi(
 ): Promise<Response> {
   const key = getStoredCfSyncKey();
   if (!key) throw new Error("同期キーが未設定です");
-  return fetch(path, {
+  const origin = getCfSyncOrigin();
+  if (!origin) throw new Error("同期先URLが未設定です");
+  return fetch(`${origin}${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${key}`,

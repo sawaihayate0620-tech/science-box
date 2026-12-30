@@ -153,7 +153,68 @@ export class CfSyncError extends Error {
   }
 }
 
-const API_BASE = "/api/sync";
+/**
+ * 同期先 Worker の宛先（v62 理科用）。
+ * 理科の箱は GitHub Pages 配信で Worker と同一オリジンではないため、
+ * 相対パス "/api/sync" では届かない。理科用 Worker
+ * （science-box-sync、数学の Worker/KV とは別）の URL を端末ごとに
+ * 設定して使う。未設定なら通信せず、未設定であることを明示して止める
+ * （届かない宛先へ送って同期済みと誤認しないため）。
+ */
+export const CF_SYNC_API_BASE_STORAGE_KEY = "science_cf_sync_api_base";
+
+/** 入力を "https://…/api/sync" の形へそろえる。使えない入力は空文字 */
+export function normalizeCfSyncApiBase(raw: string | null | undefined): string {
+  const text = (raw || "").trim().replace(/\/+$/, "");
+  if (!text) return "";
+  let url: URL;
+  try {
+    url = new URL(text);
+  } catch {
+    return "";
+  }
+  if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") return "";
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path.endsWith("/api/sync")) return `${url.origin}${path}`;
+  if (path === "" || path === "/") return `${url.origin}/api/sync`;
+  return "";
+}
+
+export function getStoredCfSyncApiBase(): string {
+  try {
+    const stored = normalizeCfSyncApiBase(
+      localStorage.getItem(CF_SYNC_API_BASE_STORAGE_KEY),
+    );
+    if (stored) return stored;
+  } catch {}
+  // Worker と同一オリジンで配信されている場合（workers.dev / localhost）と
+  // ブラウザ外（テスト）では従来の相対パスが正しい。GitHub Pages では
+  // 相対パスは届かないため、未設定として明示して止める。
+  try {
+    const host = globalThis.location?.hostname || "";
+    if (!host || host === "localhost" || host === "127.0.0.1" || host.endsWith(".workers.dev")) {
+      return "/api/sync";
+    }
+  } catch {}
+  return "";
+}
+
+export function setStoredCfSyncApiBase(raw: string): string {
+  const normalized = normalizeCfSyncApiBase(raw);
+  try {
+    if (normalized) localStorage.setItem(CF_SYNC_API_BASE_STORAGE_KEY, normalized);
+    else localStorage.removeItem(CF_SYNC_API_BASE_STORAGE_KEY);
+  } catch {}
+  return normalized;
+}
+
+/** 通知API（/api/push/*）用のオリジン。同期先未設定なら空文字 */
+export function getCfSyncOrigin(): string {
+  const base = getStoredCfSyncApiBase();
+  if (!base) return "";
+  if (base.startsWith("/")) return "";
+  return new URL(base).origin;
+}
 /** 同期プロトコル版（v396〜）。サーバーが旧版書き込みを拒否する */
 export const CF_SYNC_PROTOCOL_VERSION = 3;
 const CF_REVISION_STORAGE_KEY = "science_cf_revision";
@@ -340,8 +401,15 @@ async function cfFetch(
             : path === "/check"
               ? "点検"
               : "確認";
+    const apiBase = getStoredCfSyncApiBase();
+    if (!apiBase) {
+      throw new CfSyncError(
+        0,
+        "同期先URLが未設定です（理科用WorkerのURLを同期設定に入れてください）",
+      );
+    }
     res = await syncFetch(
-      `${API_BASE}${path}`,
+      `${apiBase}${path}`,
       {
       signal: controller?.signal,
       method: init?.method || "GET",
