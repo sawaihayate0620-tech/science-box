@@ -4367,13 +4367,16 @@ export default function App() {
           {visitedTabs.memoExercise && (
             <>
               <div className="px-3 sm:px-5 pt-3 sm:pt-4 shrink-0">
+                <p className="mb-2 text-xs font-bold text-slate-600" data-testid="science-exercise-guide">
+                  理科演習：化学・生物・物理・地学の問題を解き、図・条件・手順を確かめ、解説と比べてミスを残します。同期やAPIキーがなくても、紙で解いた記録から始められます。
+                </p>
                 <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-3xl sm:rounded-full bg-slate-200/80 p-1" role="tablist" aria-label="演習モード">
                   <button
                     id="exercise-mode-memo-btn"
                     onClick={() => setExerciseMode('memo')}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    メモ演習
+                    設計図演習
                   </button>
                   <button
                     id="exercise-mode-exam-btn"
