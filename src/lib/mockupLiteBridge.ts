@@ -167,7 +167,7 @@ export function parseMockupLiteRequest(data: unknown): MockupLiteRequest | null 
 
 /**
  * 画面名（app.screen で返す値）とタブIDの対応。
- * 画面名はタブの表示名（ホーム／問題一覧／今日の復習…）。
+ * 画面名はタブの表示名（ホーム／問題一覧／今日のおすすめ…）。
  * navigate は画面名でもタブIDでも受け付ける（旧タブIDは統合先へ読み替え）。
  */
 export function mockupLiteScreenNameForTab(tab: string): string {
