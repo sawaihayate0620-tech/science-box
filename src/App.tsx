@@ -3928,8 +3928,9 @@ export default function App() {
                   onOpenRandomQuiz={handleOpenQuizConfig}
                   onStartMemoExerciseWithFilter={handleStartMemoExerciseWithFilter}
                   onCreateNewProblem={() => {
-                    setActiveTab('problems');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    // 「設定なしで問題を入れる」は新規問題登録を開く（上へ戻るだけにしない）
+                    setMarkdownImportInitialMode('new');
+                    setIsMarkdownImportOpen(true);
                   }}
                   onOpenDataManagement={() => setIsDataManagementOpen(true)}
                   onOpenExternalAiImport={() => {
@@ -6757,6 +6758,11 @@ export default function App() {
           sources={sources}
           onAddExplanationInboxItem={musePatrolHook.addExplanationInboxItem}
           onWaitingCountChange={setIntakeWaitingCount}
+          onOpenManualCreate={() => {
+            setIsProblemIntakeOpen(false);
+            setMarkdownImportInitialMode('new');
+            setIsMarkdownImportOpen(true);
+          }}
         />
 
         {/* Markdown AI Explanation Import Modal */}
