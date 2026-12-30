@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 55 auxiliary', () => {
-  it('版番号は55', () => expect(APP_VERSION).toBe(56));
+  it('版番号は55', () => expect(APP_VERSION).toBe(57));
 
   it('小さい単位の操作は44px以上', () => {
     const s = source('src/components/SmallUnitsSection.tsx');
