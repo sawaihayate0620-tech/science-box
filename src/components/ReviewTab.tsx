@@ -311,16 +311,20 @@ export default function ReviewTab({
     return map;
   }, [recommendations, records, recommendationsUpdatedAt]);
 
-  // 小さい単位（期限到来分だけ最大20件。履歴と期限は lib/smallUnits）
+  // 今日の復習は巡回のおすすめと本人の復習リストで決める（v28）。期限だけでは出さない。
+  const todayProblemIds = useMemo(() => new Set<string>([
+    ...recommendations.filter((r)=>!recommendationDoneMap.has(r.problemId)).map((r)=>r.problemId),
+    ...ownReviewPendingItems.map((it)=>it.problemId),
+  ]), [recommendations, recommendationDoneMap, ownReviewPendingItems]);
   const smallUnitReviewAll = useMemo(
-    () => selectSmallUnitsForReview(problems, Number.MAX_SAFE_INTEGER),
-    [problems]
+    () => selectSmallUnitsForReview(problems, Number.MAX_SAFE_INTEGER, new Date(), { allowedProblemIds: todayProblemIds }),
+    [problems, todayProblemIds]
   );
   const smallUnitReviewEntries = smallUnitReviewAll.slice(0, 20);
   const [examDate, setExamDate] = useState<string>(() => storedExamDate() || '');
   const todayDiscourse = useMemo(
-    () => selectTodayDiscourse(problems, 5, new Date(), examDate || undefined),
-    [problems, examDate],
+    () => selectTodayDiscourse(problems, 5, new Date(), examDate || undefined, { allowedProblemIds: todayProblemIds }),
+    [problems, examDate, todayProblemIds],
   );
   const examRemaining = examDate
     ? daysUntilExam(examDate, new Date().toLocaleDateString('sv-SE')) : null;
@@ -746,7 +750,7 @@ export default function ReviewTab({
                       {smallUnitReviewEntries.length}件
                       {smallUnitReviewAll.length > smallUnitReviewEntries.length &&
                         `（ほか${smallUnitReviewAll.length - smallUnitReviewEntries.length}件）`}
-                      ・期限到来分だけ最大20件
+                      ・おすすめと復習リストの問題だけ最大20件
                     </span>
                   )}
                 </div>
@@ -788,7 +792,7 @@ export default function ReviewTab({
                   {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
                     <div data-testid="review-small-units-empty">
                       <p className="text-sm font-bold text-slate-500 leading-relaxed">
-                        今日が期限の小さい単位はない。解いた問題のミスから切り出した分だけがここに出る。
+                        おすすめと復習リストの問題に付いた小さい単位はない。期限だけでは出さない。
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {onOpenProblemIntake && (
@@ -1123,10 +1127,10 @@ export default function ReviewTab({
             <div className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4 space-y-3" data-testid="review-today-discourse">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-black text-slate-900 text-base">補助：今日やる論述</h3>
-                <span className="text-[10px] font-bold text-slate-500">期限到来分だけ最大5件・知識カードの仕分け上限には入らない</span>
+                <span className="text-[10px] font-bold text-slate-500">おすすめと復習リストの問題だけ最大5件・知識カードの仕分け上限には入らない</span>
               </div>
               {todayDiscourse.length === 0 ? (
-                <p className="text-sm font-bold text-slate-500">今日が期限の論述はない。</p>
+                <p className="text-sm font-bold text-slate-500">おすすめと復習リストの問題に付いた論述はない。</p>
               ) : (
                 <div className="space-y-2.5">
                   {todayDiscourse.map((entry) => (

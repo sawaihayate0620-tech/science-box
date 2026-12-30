@@ -71,6 +71,9 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
             <span className={`text-[9px] font-extrabold border px-1 py-0.1 rounded ${KIND_BADGE_CLASS[record.kind]}`}>
               {MISTAKE_KIND_LABELS[record.kind]}
             </span>
+            {record.subquestionLabel && (
+              <span className="text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-100 px-1 py-0.1 rounded">小問 {record.subquestionLabel}</span>
+            )}
             {record.droppedLayer && (
               <span className="text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-100 px-1 py-0.1 rounded">
                 落ちた層：{MISTAKE_DROPPED_LAYER_LABELS[record.droppedLayer]}
@@ -99,6 +102,16 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
           {record.whatWrong && (
             <p className="text-xs text-slate-700 leading-relaxed mt-1 break-words">{record.whatWrong}</p>
           )}
+          {([
+            ['場面', record.scene], ['落とし方', record.droppingWay], ['連鎖の切れた場所', record.chainBreak],
+            ['対照との差', record.bioControlDifference],
+            ['変数表', [record.bioVariableChanged && `変えた：${record.bioVariableChanged}`, record.bioVariableMatched && `そろえた：${record.bioVariableMatched}`, record.bioVariableMeasured && `測った：${record.bioVariableMeasured}`].filter(Boolean).join('／')],
+            ['読み始め', record.earthReadingStart], ['軸の罠', record.earthAxisTrap],
+          ] as [string, string|undefined][]).filter(([,v])=>v).map(([label,v])=>(
+            <p key={label} className="text-xs text-slate-600 leading-relaxed mt-0.5 break-words">
+              <span className="font-extrabold text-slate-700">{label}：</span>{v}
+            </p>
+          ))}
           {record.shouldHave && (
             <p className="text-xs text-slate-600 leading-relaxed mt-0.5 break-words">
               <span className="font-extrabold text-teal-700">本当は：</span>

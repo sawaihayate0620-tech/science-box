@@ -252,6 +252,11 @@ export default function AgentProposalInbox({
                 className="mt-1.5 text-base font-extrabold text-slate-800 break-words">
                 {agentProposalOneLine(p) || agentProposalTitle(p)}
               </h4>
+              {(p.problemTitle || p.sourceSubquestionLabel || p.sourceMistakeId) && (
+                <p className="mt-0.5 text-xs font-bold text-slate-500 break-words" data-testid={`agent-proposal-source-${p.id}`}>
+                  根拠：{[p.problemTitle, p.sourceSubquestionLabel && `小問${p.sourceSubquestionLabel}`, p.sourceMistakeId && 'ミス記録'].filter(Boolean).join('／')}
+                </p>
+              )}
               {(p.reason || p.noteProposal?.reason) && (
                 <p className="mt-0.5 text-sm font-bold text-slate-600 break-words">
                   {p.reason || p.noteProposal?.reason}
