@@ -252,6 +252,7 @@ import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
 import { figureSmallUnitApproval, figureToolGuidance, problemSubject, sanitizeReadingStartPin, selectSmallUnitsForReview } from './lib/smallUnits';
+import { answerPhotoPins, mergeAnswerPhotoPins, problemFigurePins } from './lib/problemLoopExtras';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
 import SelectedMistakesSection from './components/SelectedMistakesSection';
 import { useGistSync } from './hooks/useGistSync';
@@ -5269,7 +5270,7 @@ export default function App() {
                         src={activeProblem.problemFile.data}
                         alt={activeProblem.problemFile.name || activeProblem.title || '問題の図'}
                         masks={activeProblem.figureMasks}
-                        pins={activeProblem.figurePins}
+                        pins={problemFigurePins(activeProblem.figurePins)}
                         strokes={activeProblem.figureStrokes}
                         overlaySrc={activeProblem.answerFigureFile?.data || undefined}
                         overlayAlt={activeProblem.answerFigureFile?.name || '正解図'}
@@ -5494,6 +5495,69 @@ export default function App() {
                   onDelete={mistakeRecordsHook.removeRecord}
                 />
 
+                {/* 答案写真と詰まった所のピン（v34）: 解く→解説→ミスの直後に置く。
+                    写真が無い時は1行に畳み、入れる操作を必須にしない。全科目同じ場所。
+                    保存先は既存の whiteOutputPhotoFile、ピンは既存 figurePins の
+                    answerpin_ 接頭辞で問題の図のピンと分ける。 */}
+                <details
+                  className="group"
+                  data-testid="answer-photo-section"
+                  open={!!activeProblem.whiteOutputPhotoFile?.data}
+                >
+                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">
+                    自分の答案写真と詰まった所{activeProblem.whiteOutputPhotoFile?.data ? '' : '（任意・紙で解いたら撮って残せる）'}
+                  </summary>
+                  <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid="white-output-photo-section">
+                    <p className="mb-3 text-xs font-bold text-slate-500">
+                      紙や白紙で解いた答案を撮って戻すと、この問題に紐づいて残る。詰まった所にはピンを刺せる（1行だけ。書かなくてもよい）。
+                    </p>
+                    {activeProblem.whiteOutputPhotoFile?.data && (
+                      <div className="mb-3 flex justify-center">
+                        <FigureMaskImage
+                          problemId={activeProblem.id}
+                          src={activeProblem.whiteOutputPhotoFile.data}
+                          alt={activeProblem.whiteOutputPhotoFile.name || '答案写真'}
+                          pins={answerPhotoPins(activeProblem.figurePins)}
+                          pinOnly
+                          onChangeAnnotations={(pid, _masks, nextPins) =>
+                            handleUpdateProblemFigureAnnotations(
+                              pid,
+                              activeProblem.figureMasks || [],
+                              mergeAnswerPhotoPins(activeProblem.figurePins, nextPins),
+                              activeProblem.figureStrokes || [],
+                            )}
+                          onOpenLightbox={() => {
+                            setLightboxImage(activeProblem.whiteOutputPhotoFile!.data);
+                            setLightboxTitle(activeProblem.whiteOutputPhotoFile!.name || '答案写真');
+                          }}
+                        />
+                      </div>
+                    )}
+                    <div className="flex items-center justify-center gap-2 flex-wrap">
+                      <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
+                        {activeProblem.whiteOutputPhotoFile?.data ? '答案写真を差し替える' : '答案写真を入れる'}
+                        <input type="file" accept="image/*" className="hidden" data-testid="white-output-photo-input"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            try {
+                              const payload = await compressAndResizeImage(file, file.name || '答案写真.jpg', 1600, 0.8);
+                              handleUpdateProblemWhiteOutputPhoto(activeProblem.id, payload);
+                            } catch { /* 読み込めない画像は入れない */ }
+                          }} />
+                      </label>
+                      {activeProblem.whiteOutputPhotoFile?.data && (
+                        <button type="button"
+                          onClick={() => handleUpdateProblemWhiteOutputPhoto(activeProblem.id, null)}
+                          className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200">
+                          答案写真を消す
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                </details>
+
                 {/* 未見問題へ移す練習（v32）: 解く→解説→ミスの後に置く。図と小さい単位は補助のまま */}
                 <TransferPracticeSection
                   key={activeProblem.id}
@@ -5573,48 +5637,10 @@ export default function App() {
                 </div>
 
                 <details className="group" data-testid="problem-auxiliary-section">
-                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助（小さい単位・論述・白紙出力）</summary>
+                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助（小さい単位・論述）</summary>
                   <div className="mt-3 space-y-4">
                 <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
                 <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} onProposeKnowledgeCards={handleProposeBioKnowledgeCards} />
-
-                {/* 白紙出力から戻した写真（化学・物理。元の問題に紐づく。v25） */}
-                {(problemSubject(activeProblem) === '化学' || problemSubject(activeProblem) === '物理'
-                  || activeProblem.whiteOutputPhotoFile?.data) && (
-                  <section className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="white-output-photo-section">
-                    <h3 className="mb-1 text-sm font-bold text-slate-800">白紙出力の写真</h3>
-                    <p className="mb-3 text-xs font-bold text-slate-500">
-                      白紙に描いた反応マップ・力の図を撮って戻すと、この問題に紐づいて残る。
-                    </p>
-                    {activeProblem.whiteOutputPhotoFile?.data && (
-                      <img src={activeProblem.whiteOutputPhotoFile.data}
-                        alt={activeProblem.whiteOutputPhotoFile.name || '白紙出力の写真'}
-                        className="mx-auto mb-3 block max-h-80 w-full rounded-xl object-contain bg-slate-100" />
-                    )}
-                    <div className="flex items-center justify-center gap-2 flex-wrap">
-                      <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
-                        {activeProblem.whiteOutputPhotoFile?.data ? '白紙出力の写真を差し替える' : '白紙出力の写真を入れる'}
-                        <input type="file" accept="image/*" className="hidden" data-testid="white-output-photo-input"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = '';
-                            if (!file) return;
-                            try {
-                              const payload = await compressAndResizeImage(file, file.name || '白紙出力.jpg', 1600, 0.8);
-                              handleUpdateProblemWhiteOutputPhoto(activeProblem.id, payload);
-                            } catch { /* 読み込めない画像は入れない */ }
-                          }} />
-                      </label>
-                      {activeProblem.whiteOutputPhotoFile?.data && (
-                        <button type="button"
-                          onClick={() => handleUpdateProblemWhiteOutputPhoto(activeProblem.id, null)}
-                          className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200">
-                          白紙出力の写真を消す
-                        </button>
-                      )}
-                    </div>
-                  </section>
-                )}
 
                 {/* 突破口クイズの入口は消した（下タブ「その他」にも出さない。データ・画面は消していない） */}
 
