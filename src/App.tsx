@@ -246,6 +246,7 @@ import ProblemFullscreenModal from './components/ProblemFullscreenModal';
 import RandomQuizConfigModal from './components/RandomQuizConfigModal';
 import InsightMemoSection from './components/InsightMemoSection';
 import SmallUnitsSection from './components/SmallUnitsSection';
+import TransferPracticeSection from './components/TransferPracticeSection';
 import BioDiscourseShelf from './components/BioDiscourseShelf';
 import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
@@ -5488,6 +5489,13 @@ export default function App() {
                 <MistakeRecordsSection
                   records={mistakeRecordsHook.records.filter((r) => r.problemId === activeProblem.id)}
                   onDelete={mistakeRecordsHook.removeRecord}
+                />
+
+                {/* 未見問題へ移す練習（v32）: 解く→解説→ミスの後に置く。図と小さい単位は補助のまま */}
+                <TransferPracticeSection
+                  key={activeProblem.id}
+                  problem={activeProblem}
+                  onWriteMistake={(p) => handleWriteStuckMemo(p, 'manual')}
                 />
 
 
