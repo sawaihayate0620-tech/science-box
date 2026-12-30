@@ -248,6 +248,7 @@ import InsightMemoSection from './components/InsightMemoSection';
 import SmallUnitsSection from './components/SmallUnitsSection';
 import TransferPracticeSection from './components/TransferPracticeSection';
 import BioDiscourseShelf from './components/BioDiscourseShelf';
+import SubjectSolvingFlow from './components/SubjectSolvingFlow';
 import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
@@ -5260,7 +5261,7 @@ export default function App() {
 
                 {/* 問題の図（図/写真）。問題の一部として、隠す場所・ピンを直接触れる */}
                 {activeProblem.problemFile?.data && (
-                  <section className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="material-figure-section">
+                  <section id="problem-figure-anchor" className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="material-figure-section">
                     <h3 className="mb-1 text-sm font-bold text-slate-800">問題の図</h3>
                     <p className="mb-3 text-xs font-bold text-slate-500" data-testid="figure-tool-guidance">
                       {figureToolGuidance(problemSubject(activeProblem))}
@@ -5319,6 +5320,24 @@ export default function App() {
                     </details>
                   </section>
                 )}
+
+                {/* 科目別の解く順（v40）: 問題・図の直後、解説の前に次の一手だけ。
+                    化学は計算用紙、生物は論述提出（補助を開く）、物理・地学は図へ。
+                    答え・採点観点は出さない。図と小さい単位は補助のまま。 */}
+                <SubjectSolvingFlow
+                  problem={activeProblem}
+                  onOpenScratchpad={() => setIsScratchpadOpen(true)}
+                  onOpenDiscourse={() => {
+                    const aux = document.getElementById('problem-auxiliary-anchor') as HTMLDetailsElement | null;
+                    if (aux) aux.open = true;
+                    document.getElementById('bio-discourse-anchor')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  onScrollToFigure={() => {
+                    document.getElementById('problem-figure-anchor')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                />
 
                 {/* 1. Thought Process Installation Manual Output */}
                 {activeProblem.analysisResult ? (
@@ -5637,7 +5656,7 @@ export default function App() {
                   )}
                 </div>
 
-                <details className="group" data-testid="problem-auxiliary-section">
+                <details id="problem-auxiliary-anchor" className="group" data-testid="problem-auxiliary-section">
                   <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助（小さい単位・論述）</summary>
                   <div className="mt-3 space-y-4">
                 <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
