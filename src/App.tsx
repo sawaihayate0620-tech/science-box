@@ -509,11 +509,12 @@ export default function App() {
       return saved === 'exam' || saved === 'single' ? saved : 'memo';
     } catch { return 'memo'; }
   });
+  // 保管庫の既定は1問の記録（v41）。問題を解いた答案・採点が主で、設計図は補助。
   const [vaultMode, setVaultMode] = useState<'memo' | 'exam' | 'single'>(() => {
     try {
       const saved = localStorage.getItem('science_vault_mode');
-      return saved === 'exam' || saved === 'single' ? saved : 'memo';
-    } catch { return 'memo'; }
+      return saved === 'exam' || saved === 'memo' ? saved : 'single';
+    } catch { return 'single'; }
   });
   useEffect(() => { try { localStorage.setItem('science_exercise_mode', exerciseMode); } catch { /* storage unavailable */ } }, [exerciseMode]);
   useEffect(() => { try { localStorage.setItem('science_vault_mode', vaultMode); } catch { /* storage unavailable */ } }, [vaultMode]);
@@ -521,7 +522,7 @@ export default function App() {
   const [visitedExerciseExam, setVisitedExerciseExam] = useState(false);
   const [visitedVaultExam, setVisitedVaultExam] = useState(false);
   const [visitedExerciseSingle, setVisitedExerciseSingle] = useState(false);
-  const [visitedVaultSingle, setVisitedVaultSingle] = useState(false);
+  const [visitedVaultSingle, setVisitedVaultSingle] = useState(true);
   useEffect(() => {
     if (activeTab === 'memoExercise' && exerciseMode === 'exam') setVisitedExerciseExam(true);
     if (activeTab === 'vault' && vaultMode === 'exam') setVisitedVaultExam(true);
@@ -3804,7 +3805,7 @@ export default function App() {
                     // 画面とデータは残し、ノート奥で二重に畳んだ旧形式からだけ開く。
                     if (tab === 'examVault') { setVisitedVaultExam(true); setVaultMode('exam'); handleTabChange('vault'); }
                     else if (tab === 'singleVault') { setVisitedVaultSingle(true); setVaultMode('single'); handleTabChange('vault'); }
-                    else if (tab === 'vault') { setVaultMode('memo'); handleTabChange('vault'); }
+                    else if (tab === 'vault') { setVisitedVaultSingle(true); setVaultMode('single'); handleTabChange('vault'); }
                     else handleTabChange(tab);
                   }}
                   onOpenDataManagement={() => setIsDataManagementOpen(true)}
@@ -3922,7 +3923,7 @@ export default function App() {
                   onOpenToday={() => handleTabChange('today')}
                   candidateWaitingCount={agentProposalWaitingCount}
                   onOpenCandidates={() => handleTabChange('candidates')}
-                  onOpenVault={() => { setVaultMode('memo'); handleTabChange('vault'); }}
+                  onOpenVault={() => { setVisitedVaultSingle(true); setVaultMode('single'); handleTabChange('vault'); }}
                   onStartQuiz={handleStartQuiz}
                   onOpenRandomQuiz={handleOpenQuizConfig}
                   onStartMemoExerciseWithFilter={handleStartMemoExerciseWithFilter}
@@ -4219,6 +4220,7 @@ export default function App() {
                     onChangeFigureAnnotations={handleUpdateProblemFigureAnnotations}
                     onOpenProblemIntake={() => setIsProblemIntakeOpen(true)}
                     onOpenHokudaiImport={() => setHokudaiImportOpen(true)}
+                    onOpenProblemList={() => handleTabChange('materials')}
                     onProposeAxisTrapUnits={handleProposeAxisTrapUnits}
                     onProposeMissedPieceUnits={handleProposeMissedPieceUnits}
                     recommendations={musePatrolHook.doc?.recommendations ?? []}
@@ -4560,18 +4562,18 @@ export default function App() {
           )}
         </div>
 
-        {/* Tab: 保管庫（メモ／本番の記録をモード切り替えで統合） */}
+        {/* Tab: 保管庫（1問／本番／設計図の記録をモード切り替えで統合。1問が前面） */}
         <div className={activeTab === 'vault' ? 'flex-1 w-full flex flex-col' : 'hidden'}>
           {visitedTabs.vault && (
             <>
               <div className="px-3 sm:px-5 pt-3 sm:pt-4 shrink-0">
                 <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-3xl sm:rounded-full bg-slate-200/80 p-1" role="tablist" aria-label="保管庫モード">
                   <button
-                    id="vault-mode-memo-btn"
-                    onClick={() => setVaultMode('memo')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
+                    id="vault-mode-single-btn"
+                    onClick={() => { setVisitedVaultSingle(true); setVaultMode('single'); }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
                   >
-                    設計図の記録（{correctionRecords.filter((r) => r.kind === 'memo-exercise').length}件）
+                    1問の記録（{correctionRecords.filter((r) => r.kind === 'single').length}件）
                   </button>
                   <button
                     id="vault-mode-exam-btn"
@@ -4581,11 +4583,11 @@ export default function App() {
                     本番セットの記録（{correctionRecords.filter((r) => r.kind === 'exam-set').length}件）
                   </button>
                   <button
-                    id="vault-mode-single-btn"
-                    onClick={() => { setVisitedVaultSingle(true); setVaultMode('single'); }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
+                    id="vault-mode-memo-btn"
+                    onClick={() => setVaultMode('memo')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    1問の記録（{correctionRecords.filter((r) => r.kind === 'single').length}件）
+                    設計図の記録（{correctionRecords.filter((r) => r.kind === 'memo-exercise').length}件）
                   </button>
                 </div>
               </div>
@@ -5497,6 +5499,26 @@ export default function App() {
                     </div>
                   </div>
                 )}
+
+                {/* 主導線の次の一手（v41）: 解説を読んだ場所でミスを残せる。
+                    記録がまだ無い問題でもここから書け、上まで戻らなくてよい。 */}
+                <section aria-label="解いた後の次の一手" data-testid="problem-main-route-next"
+                  className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3">
+                  <p className="text-sm font-black text-slate-800">解いて解説を読んだら、ミスを残す</p>
+                  <p className="mt-0.5 text-xs font-bold text-slate-500">どこで・どう落としたかを1行残すと、巡回が次の提案に使う。</p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button type="button" data-testid="problem-main-route-mistake"
+                      onClick={() => handleWriteStuckMemo(activeProblem, 'manual')}
+                      className="min-h-[44px] flex-1 min-w-[150px] rounded-full bg-amber-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer">
+                      ミス記録を書く
+                    </button>
+                    <button type="button" data-testid="problem-main-route-review"
+                      onClick={() => handleAddToOwnReview(activeProblem)}
+                      className="min-h-[44px] flex-1 min-w-[150px] rounded-full border border-indigo-300 bg-white px-4 py-2.5 text-sm font-extrabold text-indigo-700 hover:bg-indigo-50 active:scale-[0.98] cursor-pointer">
+                      次にどうするか決める
+                    </button>
+                  </div>
+                </section>
 
                 {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
                 <SelectedMistakesSection
