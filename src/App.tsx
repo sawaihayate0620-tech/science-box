@@ -3877,6 +3877,9 @@ export default function App() {
                   onCycleMasteryStatus={handleCycleMasteryStatus}
                   onDeleteProblem={handleDeleteProblem}
                   onOpenProblem={handleOpenProblemFromCatalog}
+                  todayRecommendationCount={recommendationCount}
+                  ownReviewCount={ownReviewHook.doc?.items.length ?? 0}
+                  onOpenToday={() => handleTabChange('today')}
                   onStartQuiz={handleStartQuiz}
                   onOpenRandomQuiz={handleOpenQuizConfig}
                   onStartMemoExerciseWithFilter={handleStartMemoExerciseWithFilter}
