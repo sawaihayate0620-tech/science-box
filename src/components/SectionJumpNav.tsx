@@ -46,7 +46,7 @@ function classifyH4(rawText: string): ClassifyResult | null {
 const t = rawText.replace(/\s+/g, ' ').trim();
 if (!t) return null;
 if (t.includes('解説マニュアル')) return null; // 章を包む見出しは対象外
-if (t.includes('想起トレーニング')) return { label: '初手トレーニング', Icon: Zap, chip: 'bg-orange-100 text-orange-700'};
+if (t.includes('想起トレーニング')) return { label: '読み始めトレーニング', Icon: Zap, chip: 'bg-orange-100 text-orange-700'};
 if (t.includes('本番戦略') || t.includes('突破口') || t.includes('読み始め')) return { label: '読み始め・方針', Icon: Target, chip: 'bg-indigo-100 text-indigo-700'};
 if (t.includes('脳内実況')) return { label: '脳内実況', Icon: Brain, chip: 'bg-violet-100 text-violet-700'};
 if (t.includes('別解')) return { label: '別解・検算', Icon: Shuffle, chip: 'bg-teal-100 text-teal-700'};

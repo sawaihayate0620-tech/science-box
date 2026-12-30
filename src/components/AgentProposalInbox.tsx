@@ -199,7 +199,7 @@ export default function AgentProposalInbox({
         <div className="px-5 py-4 space-y-3">
           {approvable.length >= 2 && (
             <details className="border border-amber-300 bg-amber-100/70 rounded-2xl px-4 py-3" data-testid="agent-proposal-bulk-fold">
-              <summary className="cursor-pointer text-sm font-extrabold text-amber-900">補助：まとめて承認（中身を見てから）</summary>
+              <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-extrabold text-amber-900">補助：まとめて承認（中身を見てから）</summary>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -363,7 +363,7 @@ export default function AgentProposalInbox({
               </div>
               {p.kind === 'small-unit' && p.status === 'pending' && rectFor(p) && (
                 <details className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-rect-${p.id}`}>
-                  <summary className="cursor-pointer text-xs font-extrabold text-slate-700">補助：隠す場所をずらす</summary>
+                  <summary className="flex min-h-[44px] cursor-pointer items-center text-xs font-extrabold text-slate-700">補助：隠す場所をずらす</summary>
                   <div className="relative mt-2 h-24 rounded-lg bg-slate-100 overflow-hidden">
                     <div
                       className="absolute rounded bg-amber-400/70 border-2 border-amber-600"
@@ -387,7 +387,7 @@ export default function AgentProposalInbox({
               )}
               {p.kind === 'small-unit' && p.status === 'pending' && pinFor(p) && (
                 <details className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-pin-${p.id}`}>
-                  <summary className="cursor-pointer text-xs font-extrabold text-slate-700">補助：読み始めピンをずらす</summary>
+                  <summary className="flex min-h-[44px] cursor-pointer items-center text-xs font-extrabold text-slate-700">補助：読み始めピンをずらす</summary>
                   <div className="relative mt-2 h-24 rounded-lg bg-slate-100 overflow-hidden">
                     <span className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
                       style={{ left: `${pinFor(p)!.x * 100}%`, top: `${pinFor(p)!.y * 100}%` }}>始</span>
@@ -461,7 +461,7 @@ export default function AgentProposalInbox({
               type="button"
               data-testid="agent-proposal-open-note-proposals"
               onClick={onOpenNoteProposals}
-              className="w-full px-4 py-3 rounded-2xl bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.99] cursor-pointer"
+              className="min-h-[44px] w-full px-4 py-3 rounded-2xl bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.99] cursor-pointer"
             >
               ノート提案の承認待ち {noteProposalCount}件も見る
             </button>

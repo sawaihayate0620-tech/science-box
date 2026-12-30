@@ -2101,7 +2101,7 @@ export default memo(function ProblemCatalogTab({
                 data-testid={`catalog-shelf-${shelf.value}`}
                 aria-pressed={active}
                 onClick={() => handleSetSubjectShelf(shelf.value)}
-                className={`rounded-2xl border px-2.5 py-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
+                className={`min-h-[44px] rounded-2xl border px-2.5 py-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
                   active
                     ? 'bg-teal-700 border-teal-700 text-white shadow-sm'
                     : 'bg-teal-50 border-teal-200 text-slate-800 hover:border-teal-400'
@@ -2122,20 +2122,20 @@ export default memo(function ProblemCatalogTab({
         <section aria-label="生物の分野・章・テーマ" data-testid="catalog-bio-classification" className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2">
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={() => setBioFieldFilter('')}
-              className={`rounded-full px-3 py-1.5 text-xs font-black cursor-pointer ${!bioFieldFilter ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}`}>分野すべて</button>
+              className={`min-h-[44px] rounded-full px-3 py-1.5 text-xs font-black cursor-pointer ${!bioFieldFilter ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}`}>分野すべて</button>
             {BIO_FIELDS.map((field) => (
               <button key={field} type="button" onClick={() => setBioFieldFilter(field)}
-                className={`rounded-full px-3 py-1.5 text-xs font-black cursor-pointer ${bioFieldFilter === field ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}`}>{field}</button>
+                className={`min-h-[44px] rounded-full px-3 py-1.5 text-xs font-black cursor-pointer ${bioFieldFilter === field ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}`}>{field}</button>
             ))}
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <select aria-label="生物の章" value={bioChapterFilter} onChange={(e) => setBioChapterFilter(e.target.value)}
-              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
+              className="min-h-[44px] rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
               <option value="">章すべて</option>
               {bioChapters.map((chapter) => <option key={chapter} value={chapter}>{chapter}</option>)}
             </select>
             <select aria-label="生物のテーマ" value={bioThemeFilter} onChange={(e) => setBioThemeFilter(e.target.value)}
-              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
+              className="min-h-[44px] rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
               <option value="">テーマすべて</option>
               {bioThemes.map((theme) => <option key={theme} value={theme}>{theme}</option>)}
             </select>
@@ -2152,7 +2152,7 @@ export default memo(function ProblemCatalogTab({
               type="button"
               id="catalog-subview-problems-btn"
               onClick={() => setSubviewMode('problems')}
-              className={`flex-1 sm:flex-none justify-center px-1.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex-1 sm:flex-none justify-center px-1.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
                 subviewMode === 'problems'
                   ? 'bg-white text-blue-700 shadow-xs ring-1 ring-slate-200/80'
                   : 'text-slate-600 hover:text-slate-900'
@@ -2166,7 +2166,7 @@ export default memo(function ProblemCatalogTab({
               type="button"
               id="catalog-subview-memos-btn"
               onClick={() => setSubviewMode('memos')}
-              className={`flex-1 sm:flex-none justify-center px-1.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex-1 sm:flex-none justify-center px-1.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
                 subviewMode === 'memos'
                   ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-300'
                   : 'text-slate-600 hover:text-amber-800'
@@ -2182,7 +2182,7 @@ export default memo(function ProblemCatalogTab({
               type="button"
               data-testid="catalog-problem-intake-btn"
               onClick={onOpenProblemIntake}
-              className="px-2 sm:px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[44px] px-2 sm:px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>問題を入れる</span>
@@ -2512,7 +2512,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-filter-panel-btn"
                   onClick={() => { setIsFilterPanelOpen(!isFilterPanelOpen); setIsSortPanelOpen(false); }}
-                  className={`px-1.5 sm:px-3 min-h-[34px] sm:min-h-[36px] text-xs font-extrabold rounded-xl shadow-2xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 border ${isFilterPanelOpen ? 'bg-blue-50 text-blue-800 border-blue-300' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+                  className={`px-1.5 sm:px-3 min-h-[44px] text-xs font-extrabold rounded-xl shadow-2xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 border ${isFilterPanelOpen ? 'bg-blue-50 text-blue-800 border-blue-300' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
                 >
                   <span>絞り込み</span>
                   {activeFilterChips.length > 0 && (
@@ -2523,7 +2523,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-sort-panel-btn"
                   onClick={() => { setIsSortPanelOpen(!isSortPanelOpen); setIsFilterPanelOpen(false); }}
-                  className={`px-1.5 sm:px-3 min-h-[34px] sm:min-h-[36px] text-xs font-extrabold rounded-xl shadow-2xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 border ${isSortPanelOpen ? 'bg-blue-50 text-blue-800 border-blue-300' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+                  className={`px-1.5 sm:px-3 min-h-[44px] text-xs font-extrabold rounded-xl shadow-2xs flex items-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer active:scale-95 border ${isSortPanelOpen ? 'bg-blue-50 text-blue-800 border-blue-300' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
                 >
                   <ArrowUpDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span>並び替え</span>
@@ -2831,7 +2831,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-mastery-all-btn"
                   onClick={() => handleSelectMasteryFilter('all')}
-                  className={`py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     filterMastery === 'all'
                       ? 'bg-white text-slate-900 shadow-2xs font-extrabold border border-slate-200'
                       : 'text-slate-600 hover:text-slate-900'
@@ -2845,7 +2845,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-mastery-unattempted-btn"
                   onClick={() => handleSelectMasteryFilter('unattempted')}
-                  className={`py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     filterMastery === 'unattempted'
                       ? 'bg-slate-200 text-slate-800 ring-1 ring-slate-400 font-extrabold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -2861,7 +2861,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-mastery-failed-btn"
                   onClick={() => handleSelectMasteryFilter('failed')}
-                  className={`py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     filterMastery === 'failed'
                       ? 'bg-rose-100 text-rose-800 ring-1 ring-rose-300 font-extrabold'
                       : 'text-rose-700 hover:text-rose-900'
@@ -2877,7 +2877,7 @@ export default memo(function ProblemCatalogTab({
                   type="button"
                   id="catalog-mastery-mastered-btn"
                   onClick={() => handleSelectMasteryFilter('mastered')}
-                  className={`py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-1.5 px-1 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     filterMastery === 'mastered'
                       ? 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300 font-extrabold'
                       : 'text-emerald-700 hover:text-emerald-900'

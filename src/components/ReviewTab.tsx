@@ -491,7 +491,7 @@ export default function ReviewTab({
                 巡回のおすすめ問題を解いて、解説を読んで、ミスを残す
               </p>
               <details className="mt-2" data-testid="review-exam-date-fold">
-                <summary className="cursor-pointer text-[11px] font-bold text-slate-500">補助：試験日の設定{examRemaining !== null ? `（残り${examRemaining}日）` : ''}</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-xs font-bold text-slate-500">補助：試験日の設定{examRemaining !== null ? `（残り${examRemaining}日）` : ''}</summary>
               <label className="mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-500">
                 試験日
                 <input
@@ -499,7 +499,7 @@ export default function ReviewTab({
                   value={examDate}
                   data-testid="review-exam-date"
                   onChange={(e) => { setExamDate(e.target.value); saveExamDate(e.target.value || undefined); }}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700"
+                  className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700"
                 />
                 {examRemaining !== null && (
                   <span>{examRemaining >= 0 ? `残り${examRemaining}日・期限は残りで切る` : '試験日を過ぎている'}</span>

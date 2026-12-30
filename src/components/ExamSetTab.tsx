@@ -1055,7 +1055,7 @@ export default function ExamSetTab({
       )}
       {(!isConfirmed || reservationFoldOpen) && (
       <ReservationBox
-        title="実戦演習の予約ボックス"
+        title="本番セットの予約ボックス"
         accent="rose"
         items={reservationItems}
         titleFor={(id) => problems.find((p) => p.id === id)?.title || id}

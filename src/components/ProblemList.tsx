@@ -1035,7 +1035,7 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
       if (hasUnivMatch) matchBadges.push({ label: '大学名', icon: <BookOpen className="w-2.5 h-2.5" />, color: 'text-blue-700 bg-blue-50 border-blue-200' });
       if (hasFieldMatch) matchBadges.push({ label: '分野', icon: <Tag className="w-2.5 h-2.5" />, color: 'text-indigo-700 bg-indigo-50 border-indigo-200' });
       if (hasProbMatch) matchBadges.push({ label: '問題文', icon: <FileText className="w-2.5 h-2.5" />, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' });
-      if (hasExpMatch) matchBadges.push({ label: '解説・突破口', icon: <Sparkles className="w-2.5 h-2.5" />, color: 'text-purple-700 bg-purple-50 border-purple-200' });
+      if (hasExpMatch) matchBadges.push({ label: '解説・読み始め', icon: <Sparkles className="w-2.5 h-2.5" />, color: 'text-purple-700 bg-purple-50 border-purple-200' });
       if (hasMemoMatch) matchBadges.push({ label: '気づきメモ', icon: <Lightbulb className="w-2.5 h-2.5" />, color: 'text-amber-700 bg-amber-50 border-amber-200' });
       if (hasChatMatch) matchBadges.push({ label: 'AI対話', icon: <MessageSquare className="w-2.5 h-2.5" />, color: 'text-cyan-700 bg-cyan-50 border-cyan-200' });
 
@@ -1044,7 +1044,7 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
         if (snippet) matchSnippet = { source: '問題文', text: snippet, icon: <FileText className="w-2.5 h-2.5" /> };
       } else if (hasExpMatch) {
         const snippet = extractMathSnippet(prob.breakthroughPoint || prob.analysisResult, searchTokens);
-        if (snippet) matchSnippet = { source: '解説・突破口', text: snippet, icon: <Sparkles className="w-2.5 h-2.5" /> };
+        if (snippet) matchSnippet = { source: '解説・読み始め', text: snippet, icon: <Sparkles className="w-2.5 h-2.5" /> };
       } else if (hasMemoMatch) {
         const snippet = extractMathSnippet(prob.insightMemo, searchTokens);
         if (snippet) matchSnippet = { source: '気づきメモ', text: snippet, icon: <Lightbulb className="w-2.5 h-2.5" /> };
@@ -1743,7 +1743,7 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
             <button
               type="button"
               onClick={handleResetAllFilters}
-              className="text-[10px] px-2 py-1 text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold shrink-0 flex items-center gap-1 transition-colors cursor-pointer"
+              className="min-h-[44px] text-xs px-3 py-1 text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold shrink-0 flex items-center gap-1 transition-colors cursor-pointer"
               title="すべての絞り込み条件をクリア"
             >
               <X className="w-3 h-3" />
@@ -1761,7 +1761,7 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
                 key={scope}
                 type="button"
                 onClick={() => handleScopeChange(scope)}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-colors shrink-0 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-0.5 rounded-lg text-xs font-bold transition-colors shrink-0 cursor-pointer ${
                   searchScope === scope
                     ? 'bg-slate-700 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1769,7 +1769,7 @@ const indexedProblemCache = new Map<string, CachedIndexedProblemEntry>();
               >
                 {scope === 'all' && '全対象'}
                 {scope === 'problem' && '問題文'}
-                {scope === 'explanation' && '解説・突破口'}
+                {scope === 'explanation' && '解説・読み始め'}
                 {scope === 'memo' && '気づきメモ'}
               </button>
             ))}

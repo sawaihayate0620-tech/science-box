@@ -179,7 +179,7 @@ export default function HomeTab({
           type="button"
           data-testid="home-problem-list-btn"
           onClick={() => onNavigate('materials')}
-          className="w-full mt-4 justify-center flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer active:scale-95 transition-all"
+          className="w-full mt-4 min-h-[44px] justify-center flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer active:scale-95 transition-all"
         >
           問題一覧を開く
           <ChevronRight className="w-4 h-4" />
@@ -192,7 +192,7 @@ export default function HomeTab({
                 type="button"
                 data-testid={`home-subject-${subject}`}
                 onClick={() => onOpenSubject(subject)}
-                className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 px-3 py-2.5 text-sm font-extrabold text-slate-800 cursor-pointer active:scale-95 transition-all"
+                className="min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 px-3 py-2.5 text-sm font-extrabold text-slate-800 cursor-pointer active:scale-95 transition-all"
               >
                 {subject}
                 <span className="block text-[11px] font-bold text-slate-500">{subjectCounts[subject]}問</span>
