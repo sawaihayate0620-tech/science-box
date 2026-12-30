@@ -187,12 +187,12 @@ export function saveMemoExerciseTimerState(state: MemoExerciseTimerState): void 
 // Field Frequency Weights Storage (Mode B)
 // ==========================================
 export const HOKUDAI_CATEGORY_WEIGHT_DEFAULTS: Record<number, number> = {
-  1: 3.5, // 微分・積分・極限
-  2: 3.0, // 確率・場合の数
-  3: 2.5, // ベクトル・空間図形
-  4: 2.5, // 複素数平面
-  5: 2.2, // 数列
-  6: 1.8, // 図形と方程式・軌跡・領域
+  1: 3.5, // 化学・反応と計算
+  2: 3.0, // 生物・図と用語
+  3: 2.5, // 物理・法則と図
+  4: 2.5, // 地学・図表と用語
+  5: 2.2, // 実験・考察
+  6: 1.8, // 図表・グラフ
   7: 1.4, // その他の融合問題
   8: 1.0, // その他
 };

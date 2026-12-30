@@ -17,7 +17,7 @@ export function parseProblemFields(fieldVal?: string | null): string[] {
     }
   }
   // Try comma splitting (Japanese comma 、/，, half-width comma ,, or newline)
-  // CRITICAL: NEVER split on '・' (nakaguro) or '/' - tags like '最大・最小', '軌跡・領域', '極限・微積分' must be preserved as single tags
+  // CRITICAL: NEVER split on '・' (nakaguro) or '/' - tags like '化学・反応と計算', '生物・図と用語' must be preserved as single tags
   const splitted = trimmed.split(/[,，、\r\n]+/)
     .map(t => t.trim())
     .filter(t => t.length > 0);

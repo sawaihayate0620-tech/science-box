@@ -429,7 +429,7 @@ function computeEffectiveBreakthroughPoint(problem: Partial<MathProblem>): strin
     return problem.breakthroughPoint.trim();
   }
 
-  return '【突破口・思考の初手】問題文の条件や対称性に着目し、公式や漸化式、余事象・包除原理などの解法アプローチを素早く選択すること。';
+  return '【突破口・思考の初手】問題文の条件や図表に着目し、反応式・物質量、対照実験、保存量、図表の読み順などの解法アプローチを素早く選択すること。';
 }
 
 /**
@@ -439,7 +439,7 @@ function computeEffectiveBreakthroughPoint(problem: Partial<MathProblem>): strin
  * 3. Default fallback
  */
 export function extractEffectiveBreakthroughPoint(problem: Partial<MathProblem> | null | undefined): string {
-  if (!problem) return '【突破口】問題の条件や対称性に着目し、解法アプローチを選択する。';
+  if (!problem) return '【突破口】問題の条件や図表に着目し、解法アプローチを選択する。';
   return cachedExtraction(breakthroughCache, problem, computeEffectiveBreakthroughPoint);
 }
 
@@ -490,7 +490,7 @@ function computeEffectiveStrategyAndBreakthrough(problem: Partial<MathProblem>):
     }
   }
 
-  return '【初手の一歩・着眼点】問題文の条件や対称性に着目し、文字の固定・場合分け・余事象などの最適解法アプローチを素早く選択する。';
+  return '【初手の一歩・着眼点】問題文の条件や図表に着目し、物質量への換算・対照の切り分け・保存量の選択などの最適解法アプローチを素早く選択する。';
 }
 
 /**

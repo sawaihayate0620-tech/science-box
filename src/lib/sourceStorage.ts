@@ -1,6 +1,6 @@
 import { MathProblem } from '../types';
 
-export const SOURCES_STORAGE_KEY = 'science_math_sources';
+export const SOURCES_STORAGE_KEY = 'science_sources';
 
 export const DEFAULT_POPULAR_SOURCES: string[] = [
   '東京大学',

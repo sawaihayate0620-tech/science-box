@@ -43,7 +43,7 @@ export function problemFingerprint(p: MathProblem): ProblemFingerprint {
   };
 }
 
-/** 候補の2行目に出す識別表示（例: 北大・確率 ／ サイコロを3回投げ… ／ #a3f9） */
+/** 候補の2行目に出す識別表示（例: 北大・化学 ／ 滴定で物質量を… ／ #a3f9） */
 export function problemFingerprintLabel(p: MathProblem): string {
   const fp = problemFingerprint(p);
   const head = [fp.university, fp.field].filter(Boolean).join('・');

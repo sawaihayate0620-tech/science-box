@@ -205,59 +205,24 @@ export function pickReservedProblemIdForSwap(
 }
 
 // =========================================================================
-// Hokkaido University Science Mathematics Field Classification & Weights
+// Science Field Classification & Weights
 // =========================================================================
 
-export interface MathFieldCategory {
-  priority: number; // 1 to 7 (lower is higher priority)
+export interface ScienceFieldCategory {
+  priority: number;
   label: string;
   weight: number;
   regex: RegExp;
 }
 
-export const HOKUDAI_MATH_CATEGORIES: MathFieldCategory[] = [
-  {
-    priority: 1,
-    label: '微分・積分・極限',
-    weight: 3.5,
-    regex: /微積|微分|積分|極限/i,
-  },
-  {
-    priority: 2,
-    label: '確率・場合の数',
-    weight: 3.0,
-    regex: /確率|場合の数|期待値|反復試行|順列|組合せ|組み合わせ/i,
-  },
-  {
-    priority: 3,
-    label: 'ベクトル・空間図形',
-    weight: 2.5,
-    regex: /ベクトル|空間図形|空間座標|空間ベクトル|平面ベクトル/i,
-  },
-  {
-    priority: 4,
-    label: '複素数平面',
-    weight: 2.5,
-    regex: /複素数|複素数平面/i,
-  },
-  {
-    priority: 5,
-    label: '数列',
-    weight: 2.2,
-    regex: /数列|漸化式|数学的帰納法/i,
-  },
-  {
-    priority: 6,
-    label: '図形と方程式・軌跡・領域',
-    weight: 1.8,
-    regex: /軌跡|領域|図形と方程式|円と直線|２次曲線|2次曲線/i,
-  },
-  {
-    priority: 7,
-    label: 'その他の融合問題',
-    weight: 1.4,
-    regex: /整数|整数の性質|三角関数|指数|対数|方程式|多項式|三次関数|二次関数|関数/i,
-  },
+export const HOKUDAI_SCIENCE_CATEGORIES: ScienceFieldCategory[] = [
+  { priority: 1, label: '化学・反応と計算', weight: 3.5, regex: /化学|反応式|物質量|平衡|酸塩基|酸化還元|有機|無機|滴定/i },
+  { priority: 2, label: '生物・図と用語', weight: 3.0, regex: /生物|細胞|遺伝|DNA|酵素|光合成|生態|対照実験/i },
+  { priority: 3, label: '物理・法則と図', weight: 2.5, regex: /物理|力学|電磁気|波動|熱力学|保存量|運動方程式/i },
+  { priority: 4, label: '地学・図表と用語', weight: 2.5, regex: /地学|地層|地震|火山|気象|天文|岩石|プレート/i },
+  { priority: 5, label: '実験・考察', weight: 2.2, regex: /実験|考察|対照|変数|結果から/i },
+  { priority: 6, label: '図表・グラフ', weight: 1.8, regex: /図表|グラフ|表の読み|軸|凡例/i },
+  { priority: 7, label: 'その他の融合問題', weight: 1.4, regex: /融合|総合/i },
 ];
 
 export interface CategoryWeightSettingItem {
@@ -267,34 +232,32 @@ export interface CategoryWeightSettingItem {
 }
 
 export const CATEGORY_WEIGHT_SETTING_ITEMS: CategoryWeightSettingItem[] = [
-  { priority: 1, label: '微分・積分・極限', defaultWeight: 3.5 },
-  { priority: 2, label: '確率・場合の数', defaultWeight: 3.0 },
-  { priority: 3, label: 'ベクトル・空間図形', defaultWeight: 2.5 },
-  { priority: 4, label: '複素数平面', defaultWeight: 2.5 },
-  { priority: 5, label: '数列', defaultWeight: 2.2 },
-  { priority: 6, label: '図形と方程式・軌跡・領域', defaultWeight: 1.8 },
+  { priority: 1, label: '化学・反応と計算', defaultWeight: 3.5 },
+  { priority: 2, label: '生物・図と用語', defaultWeight: 3.0 },
+  { priority: 3, label: '物理・法則と図', defaultWeight: 2.5 },
+  { priority: 4, label: '地学・図表と用語', defaultWeight: 2.5 },
+  { priority: 5, label: '実験・考察', defaultWeight: 2.2 },
+  { priority: 6, label: '図表・グラフ', defaultWeight: 1.8 },
   { priority: 7, label: 'その他の融合問題', defaultWeight: 1.4 },
   { priority: 8, label: 'その他', defaultWeight: 1.0 },
 ];
 
-/**
- * Determine if a problem belongs to Calculus / Limits (微積分系).
- */
-export function isCalculusProblem(problem: MathProblem): boolean {
+/** 化学の問題か（メモ演習で化学を1問確保する判定） */
+export function isChemistryProblem(problem: MathProblem): boolean {
   const fields = parseProblemFields(problem.field);
   const searchable = `${problem.field || ''} ${problem.title || ''} ${fields.join(' ')}`;
-  return /微積|微分|積分|極限/i.test(searchable);
+  return /化学|反応式|物質量|平衡|酸塩基|酸化還元/i.test(searchable);
 }
 
 /**
- * Classify a problem into the Hokkaido University Science Math priority category.
+ * Classify a problem into the science priority category.
  * Each problem receives a single scalar category and base weight (not cumulative across tags).
  */
 export function getProblemCategoryPriority(problem: MathProblem): { priority: number; label: string; weight: number } {
   const fields = parseProblemFields(problem.field);
   const searchable = `${problem.field || ''} ${problem.title || ''} ${fields.join(' ')}`;
 
-  for (const cat of HOKUDAI_MATH_CATEGORIES) {
+  for (const cat of HOKUDAI_SCIENCE_CATEGORIES) {
     if (cat.regex.test(searchable)) {
       return { priority: cat.priority, label: cat.label, weight: cat.weight };
     }
@@ -394,7 +357,7 @@ export function drawMemoExerciseProblems(
 
     if (cleanSelectedTags.length === 0) {
       // 1. Guarantee at least 1 calculus problem
-      const calculus = eligible.filter(isCalculusProblem);
+      const chemistry = eligible.filter(isChemistryProblem);
       if (calculus.length > 0) {
         const picked = calculus[Math.floor(Math.random() * calculus.length)];
         selected.push(picked);
@@ -454,7 +417,7 @@ export function drawMemoExerciseProblems(
       // If calculus weight is 0, do NOT force calculus.
       const calculusWeight = weightsConfig[1] ?? HOKUDAI_CATEGORY_WEIGHT_DEFAULTS[1];
       if (calculusWeight > 0) {
-        const calculus = modeBEligible.filter(isCalculusProblem);
+        const chemistry = modeBEligible.filter(isChemistryProblem);
         if (calculus.length > 0) {
           const picked = calculus[Math.floor(Math.random() * calculus.length)];
           selected.push(picked);

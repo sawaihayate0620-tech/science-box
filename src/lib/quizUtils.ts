@@ -9,10 +9,10 @@ import { problemMatchesFolder } from './folderUtils';
 import { getMasteryStatus, MasteryFilter } from './masteryUtils';
 
 export interface QuizFilterOptions {
-  tag?: string;       // 'すべて' or specific tag like '確率' (legacy single)
-  tags?: string[];    // multi-select tags, e.g. ['確率', '微積分']
+  tag?: string;       // 'すべて' or specific tag like '化学' (legacy single)
+  tags?: string[];    // multi-select tags, e.g. ['化学', '生物']
   tagMatchMode?: 'all' | 'any'; // 'all' (AND: すべて含む) | 'any' (OR: いずれか含む)
-  keyword: string;   // search keyword, e.g. '相加相乗'
+  keyword: string;   // search keyword, e.g. '物質量'
   onlyWeak: boolean; // only weak / difficult problems
   onlyFavorites?: boolean; // only favorite / bookmark problems
   masteryFilter?: MasteryFilter; // 'all' | 'unattempted' | 'failed' | 'mastered'
@@ -94,19 +94,17 @@ export const DEFAULT_QUIZ_FILTER_OPTIONS: QuizFilterOptions = {
 };
 
 export const DEFAULT_QUICK_KEYWORDS: string[] = [
-  '対称性',
-  '相加相乗',
-  '漸化式',
-  '余事象',
-  '極限',
-  '背理法',
-  '整数問題',
-  'ベクトル',
-  '京大',
-  '東大',
+  '物質量',
+  '限界試薬',
+  '対照実験',
+  '保存量',
+  '図表の読み順',
+  '単位・有効数字',
+  '適用条件',
+  '北大',
 ];
 
-const QUICK_KEYWORDS_STORAGE_KEY = 'science_math_quick_keywords';
+const QUICK_KEYWORDS_STORAGE_KEY = 'science_quick_keywords';
 
 export function loadQuickKeywords(): string[] {
   try {
