@@ -237,6 +237,7 @@ import QuizModal from './components/QuizModal';
 import ProblemFullscreenModal from './components/ProblemFullscreenModal';
 import RandomQuizConfigModal from './components/RandomQuizConfigModal';
 import InsightMemoSection from './components/InsightMemoSection';
+import SmallUnitsSection from './components/SmallUnitsSection';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
 import SelectedMistakesSection from './components/SelectedMistakesSection';
 import { useGistSync } from './hooks/useGistSync';
@@ -859,6 +860,7 @@ export default function App() {
     handleRemoveProblemFromReview,
     handleUpdateProblemDecision,
     handleUpdateProblemSimilar,
+    handleUpdateProblemSmallUnits,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
@@ -5218,6 +5220,8 @@ export default function App() {
                     explanation: activeProblem.analysisResult,
                   }}
                 />
+
+                <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
 
                 {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
                 <SelectedMistakesSection

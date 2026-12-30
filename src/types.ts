@@ -78,6 +78,21 @@ export type ProblemMarkField =
   | 'folderIds'
   | 'insightMemo';
 
+export type SmallUnitStatus = 'unseen' | 'ok' | 'vague' | 'impossible';
+
+/** 親（問題）にぶら下がる小さい単位。保存・同期は親問題の項目として既存経路に乗る。 */
+export interface SmallUnit {
+  id: string;
+  parentProblemId: string;
+  prompt: string;
+  answer: string;
+  trap: string;
+  status: SmallUnitStatus;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 export interface MathProblem {
   id: string;
   title: string;          // Default prompt excerpt or custom title
@@ -113,6 +128,7 @@ export interface MathProblem {
   insightMemoFile?: FilePayload | null;
   /** 印系・気づきメモの項目ごとの最終変更時刻（合体は項目ごとに新しい方が勝つ） */
   marksUpdatedAt?: Partial<Record<ProblemMarkField, string>>;
+  smallUnits?: SmallUnit[];
 }
 
 /** AI添削（Google AI Studio）の結果を問題ごとに切り分けたセクション */
