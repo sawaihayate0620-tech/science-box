@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 47 subject solving entrances', () => {
-  it('版番号は50', () => expect(APP_VERSION).toBe(54));
+  it('版番号は50', () => expect(APP_VERSION).toBe(55));
 
   it('四科目とも問題の図への入口があり、ボタンは44px以上', () => {
     const flow = source('src/components/SubjectSolvingFlow.tsx');

@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('v36 ホームと版番号', () => {
-  it('版番号は50', () => expect(APP_VERSION).toBe(54));
+  it('版番号は50', () => expect(APP_VERSION).toBe(55));
 
   it('起動直後の最前面にホームの入口と版番号を出す', () => {
     const catalog = source('src/components/ProblemCatalogTab.tsx');
