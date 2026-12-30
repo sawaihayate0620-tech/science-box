@@ -3,13 +3,13 @@ import type { AppTab } from '../lib/tabOrder';
 
 /** ノート前面（理科の形）。 */
 const FRONT_OPTIONS: { id: AppTab; label: string }[] = [
-  { id: 'crossNotes', label: '型メモ' },
-  { id: 'myRules', label: 'マイルール' },
-  { id: 'metaRules', label: '読み方の型' },
-  { id: 'principles', label: '用語・図の型' },
-  { id: 'solutionDict', label: '手順メモ' },
-  { id: 'museNote', label: 'Muse' },
   { id: 'memoExercise', label: '理科演習' },
+  { id: 'crossNotes', label: '補助：型メモ' },
+  { id: 'myRules', label: '補助：マイルール' },
+  { id: 'metaRules', label: '補助：読み方の型' },
+  { id: 'principles', label: '補助：用語・図の型' },
+  { id: 'solutionDict', label: '補助：手順メモ' },
+  { id: 'museNote', label: 'Muse' },
 ];
 
 /**
@@ -44,6 +44,9 @@ export default function NotesHubSwitcher({ current, onSelect }: { current: AppTa
   );
   return (
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-5 pt-3" data-testid="notes-hub-switcher">
+      <p className="mb-1.5 text-[11px] font-bold text-slate-500" data-testid="notes-hub-guide">
+        まず理科演習で問題を解き、解説と比べてミスを残す。型メモ・読み方の型・手順メモは補助。
+      </p>
       <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs" role="tablist" aria-label="ノート内の切り替え">
         <span className="shrink-0 px-2 py-2 text-sm font-black text-slate-800">ノート</span>
         {FRONT_OPTIONS.map(btn)}

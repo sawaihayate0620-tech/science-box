@@ -392,7 +392,7 @@ export function CrossNoteEditor({
                     <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono font-black">
                       2
                     </span>
-                    <span>💎 初手・鉄則（まず〜せよ）</span>
+                    <span>💎 読み始め・手順（まず〜せよ）</span>
                   </label>
                   <span className="text-[10px] text-blue-800 font-bold bg-blue-100/60 px-1.5 py-0.2 rounded">
                     真っ先に取るべき最善アクション
@@ -457,18 +457,18 @@ export function CrossNoteEditor({
                     const next = composeIfThenMarkdown({ ...slots, pitfall: e.target.value });
                     updateNote({ content: next });
                   }}
-                  placeholder="【例】2文字を同時に動かして計算爆発させる / 文字で割る前の0チェックを忘れる"
+                  placeholder="【例】対照との差を見ずに結論を言う / 単位と有効数字を落とす"
                   className="w-full p-2.5 bg-white border border-rose-200/90 rounded-lg text-xs font-sans text-slate-850 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all leading-relaxed resize-y"
                 />
                 {/* Quick Chips for Pitfall */}
                 <div className="flex flex-wrap items-center gap-1 pt-0.5">
                   <span className="text-[10px] font-extrabold text-rose-900/80">注意点:</span>
                   {[
-                    '文字で割る前の0チェックを忘れるな',
-                    '文字消去時に変域の引継ぎを忘れるな',
-                    '2変数を同時に動かして計算爆発させるな',
-                    '十分性の確認（逆の確認）を怠るな',
-                    '等号成立条件の確認を見落とすな',
+                    '反応条件と生成物を落とすな',
+                    '対照との差を見ずに結論を言うな',
+                    '図を描かずに力と向きを決めるな',
+                    '軸・単位・凡例を読まずに図表へ入るな',
+                    '単位と有効数字の検算を落とすな',
                   ].map((chip) => (
                     <button
                       key={chip}

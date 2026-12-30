@@ -201,7 +201,7 @@ export default function NextActionDialog({
               復習ボックスに入れる
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              「今日の復習」の自分の復習リストに入ります。理由は書かなくても大丈夫です（書けば、それがリストの見出しになります）。
+              「今日のおすすめ」の自分の復習リストに入ります。理由は書かなくても大丈夫です（書けば、それがリストの見出しになります）。
             </p>
             {inReviewBox ? (
               <div className="flex items-center gap-2 flex-wrap">

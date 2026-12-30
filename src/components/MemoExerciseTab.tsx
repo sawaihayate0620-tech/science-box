@@ -905,7 +905,7 @@ export default function MemoExerciseTab({
     if (success) {
       setCopiedProblemsFeedback(true);
       setTimeout(() => setCopiedProblemsFeedback(false), 3000);
-      setActionFeedback('5問の問題文全文と思考の突破口をMarkdown形式でコピーしました！');
+      setActionFeedback('5問の問題文全文と読み始めをMarkdown形式でコピーしました！');
     } else {
       setActionFeedback('クリップボードへのコピーに失敗しました。');
     }
@@ -933,7 +933,7 @@ export default function MemoExerciseTab({
     setReservationFoldOpen(false);
     setFilterFoldOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setActionFeedback('5問の演習セットを確定しました！タイマーを開始して初手・突破口を考えましょう。');
+    setActionFeedback('5問の演習セットを確定しました！タイマーを開始して読み始めと手順を考えましょう。');
   }, [selectedProblemIds]);
 
   // Unlock / Edit set again
@@ -1155,7 +1155,7 @@ export default function MemoExerciseTab({
           {/* Title & count on one line; description removed (v366) */}
           <div className="flex items-center gap-2 min-w-0">
             <span className="bg-white/90 rounded-xl p-1 shrink-0"><PixelIcon name="memoExercise" size={24} /></span>
-            <h2 className="text-base font-black tracking-tight truncate">15・20分メモ演習</h2>
+            <h2 className="text-base font-black tracking-tight truncate">設計図演習（15・20分）</h2>
             <span className="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white/25 text-amber-100 border border-white/20 shrink-0">
               {isConfirmed ? '演習中（確定済み）' : '5問選定中'}
             </span>
@@ -1309,7 +1309,7 @@ export default function MemoExerciseTab({
       )}
       {(!isConfirmed || reservationFoldOpen) && (
       <ReservationBox
-        title="メモ演習の予約ボックス"
+        title="設計図演習の予約ボックス"
         accent="sky"
         items={reservationItems}
         titleFor={(id) => problems.find((p) => p.id === id)?.title || id}
@@ -1865,7 +1865,7 @@ export default function MemoExerciseTab({
                     ? 'bg-emerald-700 text-white ring-2 ring-emerald-300'
                     : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                 }`}
-                title="確定中の5問の問題文全文と思考の突破口をGoogle AI Studio貼り付け用Markdownとしてクリップボードにコピーします"
+                title="確定中の5問の問題文全文と読み始めをGoogle AI Studio貼り付け用Markdownとしてクリップボードにコピーします"
               >
                 {copiedProblemsFeedback ? (
                   <>
@@ -1875,7 +1875,7 @@ export default function MemoExerciseTab({
                 ) : (
                   <>
                     <Copy className="w-4 h-4" />
-                    <span>5問の問題文・突破口をコピー</span>
+                    <span>5問の問題文・読み始めをコピー</span>
                   </>
                 )}
               </button>
@@ -2215,7 +2215,7 @@ export default function MemoExerciseTab({
                       ? 'bg-emerald-700 text-white ring-2 ring-emerald-300'
                       : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                   }`}
-                  title="確定中の5問の問題文全文と思考の突破口をGoogle AI Studio貼り付け用Markdownとしてコピーします"
+                  title="確定中の5問の問題文全文と読み始めをGoogle AI Studio貼り付け用Markdownとしてコピーします"
                 >
                   {copiedProblemsFeedback ? (
                     <>
@@ -2225,7 +2225,7 @@ export default function MemoExerciseTab({
                   ) : (
                     <>
                       <Copy className="w-4 h-4" />
-                      <span>5問の問題文・突破口をコピー</span>
+                      <span>5問の問題文・読み始めをコピー</span>
                     </>
                   )}
                 </button>
@@ -2502,7 +2502,7 @@ export default function MemoExerciseTab({
                         data-problem-id={problem.id}
                         onClick={() => onNextAction(problem.id)}
                         className="px-3 py-2 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 border border-indigo-600 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
-                        title="この問題を次にどうするか決める（メモ演習・実戦演習の予約ボックス／復習ボックス／ミス記録／そのまま）"
+                        title="この問題を次にどうするか決める（設計図演習・本番セットの予約ボックス／復習ボックス／ミス記録／そのまま）"
                       >
                         <ListPlus className="w-3.5 h-3.5" />
                         <span><NextActionLabel problemId={problem.id} /></span>
@@ -2851,7 +2851,7 @@ export default function MemoExerciseTab({
                       <strong>System Instructions に登録:</strong> 上のボタンでコピーし、AI Studio の「System Instructions」欄に貼り付けます（一度設定すれば毎回再入力不要です）。
                     </li>
                     <li>
-                      <strong>問題データを送信:</strong> 演習画面で確定した「5問の問題文・突破口をコピー」ボタンを押し、チャット入力欄に貼り付けます。
+                      <strong>問題データを送信:</strong> 演習画面で確定した「5問の問題文・読み始めをコピー」ボタンを押し、チャット入力欄に貼り付けます。
                     </li>
                     <li>
                       <strong>手書きメモ写真を添付:</strong> 15〜20分で書いた5問分のメモ写真（1枚に複数問または個別写真）を添付して送信します。

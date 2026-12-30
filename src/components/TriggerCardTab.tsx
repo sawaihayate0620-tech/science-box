@@ -433,7 +433,7 @@ export default memo(function TriggerCardTab({
         return;
       }
       if (!finalAction) {
-        setFormError('「取るべき初手・鉄則（ウラ面）」を入力してください');
+        setFormError('「読み始め・手順（ウラ面）」を入力してください');
         return;
       }
     }
@@ -470,7 +470,7 @@ export default memo(function TriggerCardTab({
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
           <PixelIcon name="triggerCards" size={24} tile />
-          <h2 className="text-base font-black text-slate-900 tracking-tight truncate">初手トリガー単語帳</h2>
+          <h2 className="text-base font-black text-slate-900 tracking-tight truncate">合図と読み始め</h2>
           <span className="text-xs font-bold text-slate-500 shrink-0">
             全{cards.length}枚 ・ 習得済み{totalMasteredCount}枚（{masteredPercentage}%）
           </span>
@@ -663,7 +663,7 @@ export default memo(function TriggerCardTab({
                       </span>
                     ))}
                     <span className="text-[11px] font-bold text-slate-500 ml-1">
-                      {isFlipped ? '💎 【ウラ面: 初手・鉄則】' : '🎯 【オモテ面: 条件サイン】'}
+                      {isFlipped ? '💎 【ウラ面: 読み始め・手順】' : '🎯 【オモテ面: 合図】'}
                     </span>
                   </div>
 
@@ -693,7 +693,7 @@ export default memo(function TriggerCardTab({
                         <RenderMarkdown text={currentCard.trigger} />
                       </div>
                       <p className="text-xs text-slate-500 font-bold tracking-wider">
-                        👆 タップまたは Spaceキーで初手・鉄則を表示
+                        👆 タップまたは Spaceキーで読み始め・手順を表示
                       </p>
                     </div>
                   ) : (
@@ -704,7 +704,7 @@ export default memo(function TriggerCardTab({
                         <div>
                           <span className="inline-flex items-center gap-1.5 bg-blue-600 text-white font-black text-xs uppercase tracking-wider px-2 py-1 rounded-md">
                             <Lightbulb className="w-4 h-4 shrink-0" />
-                            <span>💎 取るべき初手・鉄則（Action）</span>
+                            <span>💎 読み始め・手順</span>
                           </span>
                         </div>
                         <div className="text-sm sm:text-base font-extrabold text-blue-950 leading-relaxed break-words whitespace-normal font-sans">
@@ -806,7 +806,7 @@ export default memo(function TriggerCardTab({
             <div className="flex-1 min-w-[240px]">
               <SearchInputBar
                 value={appliedSearchQuery}
-                placeholder="サイン、初手、落とし穴、分野タグで検索 (Enterで確定)..."
+                placeholder="合図、読み始め、落とし穴、分野タグで検索 (Enterで確定)..."
                 size="sm"
                 onSearch={handleExecuteSearch}
                 onClear={handleClearSearch}
@@ -921,7 +921,7 @@ export default memo(function TriggerCardTab({
                       <div>
                         <span className="inline-flex items-center gap-1 bg-blue-600 text-white text-[11px] font-black px-2 py-1 rounded-md">
                           <Lightbulb className="w-3.5 h-3.5" />
-                          <span>💎 【取るべき初手・鉄則】</span>
+                          <span>💎 【読み始め・手順】</span>
                         </span>
                       </div>
                       <div className="text-xs sm:text-sm font-extrabold text-blue-950 leading-relaxed break-words whitespace-normal font-sans">
@@ -975,7 +975,7 @@ export default memo(function TriggerCardTab({
                     {editingCard ? 'トリガーカードの編集' : '新規トリガーカード作成'}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    問題文のサイン（If）と初手鉄則（Then）を登録
+                    問題文の合図と、読み始め・手順を登録
                   </p>
                 </div>
               </div>
@@ -1269,7 +1269,7 @@ export default memo(function TriggerCardTab({
                           <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[10px] font-mono font-black">
                             2
                           </span>
-                          <span>💎 初手・鉄則（まず〜せよ）</span>
+                          <span>💎 読み始め・手順（まず〜せよ）</span>
                           <span className="text-rose-500 text-[10px]">*必須</span>
                         </label>
                         <span className="text-[10px] text-blue-800 font-bold bg-blue-100/60 px-1.5 py-0.2 rounded">
@@ -1327,7 +1327,7 @@ export default memo(function TriggerCardTab({
                       <textarea
                         value={formTrap}
                         onChange={(e) => setFormTrap(e.target.value)}
-                        placeholder="例: 2変数を同時に動かして混沌に陥る。等号成立条件の確認を怠る。"
+                        placeholder="例: 対照との差を見ずに結論を言う。単位と有効数字を落とす。"
                         rows={2}
                         className="w-full bg-white border border-rose-200 rounded-xl p-2.5 text-xs text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400 transition-all font-sans leading-relaxed"
                       />
@@ -1335,11 +1335,11 @@ export default memo(function TriggerCardTab({
                       <div className="flex items-center gap-1 flex-wrap pt-0.5">
                         <span className="text-[10px] text-rose-900 font-extrabold">注意点:</span>
                         {[
-                          '文字で割る前の0チェックを忘れるな',
-                          '文字消去時に変域の引継ぎを忘れるな',
-                          '2変数を同時に動かして計算爆発させるな',
-                          '十分性の確認（逆の確認）を怠るな',
-                          '等号成立条件の確認を見落とすな',
+                          '反応条件と生成物を落とすな',
+                          '対照との差を見ずに結論を言うな',
+                          '図を描かずに力と向きを決めるな',
+                          '軸・単位・凡例を読まずに図表へ入るな',
+                          '単位と有効数字の検算を落とすな',
                         ].map((chip, cIdx) => (
                           <button
                             key={cIdx}
@@ -1394,10 +1394,10 @@ export default memo(function TriggerCardTab({
                       <div className="space-y-1 bg-blue-50/60 p-3 rounded-lg border border-blue-100">
                         <div className="flex items-center gap-1 text-[11px] font-black text-blue-900">
                           <Lightbulb className="w-3.5 h-3.5 text-blue-600" />
-                          <span>💎 【ウラ面: 取るべき初手・鉄則】</span>
+                          <span>💎 【ウラ面: 読み始め・手順】</span>
                         </div>
                         <div className="text-xs sm:text-sm font-bold text-blue-950 leading-relaxed">
-                          {formAction ? <RenderMarkdown text={formAction} /> : <span className="text-blue-300 italic">（初手・鉄則を入力するとここに表示されます）</span>}
+                          {formAction ? <RenderMarkdown text={formAction} /> : <span className="text-blue-300 italic">（読み始め・手順を入力するとここに表示されます）</span>}
                         </div>
                       </div>
 

@@ -358,7 +358,7 @@ export default function ExamSetTab({
     return () => clearTimeout(t);
   }, [actionFeedback]);
 
-  // ---- Lottery mode & shared category weights (メモ演習と共通の設定) ----
+  // ---- Lottery mode & shared category weights (設計図演習と共通の設定) ----
   const [lotteryMode, setLotteryMode] = useState<MemoExerciseLotteryMode>(() => loadMemoExerciseLotteryMode());
   useEffect(() => {
     saveMemoExerciseLotteryMode(lotteryMode);
@@ -410,7 +410,7 @@ export default function ExamSetTab({
   }, []);
   const handleResetWeightsToDefault = useCallback(() => {
     setCategoryWeights({ ...defaultCategoryWeights });
-    setActionFeedback('出題頻度の重みを保存された初期値に戻しました（メモ演習と共通の設定です）。');
+    setActionFeedback('出題頻度の重みを保存された初期値に戻しました（設計図演習と共通の設定です）。');
   }, [defaultCategoryWeights]);
   const handleSaveCurrentAsDefault = useCallback(() => {
     setDefaultCategoryWeights({ ...categoryWeights });
@@ -1318,14 +1318,14 @@ export default function ExamSetTab({
             </span>
           )}
 
-          {/* Lottery Mode Switcher (メモ演習と共通)。確定後も常時表示（v311） */}
+          {/* Lottery Mode Switcher (設計図演習と共通)。確定後も常時表示（v311） */}
           <>
           <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs">
             <button
               type="button"
               onClick={() => handleSelectLotteryMode('frequency')}
               className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${lotteryMode === 'frequency' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'}`}
-              title="理科4科目の配分を反映して重点配分します（メモ演習と共通設定）"
+              title="理科4科目の配分を反映して重点配分します（設計図演習と共通設定）"
             >
               <span>B: 出題頻度反映型</span>
               <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-black ${lotteryMode === 'frequency' ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'}`}>
@@ -1354,10 +1354,10 @@ export default function ExamSetTab({
                     ? 'bg-amber-50 border-amber-300 text-amber-800 font-bold'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
-            title="モードB（配分反映型）の8分野の重み設定（メモ演習と共通・理科比率）"
+            title="モードB（配分反映型）の8分野の重み設定（設計図演習と共通・理科比率）"
           >
             <Settings className="w-3.5 h-3.5" />
-            <span>出題頻度の重み設定（メモ演習と共通）</span>
+            <span>出題頻度の重み設定（設計図演習と共通）</span>
           </button>
 
           <span className="text-[11px] font-bold text-slate-500">候補: {candidateProblems.length}問</span>
@@ -1420,7 +1420,7 @@ export default function ExamSetTab({
         </div>
       </div>
 
-      {/* Category Frequency Weights Configuration Panel (Mode B, メモ演習と共通設定) */}
+      {/* Category Frequency Weights Configuration Panel (Mode B, 設計図演習と共通設定) */}
       {isWeightsSettingsOpen && (
         <div className="bg-white rounded-2xl border-2 border-amber-300/80 p-4 sm:p-5 shadow-sm space-y-4 animate-fadeIn">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-amber-100 pb-3">
@@ -1456,8 +1456,8 @@ export default function ExamSetTab({
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
                 {weightsTab === 'current'
-                  ? '現在の演習（モードB）の抽選に使用する各分野の出題比率です。0にした分野は抽選から完全に除外されます。この設定はメモ演習と共通です（どちらで変えても両方に反映されます）。'
-                  : '「初期値に戻す」を実行したときに適用される基準の重みを設定できます。変更した初期値は自動保存されます。この設定はメモ演習と共通です。'}
+                  ? '現在の演習（モードB）の抽選に使用する各分野の出題比率です。0にした分野は抽選から完全に除外されます。この設定は設計図演習と共通です（どちらで変えても両方に反映されます）。'
+                  : '「初期値に戻す」を実行したときに適用される基準の重みを設定できます。変更した初期値は自動保存されます。この設定は設計図演習と共通です。'}
               </p>
             </div>
             <div className="flex items-center gap-2 min-w-0 max-w-full flex-wrap">
@@ -1553,7 +1553,7 @@ export default function ExamSetTab({
           </div>
 
           <p className="text-[11px] text-slate-500 font-medium pt-2 border-t border-slate-100">
-            ※ この重みは「B: 出題頻度反映型」のみに適用され、「A: 分野網羅型」には影響しません。設定は自動保存され、メモ演習と共通です。
+            ※ この重みは「B: 出題頻度反映型」のみに適用され、「A: 分野網羅型」には影響しません。設定は自動保存され、設計図演習と共通です。
           </p>
         </div>
       )}
@@ -1792,7 +1792,7 @@ export default function ExamSetTab({
                         data-problem-id={problem.id}
                         onClick={() => onNextAction(problem.id)}
                         className="px-3 py-2 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 border border-indigo-600 text-white text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
-                        title="この問題を次にどうするか決める（メモ演習・実戦演習の予約ボックス／復習ボックス／ミス記録／そのまま）"
+                        title="この問題を次にどうするか決める（設計図演習・本番セットの予約ボックス／復習ボックス／ミス記録／そのまま）"
                       >
                         <ListPlus className="w-3.5 h-3.5" />
                         <span><NextActionLabel problemId={problem.id} /></span>
@@ -1911,7 +1911,7 @@ export default function ExamSetTab({
                     copyWithFeedback(
                       'exam-memo-data',
                       `【メモ評価のお願い】本番セット演習（5問・120分）のメモ評価をお願いします。System Instruction「① メモ評価」に従い、答案を見る前のブラインド評価をしてください。\n\n${formatExamMemoProblemsForAiStudio(selectedProblems)}`,
-                      'メモ評価用データ（5問分の問題文＋突破口）をコピーしました。AI Studioのチャットに貼り、5問分のメモ写真を添付してください。'
+                      '設計図評価用データ（5問分の問題文＋読み始め）をコピーしました。AI Studioのチャットに貼り、5問分のメモ写真を添付してください。'
                     )
                   }
                   className="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"

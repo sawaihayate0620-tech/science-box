@@ -307,10 +307,10 @@ export default function RandomQuizConfigModal({
             </div>
             <div>
               <h3 className="font-extrabold text-white text-sm sm:text-base tracking-tight flex items-center gap-1.5">
-                <span>🎲 ランダム初手クイズ 出題設定</span>
+                <span>🎲 ランダム読み始めクイズ 出題設定</span>
               </h3>
               <p className="text-[11px] text-blue-100/90 font-sans">
-                特定の分野やフォルダ、キーワードに絞って10秒初手想起を特訓
+                特定の分野やフォルダ、キーワードに絞って10秒で読み始めを思い出す練習
               </p>
             </div>
           </div>
@@ -883,7 +883,7 @@ export default function RandomQuizConfigModal({
                     </span>
                   </span>
                   <span className="text-[10.5px] text-slate-500 block">
-                    「10秒」瞬発想起や「3分」じっくり初手・概略計算トレーニングなど目的に応じて選択
+                    「10秒」で読み始めを思い出す練習や「3分」じっくり手順・概略計算の練習など目的に応じて選択
                   </span>
                 </div>
               </div>

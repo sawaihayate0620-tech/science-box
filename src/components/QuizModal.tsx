@@ -371,8 +371,8 @@ export default function QuizModal({
               </div>
               <p className="text-[11px] text-slate-500 truncate">
                 {timerDuration >= 180
-                  ? '素材の図・条件から「読み始め・手順の筋道・概略計算」を3分でじっくり組み立てよ'
-                  : '素材の図・条件から「読み始め（最初に見る所）」を素早く想起せよ'}
+                  ? '問題の図・条件から「読み始め・手順の筋道・概略計算」を3分でじっくり組み立てよ'
+                  : '問題の図・条件から「読み始め（最初に見る所）」を素早く想起せよ'}
               </p>
             </div>
           </div>
@@ -769,7 +769,7 @@ export default function QuizModal({
               </div>
             ) : (
               <div className="p-3 bg-white/80 rounded-xl border border-blue-100 text-slate-600 text-xs text-center">
-                <p>素材の図・条件から、最初に見る所を想起してください。</p>
+                <p>問題の図・条件から、最初に見る所を想起してください。</p>
               </div>
             )}
           </div>
@@ -858,7 +858,7 @@ export default function QuizModal({
                     isSaved={!!memoText}
                     theme="amber"
                     title="📝 この問題の気づきメモ（問題解説に自動保存）"
-                    placeholder="【読み始めの反省・着眼点】なぜ読み始めが見えなかったか、次に見るべき合図や反省点をメモ..."
+                    placeholder="【読み始めの反省】なぜ読み始めが見えなかったか、次に見るべき合図や反省点をメモ..."
                     problemInfo={scratchpadProblemInfo}
                   />
                 </div>
@@ -954,7 +954,7 @@ export default function QuizModal({
                   isSaved={!!memoText}
                   theme="amber"
                   title="📝 この問題の気づきメモ（問題解説に自動保存）"
-                  placeholder="【読み始めの反省・着眼点】なぜ読み始めが見えなかったか、次に見るべき合図や反省点をメモ..."
+                  placeholder="【読み始めの反省】なぜ読み始めが見えなかったか、次に見るべき合図や反省点をメモ..."
                   problemInfo={scratchpadProblemInfo}
                 />
 
@@ -979,10 +979,10 @@ export default function QuizModal({
                 data-testid="quiz-single-exercise-btn"
                 onClick={() => void handleGoToSingleExercise()}
                 className="px-3.5 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-xs rounded-xl border border-violet-200 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
-                title="この問題で単問演習を始める（答案まで・20分、タイマーは自動では始まりません）"
+                title="この問題で1問演習を始める（答案まで・20分、タイマーは自動では始まりません）"
               >
                 <Timer className="w-3.5 h-3.5" />
-                <span>単問演習</span>
+                <span>1問演習</span>
               </button>
             )}
 

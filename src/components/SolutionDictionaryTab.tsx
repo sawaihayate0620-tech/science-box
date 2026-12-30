@@ -636,7 +636,7 @@ export default memo(function SolutionDictionaryTab({
   const handleDeleteActiveTheme = async () => {
     if (!activeTheme) return;
     const title = activeTheme.title || activeTheme.themeTitle || 'この解法';
-    if (!await confirmDialog({ message: `「${title}」を解法辞典から削除してもよろしいですか？`, confirmText: '削除する', danger: true })) return;
+    if (!await confirmDialog({ message: `「${title}」を手順メモから削除してもよろしいですか？`, confirmText: '削除する', danger: true })) return;
 
     if (onDeleteTheme) {
       onDeleteTheme(activeTheme.id);
@@ -1392,7 +1392,7 @@ export default memo(function SolutionDictionaryTab({
                           <RenderMarkdown text={activeTheme.content} />
                         ) : (
                           <div className="p-4 bg-slate-50 rounded-xl text-slate-500 italic text-xs">
-                            本文が入力されていません。「✏️ 編集する」から解法定石の手順やアルゴリズムを記録してください。
+                            本文が入力されていません。「✏️ 編集する」から手順と、法則・反応・対照が使える条件を記録してください。
                           </div>
                         )}
                       </div>
@@ -1818,7 +1818,7 @@ export default memo(function SolutionDictionaryTab({
                 <BookOpen className="w-12 h-12 text-slate-300" />
                 <h3 className="text-sm font-bold text-slate-800">解法が選択されていません</h3>
                 <p className="text-xs text-slate-500 max-w-sm">
-                  右下の一覧ボタンから解法を選択するか、新規作成ボタンを押して新しい典型解法パターンを登録してください。
+                  右下の一覧ボタンから手順を選択するか、新規作成ボタンを押して新しい手順を登録してください。
                 </p>
                 <button
                   type="button"
@@ -1977,7 +1977,7 @@ export default memo(function SolutionDictionaryTab({
                 {migratingTheme.title || migratingTheme.themeTitle || '無題の解法'}
               </div>
               <p className="text-xs text-slate-500">
-                この典型解法を「マイ経験則ノート」に移行します。移行方法を選択してください：
+                この手順を「型メモ」に移行します。移行方法を選択してください：
               </p>
             </div>
 
@@ -1994,10 +1994,10 @@ export default memo(function SolutionDictionaryTab({
                 <div>
                   <div className="text-xs font-black text-amber-950 flex items-center gap-1.5">
                     <span>🚚 経験則ノートへ移動（推奨）</span>
-                    <span className="text-[10px] bg-amber-200 text-amber-900 px-1.5 py-0.2 rounded font-bold">解法辞典から削除</span>
+                    <span className="text-[10px] bg-amber-200 text-amber-900 px-1.5 py-0.2 rounded font-bold">手順メモから削除</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    解法辞典から削除し、経験則ノートへ移行して開きます（使い分けを綺麗に保ちます）。
+                    手順メモから削除し、型メモへ移行して開きます（使い分けを綺麗に保ちます）。
                   </p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-amber-600 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -2018,7 +2018,7 @@ export default memo(function SolutionDictionaryTab({
                     <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-bold">両方に保持</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    現在の解法辞典にも残したまま、経験則ノートに新しいメモとしてコピーを作成します。
+                    現在の手順メモにも残したまま、型メモに新しいメモとしてコピーを作成します。
                   </p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />

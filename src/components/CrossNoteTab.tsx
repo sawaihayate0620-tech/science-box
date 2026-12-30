@@ -1795,11 +1795,11 @@ export default memo(function CrossNoteTab({
                             type="button"
                             onClick={() => setMigratingNote(activeNote)}
                             className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
-                            title="この経験則ノートを典型解法インデックス辞典へ移行（移動/複製）"
+                            title="この型メモを手順メモへ移行（移動/複製）"
                           >
                             <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-                            <span className="hidden sm:inline">⇄ 解法辞典へ移行</span>
-                            <span className="sm:hidden">解法辞典へ</span>
+                            <span className="hidden sm:inline">⇄ 手順メモへ移行</span>
+                            <span className="sm:hidden">手順メモへ</span>
                           </button>
                         )}
 
@@ -2580,7 +2580,7 @@ export default memo(function CrossNoteTab({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-indigo-700 font-black text-base">
                 <BookOpen className="w-5 h-5 text-indigo-600" />
-                <span>📖 解法辞典へ移行</span>
+                <span>📖 手順メモへ移行</span>
               </div>
               <button
                 type="button"
@@ -2597,7 +2597,7 @@ export default memo(function CrossNoteTab({
                 {migratingNote.title || '無題の経験則'}
               </div>
               <p className="text-xs text-slate-500">
-                この経験則ノートを「典型解法インデックス辞典」に移行します。移行方法を選択してください：
+                この型メモを「手順メモ」に移行します。移行方法を選択してください：
               </p>
             </div>
 
@@ -2613,11 +2613,11 @@ export default memo(function CrossNoteTab({
               >
                 <div>
                   <div className="text-xs font-black text-indigo-950 flex items-center gap-1.5">
-                    <span>🚚 解法辞典へ移動（推奨）</span>
+                    <span>🚚 手順メモへ移動（推奨）</span>
                     <span className="text-[10px] bg-indigo-200 text-indigo-800 px-1.5 py-0.2 rounded font-bold">元のノートから削除</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    経験則ノートから削除し、解法辞典へ移行して開きます（使い分けを綺麗に保ちます）。
+                    型メモから削除し、手順メモへ移行して開きます（使い分けを綺麗に保ちます）。
                   </p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-indigo-600 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -2634,11 +2634,11 @@ export default memo(function CrossNoteTab({
               >
                 <div>
                   <div className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                    <span>📋 解法辞典へ複製</span>
+                    <span>📋 手順メモへ複製</span>
                     <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-bold">両方に保持</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    現在の経験則ノートも残したまま、解法辞典に新しい解法としてコピーを作成します。
+                    現在の型メモも残したまま、手順メモに新しい手順としてコピーを作成します。
                   </p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />

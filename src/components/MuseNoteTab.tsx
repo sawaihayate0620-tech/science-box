@@ -259,7 +259,7 @@ function formatDate(iso: string | null | undefined): string {
 }
 
 function kindLabel(kind: CorrectionRecord['kind']): string {
-  return kind === 'exam-set' ? '本番セット' : kind === 'single' ? '単問演習' : '15・20分メモ';
+  return kind === 'exam-set' ? '本番セット' : kind === 'single' ? '1問演習' : '設計図演習';
 }
 
 const textareaClass =
@@ -3175,7 +3175,7 @@ export const MuseNoteTab: React.FC<MuseNoteTabProps> = ({
                                   )
                                 )
                               }
-                              placeholder="根拠（例：11/24メモ演習・数え上げの漏れ）"
+                              placeholder="根拠（例：11/24設計図演習・対照の見落とし）"
                               className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[16px] sm:text-[11px] text-slate-700"
                               data-testid={`muse-patrol-rec-related-note-${r.problemId}-${rel.problemId}`}
                             />

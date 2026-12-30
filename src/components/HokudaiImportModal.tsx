@@ -1,8 +1,8 @@
 /**
  * 北大過去問の取り込み口（v21）。
  * Markdownを貼る（または .md/.txt を選ぶ）と、保存前に新規・重複・警告の
- * 件数と理由を出す。素材は科目棚へ、小さい単位は候補箱へ行く。
- * 承認済み単位だけが期限で今日の分に出る。実際の問題の中身はまだ入れない。
+ * 件数と理由を出す。問題は問題一覧へ、小さい単位候補は候補箱へ行く。
+ * 承認するまで小さい単位は本登録しない。実際の問題の中身はまだ入れない。
  * 入力中の文は外部更新（同期など）で消さない：文はこの画面の状態だけが持つ。
  */
 import React, { useMemo, useRef, useState } from 'react';
@@ -18,7 +18,7 @@ export interface HokudaiImportModalProps {
   open: boolean;
   problems: MathProblem[];
   proposals: AgentProposal[];
-  /** 新規素材と候補箱行き提案を受け取る。保存・候補箱投入は App 側。成功したら true */
+  /** 新規問題と候補箱行き提案を受け取る。保存・候補箱投入は App 側。成功したら true */
   onImport: (result: HokudaiImportResult) => Promise<boolean>;
   onClose: () => void;
 }
@@ -58,7 +58,7 @@ export default function HokudaiImportModal({
       const ok = await onImport(result);
       if (ok) {
         setDoneMessage(
-          `素材 ${result.problems.length}件を科目棚へ、小さい単位候補 ${result.proposals.length}件を候補箱へ入れた。` +
+          `問題 ${result.problems.length}件を問題一覧へ、小さい単位候補 ${result.proposals.length}件を候補箱へ入れた。` +
           '候補は承認するまで今日の分に出ない。',
         );
         setText('');
@@ -95,7 +95,7 @@ export default function HokudaiImportModal({
         <div className="px-5 py-4 space-y-3">
           <p className="text-sm font-bold text-slate-600">
             科目・年度・大問・問題文（と図）・小さい単位候補をMarkdownで一括で入れる。
-            素材は科目棚へ、単位は候補箱へ行き、承認した分だけが期限で今日の分に出る。
+            問題は問題一覧へ、小さい単位候補は候補箱へ行く。承認するまで本登録せず、今日のおすすめは巡回のおすすめと自分の復習リストで決まる。
             重複と、前に却下した候補は取り込まない。
           </p>
           <details>
@@ -118,7 +118,7 @@ export default function HokudaiImportModal({
             data-testid="hokudai-import-text"
             value={text}
             onChange={(e) => { setDoneMessage(''); setText(e.target.value); }}
-            placeholder="北大過去問のMarkdownをここへ貼る（複数素材可）"
+            placeholder="北大過去問のMarkdownをここへ貼る（複数問題可）"
             rows={10}
             className="w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm font-mono"
           />
@@ -150,8 +150,8 @@ export default function HokudaiImportModal({
           {plan && counts && (
             <section data-testid="hokudai-import-plan" className="rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3">
               <p className="text-sm font-extrabold text-slate-800">
-                保存前の確認：新規素材 {counts.newMaterials}件・重複素材 {counts.duplicateMaterials}件・
-                取り込めない素材 {counts.invalidMaterials}件／新規候補 {counts.newUnitCandidates}件・
+                保存前の確認：新規問題 {counts.newMaterials}件・重複問題 {counts.duplicateMaterials}件・
+                取り込めない問題 {counts.invalidMaterials}件／新規候補 {counts.newUnitCandidates}件・
                 重複候補 {counts.duplicateUnitCandidates}件・却下済み候補 {counts.rejectedUnitCandidates}件・
                 取り込めない候補 {counts.invalidUnitCandidates}件・警告 {counts.warnings}件
               </p>

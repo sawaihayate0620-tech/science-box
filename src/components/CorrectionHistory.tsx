@@ -1125,7 +1125,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-xs font-black text-slate-800">{formatDate(record.createdAt)}</span>
                   <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-teal-600 text-white">
-                    {record.kind === 'exam-set' ? '本番セット' : record.kind === 'single' ? '単問演習' : record.sourceExamRecordId ? '本番セットのメモ' : '15・20分メモ'}
+                    {record.kind === 'exam-set' ? '本番セット' : record.kind === 'single' ? '1問演習' : record.sourceExamRecordId ? '本番セットのメモ' : '設計図演習'}
                   </span>
                   {record.kind === 'exam-set' && record.sections.some((sec) => typeof sec.score === 'number') && (
                     <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white">
@@ -1532,7 +1532,7 @@ export const CorrectionHistoryList: React.FC<CorrectionHistoryProps> = ({
                             data-problem-id={section.problemId}
                             onClick={() => onNextAction(section.problemId)}
                             className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 border border-indigo-600 text-white text-xs font-black transition-all cursor-pointer active:scale-95"
-                            title="この問題を次にどうするか決める（メモ演習・実戦演習の予約ボックス／復習ボックス／そのまま）"
+                            title="この問題を次にどうするか決める（設計図演習・本番セットの予約ボックス／復習ボックス／そのまま）"
                           >
                             <ListPlus className="w-3.5 h-3.5 shrink-0" />
                             <span><NextActionLabel problemId={section.problemId} /></span>

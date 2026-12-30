@@ -219,9 +219,9 @@ export default function SingleExerciseTab({
       text: formatTimerDigital(timer.remainingSeconds),
       subLabel: session
         ? session.mode === 'memo'
-          ? `単問演習・メモだけ・${timer.durationMinutes}分`
-          : `単問演習・答案まで・${timer.durationMinutes}分`
-        : '単問演習',
+          ? `1問演習・設計図だけ・${timer.durationMinutes}分`
+          : `1問演習・答案まで・${timer.durationMinutes}分`
+        : '1問演習',
       running: timer.status === 'running',
       alert: timer.status === 'completed' || (timer.status === 'running' && timer.remainingSeconds <= 60),
       onToggle: toggleTimer,
@@ -343,7 +343,7 @@ export default function SingleExerciseTab({
 
   const changeMode = (mode: SingleExerciseMode) => {
     if (!session || timer.status === 'running' || session.mode === mode) return;
-    // その単問演習で設定したモードごとの時間を思い出す（答案17分→メモ→答案17分）。
+    // その1問演習で設定したモードごとの時間を思い出す（答案17分→メモ→答案17分）。
     const duration = session.modeDurations[mode];
     updateSession({ mode, durationMinutes: duration });
     resetTimer(duration);
@@ -366,7 +366,7 @@ export default function SingleExerciseTab({
   const startProblem = useCallback(
     async (problemId: string): Promise<boolean> => {
       if (sessionRef.current?.problemId === problemId) {
-        setFeedback('この問題で単問演習中です');
+        setFeedback('この問題で1問演習中です');
         return true;
       }
       return onRequestStartSingle(problemId, { preserveSettings: true });
@@ -411,8 +411,8 @@ export default function SingleExerciseTab({
       !!session.recordId;
     if (hasWork) {
       const ok = await confirmDialog({
-        title: '単問演習を終了しますか？',
-        message: 'タイマーとこの端末の手書きを消して終了します。取り込み済みの単問の記録は残ります。',
+        title: '1問演習を終了しますか？',
+        message: 'タイマーとこの端末の手書きを消して終了します。取り込み済みの1問の記録は残ります。',
         confirmText: '終了する',
         cancelText: 'やめる',
         danger: true,
@@ -424,14 +424,14 @@ export default function SingleExerciseTab({
     saveSingleExerciseTimerState({ ...DEFAULT_SINGLE_EXERCISE_TIMER_STATE });
     setSession(null);
     setTimer({ ...DEFAULT_SINGLE_EXERCISE_TIMER_STATE });
-    setFeedback('単問演習を終了しました');
+    setFeedback('1問演習を終了しました');
   };
 
   const memoPrompt = problem
-    ? `${SINGLE_MEMO_EVAL_INSTRUCTION.instructionText}\n\n---\n\n単問演習のメモ評価をお願いします。答案を見る前のブラインド評価をしてください。メモの手書きはこの依頼文の後に付けます。\n\n${formatSingleMemoProblemForAiStudio(problem)}`
+    ? `${SINGLE_MEMO_EVAL_INSTRUCTION.instructionText}\n\n---\n\n1問演習の設計図評価をお願いします。答案を見る前のブラインド評価をしてください。メモの手書きはこの依頼文の後に付けます。\n\n${formatSingleMemoProblemForAiStudio(problem)}`
     : '';
   const gradingPrompt = problem
-    ? `${SINGLE_GRADING_INSTRUCTION.instructionText}\n\n---\n\n単問演習の採点をお願いします。この1問を30点満点で採点してください。全体講評は書かないでください。答案の手書きはこの依頼文の後に付けます。${
+    ? `${SINGLE_GRADING_INSTRUCTION.instructionText}\n\n---\n\n1問演習の採点をお願いします。この1問を30点満点で採点してください。全体講評は書かないでください。答案の手書きはこの依頼文の後に付けます。${
         existingRecord?.memoOverallText || existingParts?.memoBody
           ? `\n\n取り込み済みメモ評価:\n${[existingParts?.memoBody, existingRecord?.memoOverallText].filter(Boolean).join('\n\n')}`
           : '\n\nメモ評価は渡されていません。メモ段階の方針との一致は「対象外」としてください。'
@@ -467,7 +467,7 @@ export default function SingleExerciseTab({
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
             <PixelIcon name="alarmclock" size={24} tile />
-            単問演習
+            1問演習
           </h2>
           <span className="text-xs font-bold text-slate-500">該当{candidates.length}問</span>
           <button
@@ -477,7 +477,7 @@ export default function SingleExerciseTab({
             data-testid="single-open-vault"
           >
             <Archive className="w-4 h-4" />
-            単問の記録
+            1問の記録
           </button>
         </div>
 
@@ -630,7 +630,7 @@ export default function SingleExerciseTab({
 
         {weightsOpen && (
           <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-2" data-testid="single-weights-panel">
-            <div className="text-xs font-black text-slate-800">分野の重み（メモ演習・本番セットと共通）</div>
+            <div className="text-xs font-black text-slate-800">分野の重み（設計図演習・本番セットと共通）</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {CATEGORY_WEIGHT_SETTING_ITEMS.map((item) => {
                 const weight = categoryWeights[item.priority] ?? item.defaultWeight;
@@ -657,7 +657,7 @@ export default function SingleExerciseTab({
       </div>
 
       <ReservationBox
-        title="単問演習の予約ボックス"
+        title="1問演習の予約ボックス"
         accent="violet"
         takeLabel="この問題をやる"
         items={reservationItems}
@@ -683,7 +683,7 @@ export default function SingleExerciseTab({
         <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2" data-testid="single-empty">
           <p className="font-black text-slate-800">まだ問題が選ばれていません</p>
           <p className="text-xs text-slate-500 leading-relaxed">
-            上の「問題を選ぶ」「1問抽選」「単問演習の予約ボックス」から始めるか、問題一覧・解説の「単問演習」ボタンから飛んできてください。
+            上の「問題を選ぶ」「1問抽選」「1問演習の予約ボックス」から始めるか、問題一覧・解説の「1問演習」ボタンから飛んできてください。
           </p>
         </div>
       )}
@@ -819,7 +819,7 @@ export default function SingleExerciseTab({
                 {problemText ? <RenderMarkdown text={problemText} /> : <p className="text-slate-500 italic">（問題文テキストが登録されていません）</p>}
               </div>
               {/* 問題の図（v40）: 物理の図・地学の図表・生物の実験図・化学の装置/グラフは
-                  解く材料なので単問演習でも出す。隠す場所・ピンは付けず素の図だけ
+                  解く材料なので1問演習でも出す。隠す場所・ピンは付けず素の図だけ
                   （補助の道具で問題の図を伏せない）。正解図は出さない。 */}
               {problem.problemFile?.data && (
                 <figure className="rounded-2xl border border-slate-200 bg-white p-3" data-testid="single-problem-figure">
@@ -832,7 +832,7 @@ export default function SingleExerciseTab({
                 </figure>
               )}
               <SubjectSolvingFlow problem={problem} />
-              <p className="text-[11px] font-bold text-slate-500">演習画面では問題文と問題の図だけを表示します。突破口・解説・正解図は出しません。</p>
+              <p className="text-[11px] font-bold text-slate-500">演習画面では問題文と問題の図だけを表示します。読み始め・解説・正解図は出しません。</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -899,7 +899,7 @@ export default function SingleExerciseTab({
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black">取り込み済み</span>
                 )}
               </h3>
-              <p className="text-[11px] text-slate-500 leading-relaxed">問題文と突破口だけを送ります。答案・解説は見せません。</p>
+              <p className="text-[11px] text-slate-500 leading-relaxed">問題文と読み始めだけを送ります。答案・解説は見せません。</p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => setIntake({ kind: 'memo', apiMode: true })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-memo-api">APIでメモ評価</button>
                 <button type="button" onClick={() => void handwriting.copyAll('memo', memoPrompt, '手書きメモ')} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white border border-sky-300 text-sky-700 text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-memo-copy-aistudio">
@@ -929,7 +929,7 @@ export default function SingleExerciseTab({
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black">取り込み済み{score !== null ? `・${score} / 30点` : ''}</span>
                   )}
                 </h3>
-                <p className="text-[11px] text-slate-500 leading-relaxed">問題文と解説全文を採点の基準にします。メモ評価とは同じ単問の記録に入ります。</p>
+                <p className="text-[11px] text-slate-500 leading-relaxed">問題文と解説全文を採点の基準にします。メモ評価とは同じ1問の記録に入ります。</p>
                 {subjectOfProblem(problem) && <p className="text-[11px] font-bold text-violet-700" data-testid="single-subject-answer-check">{subjectOfProblem(problem)}の答案確認：{SUBJECT_ANSWER_CHECKS[subjectOfProblem(problem)!]}</p>}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setIntake({ kind: 'grading', apiMode: true })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-grading-api">APIで採点</button>
@@ -964,7 +964,7 @@ export default function SingleExerciseTab({
           </div>
 
           <details className="bg-white rounded-2xl border border-slate-200 p-4">
-            <summary className="text-xs font-black text-slate-700 cursor-pointer">単問演習の指示文（AI Studio用）</summary>
+            <summary className="text-xs font-black text-slate-700 cursor-pointer">1問演習の指示文（AI Studio用）</summary>
             <div className="mt-3 space-y-3">
               <div className="flex flex-wrap gap-2">
                 {SINGLE_EXERCISE_SYSTEM_INSTRUCTIONS.map((cfg) => (
@@ -997,13 +997,13 @@ export default function SingleExerciseTab({
         problems={problems}
         tags={tags}
         folders={folders}
-        activeNoteTitle="単問演習"
+        activeNoteTitle="1問演習"
         relatedProblemIds={session ? [session.problemId] : []}
         onToggleProblemLink={() => undefined}
         onClearAllLinks={() => undefined}
         singleSelect
-        singleSelectTitle="単問演習の問題を選ぶ"
-        singleSelectSubtitle="タップした問題で単問演習を始めます（タイマーは自動では始まりません）"
+        singleSelectTitle="1問演習の問題を選ぶ"
+        singleSelectSubtitle="タップした問題で1問演習を始めます（タイマーは自動では始まりません）"
         onSelectSingleProblem={startProblem}
       />
 
@@ -1012,8 +1012,8 @@ export default function SingleExerciseTab({
           isOpen
           variant="single"
           onClose={() => setIntake(null)}
-          intakeLabel={intake.kind === 'memo' ? '単問演習のメモ評価を取り込む' : '単問演習の答案採点を取り込む'}
-          photoLabel={intake.kind === 'memo' ? '単問演習のメモの写真' : '単問演習の答案写真'}
+          intakeLabel={intake.kind === 'memo' ? '1問演習の設計図評価を取り込む' : '1問演習の答案採点を取り込む'}
+          photoLabel={intake.kind === 'memo' ? '1問演習の設計図の写真' : '1問演習の答案写真'}
           intakeKind={intake.kind}
           targetProblemId={problem.id}
           apiMode={intake.apiMode}

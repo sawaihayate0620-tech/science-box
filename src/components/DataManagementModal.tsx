@@ -507,7 +507,7 @@ export function parseImportJsonString(text: string): BackupDataFormat {
     checkedSolutionThemes.length === 0 &&
     checkedSubconsciousMemos.length === 0
   ) {
-    throw new Error('読み込める有効な問題、タグ、フォルダ、経験則ノート、トリガー単語帳、解法辞典、または刷り込みメモが見つかりませんでした。');
+    throw new Error('読み込める有効な問題、タグ、フォルダ、型メモ、合図と読み始め、手順メモ、または刷り込みメモが見つかりませんでした。');
   }
 
   // 追加コレクション（v290）: バックアップに項目がある時だけ引き継ぐ。
@@ -896,7 +896,7 @@ export default function DataManagementModal({
         ? `、トリガー単語帳 ${parsedData.triggerCards.length} 枚`
         : '';
       const solutionMsg = (parsedData.solutionThemes && parsedData.solutionThemes.length > 0)
-        ? `、解法辞典 ${parsedData.solutionThemes.length} テーマ`
+        ? `、手順メモ ${parsedData.solutionThemes.length} 件`
         : '';
       const memoMsg = (parsedData.subconsciousMemos && parsedData.subconsciousMemos.length > 0)
         ? `、刷り込みメモ ${parsedData.subconsciousMemos.length} 件`
@@ -951,7 +951,7 @@ export default function DataManagementModal({
         ? `、トリガー単語帳 ${parsedData.triggerCards.length} 枚`
         : '';
       const solutionMsg = (parsedData.solutionThemes && parsedData.solutionThemes.length > 0)
-        ? `、解法辞典 ${parsedData.solutionThemes.length} テーマ`
+        ? `、手順メモ ${parsedData.solutionThemes.length} 件`
         : '';
       const memoMsg = (parsedData.subconsciousMemos && parsedData.subconsciousMemos.length > 0)
         ? `、刷り込みメモ ${parsedData.subconsciousMemos.length} 件`
@@ -998,7 +998,7 @@ export default function DataManagementModal({
                 📦 データ管理・バックアップ
               </h3>
               <p className="text-[11px] text-slate-500 font-sans">
-                問題データ、思考解説、気づきメモ、単語帳、解法辞典のバックアップと復元
+                問題、解説、ミス記録、合図と読み始め、手順メモのバックアップと復元
               </p>
             </div>
           </div>
@@ -1209,7 +1209,7 @@ export default function DataManagementModal({
                     )}
                     {parsedData.solutionThemes && parsedData.solutionThemes.length > 0 && (
                       <span className="text-teal-800 bg-white px-2 py-0.5 rounded-md border border-teal-200 shadow-2xs">
-                        解法辞典 <strong className="font-black">{parsedData.solutionThemes.length}</strong> テーマ
+                        手順メモ <strong className="font-black">{parsedData.solutionThemes.length}</strong> テーマ
                       </span>
                     )}
                     {parsedData.subconsciousMemos && parsedData.subconsciousMemos.length > 0 && (
@@ -1240,7 +1240,7 @@ export default function DataManagementModal({
                   )}
                   {parsedData.problems.length === 0 && (
                     <div className="text-[11px] text-slate-500 italic p-1">
-                      （問題データなし / 単語帳・解法辞典・刷り込みメモ等の復元）
+                      （問題データなし / 合図と読み始め・手順メモ・刷り込みメモ等の復元）
                     </div>
                   )}
                 </div>
@@ -1467,7 +1467,7 @@ export default function DataManagementModal({
                     </button>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    タブの並び順と表示/非表示、下タブバーに出すタブの設定です。変更はすぐに反映され、同期すると他の端末でも同じになります。主タブは今日・素材・復習・ノート・保管庫の5つ（ホームを入れて6つ）です。「素材」は常に表示されます。データ管理の入口はホームにあります。非表示にしてもデータは消えません。
+                    タブの並び順と表示/非表示、下タブバーに出すタブの設定です。変更はすぐに反映され、同期すると他の端末でも同じになります。主タブは問題一覧・今日のおすすめ・候補箱・保管庫の4つです。「問題一覧」は常に表示されます。データ管理の入口はホームにあります。非表示にしてもデータは消えません。
                   </p>
                   <div className="space-y-1">
                     {tabOrder.map((tabId, idx) => {
