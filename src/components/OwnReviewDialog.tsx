@@ -86,7 +86,7 @@ export default function OwnReviewDialog({ problem, onSave, onClose }: OwnReviewD
               data-testid="own-review-reason-input"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="例：場合分けの境界の決め方があやふや／(1)の結果を(2)に繋ぐ練習をしたい"
+              placeholder="例：限界試薬の決め方があやふや／(1)の結果を(2)に繋ぐ練習をしたい"
               rows={3}
               className="w-full text-base sm:text-sm leading-relaxed border border-teal-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-300"
             />

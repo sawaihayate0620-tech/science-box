@@ -351,7 +351,7 @@ export function CrossNoteEditor({
                     const next = composeIfThenMarkdown({ ...slots, trigger: e.target.value });
                     updateNote({ content: next });
                   }}
-                  placeholder="【例】2変数が互いに縛り合って動くとき / 「すべての実数xでf(x)>0」を見たら"
+                  placeholder="【例】試薬の量が互いに効くとき / 「完全に反応した」を見たら"
                   className="w-full p-2.5 bg-white border border-amber-200/90 rounded-lg text-xs font-sans text-slate-850 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all leading-relaxed resize-y"
                 />
                 {/* Quick Chips for Trigger */}
@@ -405,7 +405,7 @@ export function CrossNoteEditor({
                     const next = composeIfThenMarkdown({ ...slots, action: e.target.value });
                     updateNote({ content: next });
                   }}
-                  placeholder="【例】まず1文字固定（予選決勝法）で変域を確定させる / 下に凸 かつ 判別式 $D < 0$ に同値変形する"
+                  placeholder="【例】物質量の表で限界試薬を確定させる / 図の部位と用語を対応させる"
                   className="w-full p-2.5 bg-white border border-blue-200/90 rounded-lg text-xs font-sans text-slate-850 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all leading-relaxed resize-y min-h-[75px]"
                 />
                 {/* Quick Chips for Action */}
@@ -416,7 +416,7 @@ export function CrossNoteEditor({
                     '文字を1つ消去して1変数関数に帰着せよ',
                     '実験（n=1,2,3）して規則性を炙り出せ',
                     '対照との差から言える範囲を切り分けよ',
-                    '主客転倒（存在条件・逆手流）でD≧0を使え',
+                    '条件を図に書き、法則が使える条件を先に確かめろ',
                     'グラフ・領域を図示して視覚化せよ',
                   ].map((chip) => (
                     <button
@@ -527,7 +527,7 @@ export function CrossNoteEditor({
                   ref={contentTextareaRef}
                   value={note.content}
                   onChange={(e) => updateNote({ content: e.target.value })}
-                  placeholder={`【この問題で痛感したこと】\n・2変数が動く時は絶対に同時に動かさず、1文字固定（予選決勝法）にする\n・$x$ を定数とみなして $y$ の範囲を求めた後、最後に $x$ を動かす`}
+                  placeholder={`【この問題で痛感したこと】\n・量が変わる時は物質量の表に置き、限界試薬から追う\n・対照実験との差を先に見てから、変えた条件の効果を言う`}
                   className="w-full h-full min-h-[260px] p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all leading-relaxed custom-scrollbar resize-y"
                 />
               </div>

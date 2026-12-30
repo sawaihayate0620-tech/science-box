@@ -165,6 +165,7 @@ interface ProblemCatalogTabProps {
   initialCatalogMode?: 'problems' | 'memos';
   /** ホームからの検索引き渡し（App レベルの初期検索 state）。受け取ったら検索を実行する */
   initialSearchTerm?: string | null;
+  initialFieldFilter?: { field: string; nonce: number } | null;
   /** 検索引き渡しを受け取り済みにして App 側の state をクリアする */
   onClearInitialSearchTerm?: () => void;
   /** 問題に紐づかない気づき（気づき置き場） */
@@ -226,6 +227,7 @@ export default memo(function ProblemCatalogTab({
   onOpenSourceManagement,
   initialCatalogMode,
   initialSearchTerm,
+  initialFieldFilter,
   onClearInitialSearchTerm,
   explanationInboxItems = [],
   onApproveExplanationInbox,
@@ -528,6 +530,10 @@ export default memo(function ProblemCatalogTab({
     }
     return [];
   });
+
+  useEffect(() => {
+    if (initialFieldFilter?.field) setSelectedFields([initialFieldFilter.field]);
+  }, [initialFieldFilter]);
 
   // Field match mode: 'all' (AND: すべて含む) | 'any' (OR: いずれか含む)
   const [fieldMatchMode, setFieldMatchMode] = useState<'all' | 'any'>(() => {
@@ -1942,7 +1948,7 @@ export default memo(function ProblemCatalogTab({
               }`}
             >
               <Folder className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${subviewMode === 'problems' ? 'text-blue-600' : 'text-slate-500'}`} />
-              <span>問題一覧</span>
+              <span>素材一覧</span>
             </button>
 
             <button

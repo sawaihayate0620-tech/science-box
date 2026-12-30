@@ -24,22 +24,7 @@ function PixelTabIcon({ tabId }: { tabId: string }) {
 
 /** バー上の短いラベル（TAB_LABELS の正式名とは別に、バー幅に収まる短縮名を使う） */
 const BOTTOM_BAR_LABELS: Record<string, string> = {
-  home: 'ホーム',
-  review: '復習',
-  catalog: '一覧',
-  problems: '解説',
-  memoExercise: '演習',
-  myRules: 'ルール',
-  crossNotes: '経験則',
-  examSet: '本番',
-  examVault: '本番庫',
-  vault: '保管庫',
-  museNote: 'Muse',
-  metaRules: 'メタ解法',
-  principles: '定石',
-  triggerCards: '単語帳',
-  solutionDict: '解法',
-  subconsciousMemo: '刷り込み',
+  home: 'ホーム', today: '今日', materials: '素材', review: '復習', notes: 'ノート', vault: '保管庫',
 };
 
 // バーの顔ぶれはユーザーが選んだ bottomBarTabs（保存した順）で決まる（v161）。
@@ -178,7 +163,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
               style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
               <div className="flex items-center justify-between px-4 pt-3 pb-1">
-                <span className="text-sm font-extrabold text-slate-800">ぜんぶのタブ</span>
+                <span className="text-sm font-extrabold text-slate-800">理科の箱のタブ</span>
                 <button
                   type="button"
                   id="bottom-more-close-btn"

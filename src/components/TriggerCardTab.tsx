@@ -1206,7 +1206,7 @@ export default memo(function TriggerCardTab({
                         if (formError) setFormError('');
                       }}
                       rows={8}
-                      placeholder={`【AIやメモからコピーしたMarkdownをそのまま貼り付けられます】\n\n### 🎯 トリガー（もし〜なら）\n「すべての実数」を見たら\n\n### 💎 初手・鉄則（まず〜せよ）\n判別式 $D < 0$ または 最小値 $\\geqq 0$ に言い換えろ\n\n### ⚠️ 悪手・落とし穴（任意）\n最高次の係数が負の場合を忘れるな`}
+                      placeholder={`【AIやメモからコピーしたMarkdownをそのまま貼り付けられます】\n\n### 🎯 トリガー（もし〜なら）\n「完全に反応した」を見たら\n\n### 💎 初手・鉄則（まず〜せよ）\n過不足を物質量の表で比べ、限界試薬を決めろ\n\n### ⚠️ 悪手・落とし穴（任意）\n過剰な試薬と有効数字を落とすな`}
                       className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all leading-relaxed custom-scrollbar resize-y"
                     />
 
@@ -1301,7 +1301,7 @@ export default memo(function TriggerCardTab({
                           setFormAction(e.target.value);
                           if (formError) setFormError('');
                         }}
-                        placeholder="例: 同時に動かすな！まず1文字固定（予選決勝法）。または $= k$ と置いて逆手流。"
+                        placeholder="例: 図の部位と用語を1対1で対応させ、対照実験との差だけを見ろ。"
                         rows={3}
                         className="w-full bg-white border border-blue-200 rounded-xl p-2.5 text-xs text-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-sans leading-relaxed"
                       />
@@ -1313,7 +1313,7 @@ export default memo(function TriggerCardTab({
                           '文字を1つ消去して1変数関数に帰着せよ',
                           '実験（n=1,2,3）して規則性を炙り出せ',
                           '対照との差から言える範囲を切り分けよ',
-                          '主客転倒（存在条件・逆手流）でD≧0を使え',
+                          '条件を図に書き、法則が使える条件を先に確かめろ',
                           'グラフ・領域を図示して視覚化せよ',
                         ].map((chip, cIdx) => (
                           <button

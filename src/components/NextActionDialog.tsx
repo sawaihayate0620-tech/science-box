@@ -265,7 +265,7 @@ export default function NextActionDialog({
                   data-testid="next-action-review-reason"
                   value={reasonDraft}
                   onChange={(e) => setReasonDraft(e.target.value)}
-                  placeholder="理由（書かなくてもOK）例：場合分けの境界の決め方があやふや"
+                  placeholder="理由（書かなくてもOK）例：限界試薬の決め方があやふや"
                   rows={2}
                   className="w-full text-base sm:text-sm leading-relaxed border border-teal-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-300"
                 />

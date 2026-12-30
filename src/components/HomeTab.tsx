@@ -17,6 +17,9 @@ import type { MuseExplanationInboxItem } from '../lib/musePatrol';
 
 /** ホームから移動できるタブ（ホーム自身は含まない） */
 export type HomeNavTab =
+  | 'today'
+  | 'materials'
+  | 'notes'
   | 'problems'
   | 'catalog'
   | 'review'
@@ -42,6 +45,8 @@ interface HomeTabProps {
   smallUnitReviewCount?: number;
   /** 君の問題ぜんぶの件数 */
   problemCount: number;
+  subjectCounts?: Record<'化学'|'生物'|'物理'|'地学', number>;
+  onOpenSubject?: (subject: '化学'|'生物'|'物理'|'地学') => void;
   myRulesCount: number;
   crossNotesCount: number;
   /** 保管庫（メモの添削）の件数 */
@@ -117,6 +122,8 @@ export default function HomeTab({
   recommendationCount,
   smallUnitReviewCount = 0,
   problemCount,
+  subjectCounts = { '化学': 0, '生物': 0, '物理': 0, '地学': 0 },
+  onOpenSubject,
   myRulesCount,
   crossNotesCount,
   vaultCount,
@@ -153,14 +160,14 @@ export default function HomeTab({
   agentTaskBreakdown,
 }: HomeTabProps) {
   // 統合した旧タブ（本番セット／本番保管庫）の見え方は、統合先タブの非表示設定に従う
-  const isVisible = (tab: HomeNavTab) =>
-    !hiddenTabs.includes(
-      tab === 'examSet' || tab === 'singleExercise'
-        ? 'memoExercise'
-        : tab === 'examVault' || tab === 'singleVault'
-          ? 'vault'
-          : tab
-    );
+  const isVisible = (tab: HomeNavTab) => {
+    const primary =
+      tab === 'problems' || tab === 'catalog' ? 'materials'
+      : ['crossNotes','myRules','metaRules','principles','solutionDict','triggerCards','subconsciousMemo','memoExercise','examSet','singleExercise','museNote'].includes(tab) ? 'notes'
+      : tab === 'examVault' || tab === 'singleVault' ? 'vault'
+      : tab;
+    return !hiddenTabs.includes(primary);
+  };
 
   // 他端末から演習状態が届いたら再描画して再開カードを最新にする
   const [, setExerciseReloadTick] = useState(0);
@@ -184,118 +191,13 @@ export default function HomeTab({
 
   const groups: { heading: string; entries: IndexEntry[] }[] = [
     {
-      heading: '解く',
+      heading: '理科の箱',
       entries: [
-        {
-          tab: 'problems',
-          title: '問題解説',
-          icon: <PixelIcon name="problems" size={24} tile />,
-        },
-        {
-          tab: 'catalog',
-          title: '問題一覧',
-          icon: <PixelIcon name="catalog" size={24} tile />,
-          badge: problemCount > 0 ? `${problemCount}問` : undefined,
-        },
-        {
-          tab: 'memoExercise',
-          title: '演習',
-          icon: <PixelIcon name="memoExercise" size={24} tile />,
-        },
-        {
-          tab: 'examSet',
-          title: '本番セット',
-          icon: <PixelIcon name="examSet" size={24} tile />,
-        },
-        {
-          tab: 'singleExercise',
-          title: '単問演習',
-          icon: <PixelIcon name="alarmclock" size={24} tile />,
-        },
-      ],
-    },
-    {
-      heading: '復習する',
-      entries: [
-        {
-          tab: 'review',
-          title: '今日の復習',
-          icon: <PixelIcon name="review" size={24} tile />,
-          badge:
-            recommendationCount > 0 || smallUnitReviewCount > 0
-              ? [
-                  recommendationCount > 0 ? `おすすめ${recommendationCount}件` : null,
-                  smallUnitReviewCount > 0 ? `小さい単位${smallUnitReviewCount}件` : null,
-                ]
-                  .filter(Boolean)
-                  .join('・')
-              : undefined,
-        },
-        {
-          tab: 'museNote',
-          title: 'Muse',
-          icon: <PixelIcon name="museNote" size={24} tile />,
-        },
-        {
-          tab: 'vault',
-          title: '保管庫',
-          icon: <PixelIcon name="vault" size={24} tile />,
-          badge: vaultCount > 0 ? `${vaultCount}件` : undefined,
-        },
-        {
-          tab: 'examVault',
-          title: '本番保管庫',
-          icon: <PixelIcon name="trophy" size={24} tile />,
-          badge: examVaultCount > 0 ? `${examVaultCount}件` : undefined,
-        },
-        {
-          tab: 'singleVault',
-          title: '単問の記録',
-          icon: <PixelIcon name="archivebox" size={24} tile />,
-          badge: singleVaultCount > 0 ? `${singleVaultCount}件` : undefined,
-        },
-      ],
-    },
-    {
-      heading: '調べる・残す',
-      entries: [
-        {
-          tab: 'myRules',
-          title: 'マイルール',
-          icon: <PixelIcon name="myRules" size={24} tile />,
-          badge: myRulesCount > 0 ? `${myRulesCount}件` : undefined,
-        },
-        {
-          tab: 'crossNotes',
-          title: '経験則ノート',
-          icon: <PixelIcon name="crossNotes" size={24} tile />,
-          badge: crossNotesCount > 0 ? `${crossNotesCount}件` : undefined,
-        },
-        {
-          tab: 'metaRules',
-          title: 'メタ解法',
-          icon: <PixelIcon name="metaRules" size={24} tile />,
-        },
-        {
-          tab: 'principles',
-          title: '定石カード集',
-          icon: <PixelIcon name="principles" size={24} tile />,
-        },
-        {
-          tab: 'solutionDict',
-          title: '解法メモ',
-          icon: <PixelIcon name="solutionDict" size={24} tile />,
-        },
-        {
-          tab: 'triggerCards',
-          title: '単語帳',
-          icon: <PixelIcon name="triggerCards" size={24} tile />,
-        },
-        {
-          tab: 'subconsciousMemo',
-          title: '刷り込みメモ',
-          icon: <PixelIcon name="subconsciousMemo" size={24} tile />,
-        },
+        { tab: 'today', title: '今日', icon: <PixelIcon name="today" size={24} tile />, badge: recommendationCount + smallUnitReviewCount > 0 ? `${recommendationCount + smallUnitReviewCount}件` : undefined },
+        { tab: 'materials', title: '素材', icon: <PixelIcon name="materials" size={24} tile />, badge: problemCount > 0 ? `${problemCount}件` : undefined },
+        { tab: 'review', title: '復習', icon: <PixelIcon name="review" size={24} tile /> },
+        { tab: 'notes', title: 'ノート', icon: <PixelIcon name="notes" size={24} tile />, badge: crossNotesCount + myRulesCount > 0 ? `${crossNotesCount + myRulesCount}件` : undefined },
+        { tab: 'vault', title: '保管庫', icon: <PixelIcon name="vault" size={24} tile />, badge: vaultCount + examVaultCount + singleVaultCount > 0 ? `${vaultCount + examVaultCount + singleVaultCount}件` : undefined },
       ],
     },
   ];
@@ -306,13 +208,13 @@ export default function HomeTab({
         <p className="flex items-center gap-1.5 text-sm font-bold text-slate-600"><PixelIcon name="calendar" size={20} />{dateLabel}</p>
         <span className="text-[10px] font-mono font-bold text-slate-500">v{APP_VERSION}</span>
       </div>
-      <h1 className="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold text-slate-800 mt-1 mb-6"><PixelIcon name="home" size={28} tile />ホーム</h1>
+      <h1 className="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold text-slate-800 mt-1 mb-6"><PixelIcon name="home" size={28} tile />理科の箱</h1>
 
       {/* 問題を検索（問題一覧へ語を渡して結果を表示する） */}
       <div data-home-search="" className="mb-8">
         <SearchInputBar
           id="home-search-input"
-          placeholder="問題文、大学名、分野で探す..."
+          placeholder="素材・図・論述・大学名・科目で探す..."
           buttonText="探す"
           size="lg"
           containerClassName="w-full"
@@ -323,6 +225,23 @@ export default function HomeTab({
           }}
         />
       </div>
+
+      <section aria-label="科目" className="mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {([
+            ['化学', '反応・計算・図'],
+            ['生物', '図・用語・論述'],
+            ['物理', '法則・図・作図'],
+            ['地学', '図表・軸・用語'],
+          ] as const).map(([subject, sub]) => (
+            <button key={subject} type="button" data-home-subject={subject} onClick={() => onOpenSubject?.(subject)} className="rounded-2xl border border-teal-200 bg-teal-50 px-4 py-4 text-left shadow-2xs hover:border-teal-400 active:scale-[0.98] transition-all cursor-pointer">
+              <span className="block text-lg font-black text-slate-900">{subject}</span>
+              <span className="block text-xs font-bold text-teal-800 mt-1">{sub}</span>
+              <span className="block text-xs font-extrabold text-slate-500 mt-2">素材 {subjectCounts[subject]}件</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* 今日の分 */}
       <section aria-label="今日の分" className="mb-10">
@@ -492,14 +411,14 @@ export default function HomeTab({
           {isVisible('review') && (
             <button
               type="button"
-              data-home-nav="review"
-              onClick={() => onNavigate('review')}
+              data-home-nav="today"
+              onClick={() => onNavigate('today')}
               className="w-full flex items-center gap-4 bg-white border border-slate-200 rounded-2xl px-5 py-5 text-left shadow-2xs hover:border-teal-300 hover:shadow-sm transition-all cursor-pointer active:scale-[0.99]"
             >
               <PixelIcon name="review" size={28} tile />
               <span className="flex-1 min-w-0">
                 <span className="block text-base sm:text-lg font-extrabold text-slate-800">
-                  {recommendationCount > 0 ? `今日の復習：巡回のおすすめ${recommendationCount}件` : '今日の復習'}
+                  {recommendationCount > 0 ? `今日：巡回のおすすめ${recommendationCount}件` : '今日'}
                 </span>
                 <span className="block text-sm text-slate-500 mt-0.5">
                   {recommendationCount > 0

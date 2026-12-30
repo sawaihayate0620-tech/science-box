@@ -246,7 +246,7 @@ export function HeuristicCardFormModal({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="例: 動くものが2つある時の1文字固定法（予選決勝法）"
+              placeholder="例: 反応で量が変わるものは物質量の表に置く"
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all placeholder:text-slate-500"
               autoFocus
             />

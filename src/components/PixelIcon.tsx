@@ -17,14 +17,18 @@ import { PIXEL_EXTRA_ICONS } from '../lib/pixelIcons';
 import { useTheme } from '../lib/theme';
 
 export function pixelIconSrc(name: string): string {
-  return PIXEL_EXTRA_ICONS[name] ?? PIXEL_TAB_ICONS[name] ?? PIXEL_TAB_ICONS.home;
+  const alias: Record<string,string> = { today: 'review', materials: 'catalog', notes: 'crossNotes' };
+  return PIXEL_EXTRA_ICONS[name] ?? PIXEL_TAB_ICONS[name] ?? PIXEL_TAB_ICONS[alias[name]] ?? PIXEL_TAB_ICONS.home;
 }
 
 /** シンプルテーマの線画。ドット絵と同じ名前で引けるように全キー分を用意する。 */
 const LINE_ICONS: Record<string, LucideIcon> = {
   // タブ
   home: Home,
+  today: Calendar,
+  materials: Folder,
   review: Repeat,
+  notes: NotebookPen,
   catalog: Folder,
   problems: BookOpen,
   memoExercise: NotebookPen,

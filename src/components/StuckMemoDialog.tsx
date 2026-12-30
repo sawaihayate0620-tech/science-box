@@ -142,7 +142,7 @@ export default function StuckMemoDialog({
               placeholder={
                 source === 'exercise'
                   ? '例：(2) で、(1) の結果をどう使うか見えなかった／条件を式に直す所で止まった'
-                  : '例：場合分けの境界でいつも迷う／最初の一手が出なかった'
+                  : '例：過不足の境目でいつも迷う／最初の一手が出なかった'
               }
               rows={3}
               className="w-full text-base sm:text-sm leading-relaxed border border-amber-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-300"

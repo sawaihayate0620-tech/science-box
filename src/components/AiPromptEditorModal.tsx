@@ -310,7 +310,7 @@ export function AiPromptEditorModal({
                 </h3>
               </div>
               <p className="text-[11px] text-blue-200/80 hidden sm:block">
-                北海道大学 理科「思考回路インストール」専属講師 プロンプトの文章をWeb上で自由に変更・保存できます
+                北海道大学 理科の箱 専属講師 プロンプトの文章をWeb上で自由に変更・保存できます
               </p>
             </div>
           </div>

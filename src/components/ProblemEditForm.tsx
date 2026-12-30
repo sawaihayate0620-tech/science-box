@@ -5,12 +5,19 @@
 
 import React, { useState } from 'react';
 import { Edit3, Check, X, BookOpen, Layers, School, Folder } from 'lucide-react';
-import { MathProblem, ProblemFolder } from '../types';
+import { MathProblem, ProblemFolder, ScienceSubject, SubjectPayload } from '../types';
 import MultiSelectTagPicker from './MultiSelectTagPicker';
 import MultiSelectFolderPicker from './MultiSelectFolderPicker';
 import { parseProblemFields, serializeProblemFields } from '../lib/tagUtils';
 import { getProblemFolderIds } from '../lib/folderUtils';
 import { SourcePicker } from './SourcePicker';
+import { SubjectPayloadInputs } from './SubjectPayloadFields';
+import {
+  SCIENCE_SUBJECTS,
+  buildSubjectPayload,
+  subjectFromFields,
+  type SubjectPayloadKey,
+} from '../lib/subjectPayload';
 
 interface ProblemEditFormProps {
   problem: MathProblem;
@@ -26,6 +33,7 @@ interface ProblemEditFormProps {
     problemText: string;
     folderId?: string | null;
     folderIds?: string[];
+    subjectPayload?: SubjectPayload;
   }) => void;
   onCancel: () => void;
 }
@@ -47,6 +55,12 @@ export default function ProblemEditForm({
   const [problemText, setProblemText] = useState(problem.problemText || '');
   const [folderIds, setFolderIds] = useState<string[]>(() => getProblemFolderIds(problem));
   const [isSavedFlash, setIsSavedFlash] = useState(false);
+  // 科目別の任意項目。科目は分野タグから引き、無ければここで選べる（選ばなくても保存できる）
+  const [chosenSubject, setChosenSubject] = useState<ScienceSubject | undefined>(problem.subjectPayload?.subject);
+  const [payloadValues, setPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>(
+    () => ({ ...(problem.subjectPayload || {}) }),
+  );
+  const payloadSubject = subjectFromFields(fields) ?? chosenSubject;
 
   const handleSave = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -61,6 +75,7 @@ export default function ProblemEditForm({
       problemText,
       folderId: folderIds[0] || null,
       folderIds,
+      subjectPayload: buildSubjectPayload(payloadSubject, payloadValues, problem.subjectPayload),
     });
   };
 
@@ -134,6 +149,31 @@ export default function ProblemEditForm({
           className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all font-sans"
           placeholder="問題の一覧タイトル"
         />
+      </div>
+
+      <div>
+        <span className="mb-1 block text-xs font-bold text-slate-700">科目別の項目（任意・空でもよい）</span>
+        {payloadSubject ? (
+          <SubjectPayloadInputs
+            subject={payloadSubject}
+            values={payloadValues}
+            onChange={(key, value) => setPayloadValues((prev) => ({ ...prev, [key]: value }))}
+            idPrefix="edit-subject-payload"
+          />
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {SCIENCE_SUBJECTS.map((subject) => (
+              <button
+                key={subject}
+                type="button"
+                onClick={() => setChosenSubject(subject)}
+                className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
+              >
+                {subject}の項目を足す
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div>

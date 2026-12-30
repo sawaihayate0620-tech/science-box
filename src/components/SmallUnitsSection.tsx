@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
-import { createSmallUnit, deleteSmallUnit, setSmallUnitStatus, visibleSmallUnits } from '../lib/smallUnits';
+import { createSmallUnit, deleteSmallUnit, setSmallUnitStatus, setSmallUnitSubjectPayload, visibleSmallUnits } from '../lib/smallUnits';
+import { SubjectPayloadInputs, SubjectPayloadView } from './SubjectPayloadFields';
+import { buildSubjectPayload, subjectFromFields, type SubjectPayloadKey } from '../lib/subjectPayload';
+import { parseProblemFields } from '../lib/tagUtils';
 
 interface Props {
   problem: MathProblem;
@@ -17,12 +20,16 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
   const [prompt, setPrompt] = useState('');
   const [answer, setAnswer] = useState('');
   const [trap, setTrap] = useState('');
+  const [payloadValues, setPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
+  const [editingPayloadId, setEditingPayloadId] = useState<string | null>(null);
+  const [editPayloadValues, setEditPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
   const units = visibleSmallUnits(problem.smallUnits);
+  const subject = subjectFromFields(parseProblemFields(problem.field));
 
   const add = () => {
     if (!prompt.trim()) return;
-    onChange(problem.id, [...(problem.smallUnits || []), createSmallUnit(problem.id, prompt, answer, trap)]);
-    setPrompt(''); setAnswer(''); setTrap('');
+    onChange(problem.id, [...(problem.smallUnits || []), createSmallUnit(problem.id, prompt, answer, trap, buildSubjectPayload(subject, payloadValues))]);
+    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({});
   };
 
   return (
@@ -37,6 +44,12 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
         <input value={trap} onChange={(e) => setTrap(e.target.value)} placeholder="落とし方1行" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         <button type="button" onClick={add} disabled={!prompt.trim()} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">足す</button>
       </div>
+      {subject && (
+        <div className="mt-2">
+          <SubjectPayloadInputs subject={subject} values={payloadValues} idPrefix="small-unit-payload"
+            onChange={(key, value) => setPayloadValues((prev) => ({ ...prev, [key]: value }))} />
+        </div>
+      )}
       {units.length > 0 && (
         <ul className="mt-3 divide-y divide-slate-100">
           {units.map((u) => (
@@ -46,6 +59,7 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   <p className="font-bold text-slate-800">{u.prompt}</p>
                   {u.answer && <p className="mt-0.5 text-slate-600">{u.answer}</p>}
                   {u.trap && <p className="mt-0.5 text-rose-600">{u.trap}</p>}
+                  <SubjectPayloadView payload={u.subjectPayload} className="mt-1" />
                 </div>
                 <button type="button" aria-label="小さい単位を削除" onClick={() => onChange(problem.id, deleteSmallUnit(problem.smallUnits, u.id))} className="shrink-0 text-xs text-slate-400">削除</button>
               </div>
@@ -57,6 +71,29 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   </button>
                 ))}
               </div>
+              {subject && (
+                editingPayloadId === u.id ? (
+                  <div className="mt-2">
+                    <SubjectPayloadInputs subject={subject} values={editPayloadValues} idPrefix={`small-unit-payload-${u.id}`}
+                      onChange={(key, value) => setEditPayloadValues((prev) => ({ ...prev, [key]: value }))} />
+                    <div className="mt-2 flex gap-2">
+                      <button type="button" className="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-white"
+                        onClick={() => { onChange(problem.id, setSmallUnitSubjectPayload(problem.smallUnits, u.id, buildSubjectPayload(subject, editPayloadValues, u.subjectPayload))); setEditingPayloadId(null); }}>
+                        保存
+                      </button>
+                      <button type="button" className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
+                        onClick={() => setEditingPayloadId(null)}>
+                        やめる
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" className="mt-2 text-xs text-slate-400"
+                    onClick={() => { setEditingPayloadId(u.id); setEditPayloadValues({ ...(u.subjectPayload || {}) }); }}>
+                    科目の項目を直す
+                  </button>
+                )
+              )}
             </li>
           ))}
         </ul>

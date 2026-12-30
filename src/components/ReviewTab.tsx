@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import PixelIcon from './PixelIcon';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 import { selectSmallUnitsForReview, setSmallUnitStatus } from '../lib/smallUnits';
+import { SubjectPayloadView } from './SubjectPayloadFields';
 import type { MistakeRecord } from '../lib/mistakeRecords';
 import type { SelectedMistake } from '../lib/selectedMistakes';
 import type { MistakePatternDoc } from '../lib/mistakePatterns';
@@ -31,6 +32,7 @@ import { NextActionLabel } from './NextActionLabel';
 
 interface ReviewTabProps {
   problems: MathProblem[];
+  viewSignal?: { view: 'today' | 'stuck'; nonce: number } | null;
   onOpenProblem: (id: string) => void;
   /** 小さい単位の仕分け更新（既存 handleUpdateProblemSmallUnits 経路） */
   onUpdateProblemSmallUnits?: (problemId: string, units: SmallUnit[]) => void;
@@ -158,6 +160,7 @@ function TopicRecommendationItem({
 
 export default function ReviewTab({
   problems,
+  viewSignal,
   onOpenProblem,
   onUpdateProblemSmallUnits,
   onOpenExplanationAnchor,
@@ -203,6 +206,7 @@ export default function ReviewTab({
 }: ReviewTabProps) {
   // 表示切り替え: 今日の復習 / ミス記録
   const [view, setView] = useState<'today' | 'stuck'>('today');
+  React.useEffect(() => { if (viewSignal) setView(viewSignal.view); }, [viewSignal]);
   // 問題名タップでは移動せず、その場で問題文を開く
   const [peekProblemId, setPeekProblemId] = useState<string | null>(null);
 
@@ -319,7 +323,7 @@ export default function ReviewTab({
     <div className="flex-1 w-full overflow-y-auto">
       <div className="w-full px-3 sm:px-4 lg:px-6 py-4 space-y-4">
         {/* 表示切り替え: 今日の復習 / ミス記録 */}
-        <div className="flex bg-white border border-slate-200 rounded-xl p-1 shadow-2xs" role="tablist" aria-label="復習タブの表示切り替え">
+        <div className="flex bg-white border border-slate-200 rounded-xl p-1 shadow-2xs" role="tablist" aria-label="今日と復習の表示切り替え">
           <button
             type="button"
             role="tab"
@@ -329,7 +333,7 @@ export default function ReviewTab({
               view === 'today' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
             }`}
           >
-            今日の復習
+            今日
           </button>
           <button
             type="button"
@@ -379,7 +383,7 @@ export default function ReviewTab({
             {/* ヘッダー（v364: 説明文は削除、見出しだけ） */}
             <h2 className="flex items-center gap-2 font-extrabold text-slate-900 text-base px-1">
               <PixelIcon name="review" size={28} tile />
-              今日の復習
+              今日
             </h2>
 
             {/* 小さい単位（0件の時は節ごと出さない。仕分け直後の取り消しだけ残す） */}
@@ -457,6 +461,7 @@ export default function ReviewTab({
                             {unit.trap && (
                               <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
                             )}
+                            <SubjectPayloadView payload={unit.subjectPayload} />
                             {!unit.answer && !unit.trap && (
                               <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
                             )}

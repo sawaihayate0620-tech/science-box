@@ -44,6 +44,7 @@ import {
 import { MathProblem, ChatMessage, CrossProblemNote, ProblemFolder, TriggerCard, SolutionTheme, CorrectionRecord } from '../types';
 import { normalizeProblemFolderIds } from '../lib/folderUtils';
 import { sanitizeSmallUnits } from '../lib/smallUnits';
+import { sanitizeSubjectPayload } from '../lib/subjectPayload';
 import { DEFAULT_BOTTOM_BAR_TABS, DEFAULT_HIDDEN_TABS, DEFAULT_TAB_ORDER, MAX_BOTTOM_BAR_TABS, PINNED_TAB_ID, TAB_LABELS } from '../lib/tabOrder';
 import { loadQuickKeywords, saveQuickKeywords, DEFAULT_QUICK_KEYWORDS } from '../lib/quizUtils';
 import { parseProblemFields, serializeProblemFields } from '../lib/tagUtils';
@@ -360,6 +361,8 @@ export function parseImportJsonString(text: string): BackupDataFormat {
         ? item.masteryStatus
         : (item.isWeak ? 'failed' : 'unattempted'),
       smallUnits: sanitizeSmallUnits(item.smallUnits, String(item.id || '')),
+      subjectPayload: sanitizeSubjectPayload(item.subjectPayload),
+      subjectPayloadUpdatedAt: item.subjectPayloadUpdatedAt ? String(item.subjectPayloadUpdatedAt) : undefined,
       ...normalizeProblemFolderIds(item.folderIds, item.folderId),
     };
   });
@@ -1443,7 +1446,7 @@ export default function DataManagementModal({
                     </button>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    タブの並び順と表示/非表示、下タブバーに出すタブの設定です。変更はすぐに反映され、同期すると他の端末でも同じになります。「問題解説」はデータ管理への入り口を含むため、先頭に固定で常に表示されます。非表示にしてもデータは消えません。
+                    タブの並び順と表示/非表示、下タブバーに出すタブの設定です。変更はすぐに反映され、同期すると他の端末でも同じになります。主タブは今日・素材・復習・ノート・保管庫の5つ（ホームを入れて6つ）です。「素材」は常に表示されます。データ管理の入口はホームにあります。非表示にしてもデータは消えません。
                   </p>
                   <div className="space-y-1">
                     {tabOrder.map((tabId, idx) => {
@@ -1459,7 +1462,7 @@ export default function DataManagementModal({
                           <span className="text-[10px] font-mono text-slate-500 w-4 text-right shrink-0">{idx + 1}</span>
                           <span className="flex-1 font-bold text-slate-700 truncate">{TAB_LABELS[tabId] || tabId}</span>
                           {isPinned && (
-                            <span className="text-[9px] px-1 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-bold shrink-0">先頭に固定</span>
+                            <span className="text-[9px] px-1 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-bold shrink-0">常に表示</span>
                           )}
                           {isHidden && (
                             <span className="text-[9px] px-1 py-0.5 rounded bg-slate-100 text-slate-500 font-bold shrink-0">非表示中</span>
@@ -1486,12 +1489,12 @@ export default function DataManagementModal({
                               バー
                             </button>
                           )}
-                          {!isPinned && (
+                          {(
                             <>
                               <button
                                 type="button"
                                 data-testid={`tab-order-up-${tabId}`}
-                                disabled={idx <= 1}
+                                disabled={idx === 0}
                                 onClick={() => {
                                   const next = [...tabOrder];
                                   [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
@@ -1516,7 +1519,7 @@ export default function DataManagementModal({
                               >
                                 <ChevronDown className="w-3.5 h-3.5" />
                               </button>
-                              {onHiddenTabsChange && (
+                              {!isPinned && onHiddenTabsChange && (
                                 <button
                                   type="button"
                                   data-testid={`tab-order-visibility-${tabId}`}

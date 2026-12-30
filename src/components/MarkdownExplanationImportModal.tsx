@@ -3317,7 +3317,7 @@ tags: 化学, 反応と計算
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">
-                    <span>北海道大学 理科「思考回路インストール」専属講師 プロンプト</span>
+                    <span>北海道大学 理科の箱 専属講師 プロンプト</span>
                     <span className="text-[10px] bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.2 rounded">
                       Markdown出力版
                     </span>
