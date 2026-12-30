@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * 📖 典型解法インデックス辞典 (Solution Dictionary Tab)
+ * 📖 典型手順メモ (Solution Dictionary Tab)
  * 「マイ経験則ノート」と機能的に完全同一（カタログ一覧＆フォーカス2ペイン、ピン留め、
  * 検索・単元フィルター、Markdown＋KaTeX数式編集、写真・答案添付、関連過去問リンク、
  * 外部AI対話・検証ログ）、ただしデータと用途は完全に分離して使い分ける専用タブ。
@@ -706,7 +706,7 @@ export default memo(function SolutionDictionaryTab({
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-base font-black text-slate-900 tracking-tight shrink-0">解法インデックス辞典</h2>
             <span className="text-xs font-bold text-slate-500">
-              全{themes.length}件の定石
+              全{themes.length}件の手順
             </span>
           </div>
         </div>

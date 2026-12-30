@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ScienceSubject, SubjectPayload } from '../types';
 import {
-  BIO_FIELDS,
+  SUBJECT_PAYLOAD_CHOICES,
   SUBJECT_PAYLOAD_FIELDS,
   subjectPayloadEntries,
   type SubjectPayloadKey,
@@ -41,15 +41,15 @@ export function SubjectPayloadInputs({ subject, values, onChange, idPrefix }: In
           <label htmlFor={`${idPrefix}-${def.key}`} className="mb-1 block text-xs font-bold text-slate-600">
             {def.label}（任意）
           </label>
-          {def.key === 'bioField' ? (
+          {SUBJECT_PAYLOAD_CHOICES[def.key] ? (
             <select
               id={`${idPrefix}-${def.key}`}
               value={values[def.key] || ''}
               onChange={(e) => onChange(def.key, e.target.value)}
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm"
             >
-              <option value="">分野なし</option>
-              {BIO_FIELDS.map((field) => <option key={field} value={field}>{field}</option>)}
+              <option value="">{def.label}なし</option>
+              {SUBJECT_PAYLOAD_CHOICES[def.key]!.map((field) => <option key={field} value={field}>{field}</option>)}
             </select>
           ) : (
             <input

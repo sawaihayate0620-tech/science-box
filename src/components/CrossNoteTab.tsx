@@ -1174,9 +1174,9 @@ export default memo(function CrossNoteTab({
           </div>
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-xs font-bold tracking-wide text-slate-500 shrink-0 flex items-center gap-1.5">
-              <span>マイ経験則ノート</span>
+              <span>型メモ</span>
               <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60 hidden sm:inline">
-                思考の型・解法鉄則
+                図・条件・手順の型
               </span>
             </h2>
             <span className="text-xs font-bold text-slate-500">
@@ -1593,7 +1593,7 @@ export default memo(function CrossNoteTab({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-extrabold text-slate-700 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-blue-600" />
-                    <span>経験則ノート一覧</span>
+                    <span>型メモ一覧</span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-bold text-slate-500">

@@ -503,9 +503,9 @@ export default memo(function PrinciplesDictionary({
       {/* Header Banner */}
       <div className="bg-blue-700 text-white rounded-2xl px-3.5 py-2.5 shadow-md flex items-center gap-2.5 min-w-0">
         <span className="bg-white/90 rounded-xl p-1 shrink-0"><PixelIcon name="principles" size={24} /></span>
-        <h2 className="text-base font-extrabold tracking-tight truncate">脳内定石カード集（鉄則辞書）</h2>
+        <h2 className="text-base font-extrabold tracking-tight truncate">用語・図の型</h2>
         <span className="ml-auto text-xs font-bold text-blue-100 shrink-0">
-          蓄積された定石 <span className="text-white font-black">{extractedList.length}項目</span>
+          蓄積された型 <span className="text-white font-black">{extractedList.length}項目</span>
         </span>
       </div>
 
@@ -517,7 +517,7 @@ export default memo(function PrinciplesDictionary({
             <SearchInputBar
               id="principles-search-input"
               value={appliedSearchTerm}
-              placeholder="定石・問題文・キーワードで検索（例: 物質量、対照実験、保存量、図表の読み順）..."
+              placeholder="用語・図の型・素材・キーワードで検索（例: 物質量、対照実験、保存量、図表の読み順）..."
               size="md"
               onSearch={handleExecuteSearch}
               onClear={handleClearSearch}

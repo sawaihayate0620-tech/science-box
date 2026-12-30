@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import PixelIcon from './PixelIcon';
-import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
+import type { FigureMask, FigurePin, FigureStroke, MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 import {
   chemistryCalculationBack, effectiveSmallUnitSubject, isChemistryCalculationUnit,
   isPhysicsCalculationUnit, latestSmallUnitReview, physicsCalculationBack, problemSubject,
@@ -30,6 +30,10 @@ import {
 import type { MusePatrolProblemNote, MusePatrolReply } from '../lib/musePatrol';
 import type { ImportFeedbackResult } from '../hooks/useMistakePatterns';
 import StuckPointsView from './StuckPointsView';
+import FigureMaskImage from './FigureMaskImage';
+import { selectTodayDiscourse } from '../lib/discourseShelf';
+import { daysUntilExam, saveExamDate, storedExamDate } from '../lib/examSchedule';
+import { visibleFigureMasks } from '../lib/figureAnnotations';
 import ProblemPeekModal from './ProblemPeekModal';
 import { RecommendationCard } from './RecommendationCard';
 import { parseProblemFields } from '../lib/tagUtils';
@@ -43,6 +47,11 @@ interface ReviewTabProps {
   onUpdateProblemSmallUnits?: (problemId: string, units: SmallUnit[]) => void;
   /** 同じ軸の罠を2回踏んだら、罠だけの単位候補を候補箱へ（v22） */
   onProposeAxisTrapUnits?: (problem: MathProblem, traps: { trap: string; count: number }[]) => void;
+  /** 物理の白図描画（今日の仕分けでも描ける。素材の書き込みとして保存） */
+  onChangeFigureAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[], strokes: FigureStroke[]) => void;
+  /** 空の今日画面から素材追加・北大過去問取り込みへ */
+  onOpenProblemIntake?: () => void;
+  onOpenHokudaiImport?: () => void;
   /** ミス記録の目印から解説の該当箇所へ（v417） */
   onOpenExplanationAnchor?: (problemId: string, anchor: { explanationSectionTitle?: string; explanationQuote?: string }) => void;
   /** 巡回のおすすめ（Museのミスノートと同じデータ。巡回ごとに入れ替わる） */
@@ -171,6 +180,9 @@ export default function ReviewTab({
   onOpenProblem,
   onUpdateProblemSmallUnits,
   onProposeAxisTrapUnits,
+  onChangeFigureAnnotations,
+  onOpenProblemIntake,
+  onOpenHokudaiImport,
   onOpenExplanationAnchor,
   recommendations = [],
   recommendationsUpdatedAt = null,
@@ -300,9 +312,14 @@ export default function ReviewTab({
     [problems]
   );
   const smallUnitReviewEntries = smallUnitReviewAll.slice(0, 20);
+  const [examDate, setExamDate] = useState<string>(() => storedExamDate() || '');
+  const todayDiscourse = useMemo(
+    () => selectTodayDiscourse(problems, 5, new Date(), examDate || undefined),
+    [problems, examDate],
+  );
+  const examRemaining = examDate
+    ? daysUntilExam(examDate, new Date().toLocaleDateString('sv-SE')) : null;
   const [revealedUnitIds, setRevealedUnitIds] = useState<Set<string>>(new Set());
-  // 物理の正解図重ね（既定は隠す。重ねたまま仕分けできるよう状態を保つ）
-  const [overlayUnitIds, setOverlayUnitIds] = useState<Set<string>>(new Set());
   const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string; direction?: 'forward' | 'reverse' } | null>(null);
 
   const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus, direction?: 'forward' | 'reverse') => {
@@ -405,6 +422,19 @@ export default function ReviewTab({
               <p className="mt-1 text-xs font-bold text-slate-500">
                 図・反応・部位・軸をめくって、分かった／曖昧／無理に分ける
               </p>
+              <label className="mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                試験日
+                <input
+                  type="date"
+                  value={examDate}
+                  data-testid="review-exam-date"
+                  onChange={(e) => { setExamDate(e.target.value); saveExamDate(e.target.value || undefined); }}
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700"
+                />
+                {examRemaining !== null && (
+                  <span>{examRemaining >= 0 ? `残り${examRemaining}日・期限は残りで切る` : '試験日を過ぎている'}</span>
+                )}
+              </label>
             </div>
 
             {/* 小さい単位（今日の仕分けの主役。0件でも節を出して空の形を見せる） */}
@@ -437,9 +467,25 @@ export default function ReviewTab({
                 )}
                 <div className="space-y-2.5">
                   {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
-                    <p className="text-sm font-bold text-slate-500 leading-relaxed" data-testid="review-small-units-empty">
-                      今日が期限の小さい単位はない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
-                    </p>
+                    <div data-testid="review-small-units-empty">
+                      <p className="text-sm font-bold text-slate-500 leading-relaxed">
+                        今日が期限の小さい単位はない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {onOpenProblemIntake && (
+                          <button type="button" onClick={onOpenProblemIntake} data-testid="review-empty-add-material"
+                            className="rounded-full bg-teal-600 px-4 py-2 text-xs font-black text-white cursor-pointer active:scale-95">
+                            素材を追加する
+                          </button>
+                        )}
+                        {onOpenHokudaiImport && (
+                          <button type="button" onClick={onOpenHokudaiImport} data-testid="review-empty-hokudai-import"
+                            className="rounded-full bg-white border border-teal-300 px-4 py-2 text-xs font-black text-teal-700 cursor-pointer active:scale-95">
+                            北大過去問を取り込む
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   )}
                   {smallUnitReviewEntries.map(({ problemId, unit, direction, dueAt }) => {
                     const parent = problemById.get(problemId);
@@ -479,7 +525,6 @@ export default function ReviewTab({
                       ? physicsCalculationBack(unit) : null;
                     const branch = unit.kind === 'separation' ? separationBranch(unit) : null;
                     const isPhysics = unitSubject === '物理';
-                    const showOverlay = overlayUnitIds.has(entryKey);
                     const earthPin = unitSubject === '地学' ? unit.readingStartPin : undefined;
                     const earthTrapReason = unit.subjectPayload?.axisTrap?.trim() || unit.trap;
                     return (
@@ -550,24 +595,53 @@ export default function ReviewTab({
                             </span>
                           )}
                         </button>
-                        {isPhysics && parent?.problemFile?.data && parent?.answerFigureFile?.data && (
-                          <div className="mt-2" data-testid="review-physics-overlay">
-                            <div className="relative overflow-hidden rounded-xl bg-slate-100">
-                              <img src={parent.problemFile.data} alt={parent.problemFile.name || '白図'} className="block max-h-64 w-full object-contain" />
-                              {showOverlay && (
-                                <img src={parent.answerFigureFile.data} alt={parent.answerFigureFile.name || '正解図'}
-                                  className="absolute inset-0 h-full w-full object-contain opacity-50" data-testid="review-physics-overlay-img" />
-                              )}
-                            </div>
-                            <button type="button" aria-pressed={showOverlay}
-                              onClick={() => setOverlayUnitIds((prev) => {
-                                const next = new Set(prev);
-                                if (next.has(entryKey)) next.delete(entryKey); else next.add(entryKey);
-                                return next;
-                              })}
-                              className="mt-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-700 cursor-pointer">
-                              {showOverlay ? '正解図の重ねを消す' : '正解図を重ねる（重ねたまま仕分け）'}
-                            </button>
+                        {parent?.problemFile?.data && !(earthPin && !unit.figureRect) && (
+                          <div className="mt-2" data-testid="review-unit-figure">
+                            {isPhysics ? (
+                              <div data-testid="review-physics-white-diagram">
+                                <FigureMaskImage
+                                  problemId={problemId}
+                                  src={parent.problemFile.data}
+                                  alt={parent.problemFile.name || '白図'}
+                                  masks={parent.figureMasks}
+                                  pins={parent.figurePins}
+                                  strokes={parent.figureStrokes}
+                                  overlaySrc={parent.answerFigureFile?.data || undefined}
+                                  overlayAlt={parent.answerFigureFile?.name || '正解図'}
+                                  onChangeAnnotations={onChangeFigureAnnotations}
+                                />
+                                <p className="mt-1 text-[11px] font-bold text-slate-500">
+                                  白図に描いてからめくる。正解図の重ねは既定で隠れている。
+                                </p>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                aria-expanded={revealed}
+                                data-testid="review-unit-figure-mask"
+                                onClick={() => setRevealedUnitIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(entryKey)) next.delete(entryKey); else next.add(entryKey);
+                                  return next;
+                                })}
+                                className="relative block w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer"
+                              >
+                                <img src={parent.problemFile.data} alt={parent.problemFile.name || '親素材の図'}
+                                  className="block max-h-64 w-full object-contain" />
+                                {(unit.figureRect ? [unit.figureRect] : visibleFigureMasks(parent.figureMasks)).map((rect, i) => (
+                                  <span key={i} aria-label="この単位の隠す場所"
+                                    className={revealed
+                                      ? 'absolute rounded-md border-2 border-dashed border-teal-500 bg-transparent'
+                                      : 'absolute rounded-md border-2 border-slate-800 bg-slate-800'}
+                                    style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }} />
+                                ))}
+                                {earthPin && (
+                                  <span aria-label="読み始めピン"
+                                    className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
+                                    style={{ left: `${earthPin.x * 100}%`, top: `${earthPin.y * 100}%` }}>始</span>
+                                )}
+                              </button>
+                            )}
                           </div>
                         )}
                         {revealed && (
@@ -658,6 +732,34 @@ export default function ReviewTab({
                 </div>
               </div>
             )}
+
+            {/* 今日やる論述（生物。知識カードの仕分けとは別枠、期限の古い順） */}
+            <div className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4 space-y-3" data-testid="review-today-discourse">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-black text-slate-900 text-base">今日やる論述</h3>
+                <span className="text-[10px] font-bold text-slate-500">期限到来分だけ最大5件</span>
+              </div>
+              {todayDiscourse.length === 0 ? (
+                <p className="text-sm font-bold text-slate-500">今日が期限の論述はない。</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {todayDiscourse.map((entry) => (
+                    <div key={entry.unit.id} className="rounded-xl border border-slate-200 px-3.5 py-3"
+                      data-testid={`review-today-discourse-${entry.unit.id}`}>
+                      <p className="font-extrabold text-sm leading-relaxed text-slate-800">{entry.unit.prompt}</p>
+                      <p className="mt-1 text-[11px] font-bold text-slate-500">
+                        期限 {entry.dueAt.slice(5).replace('-', '/')}・提出{entry.submissionCount}回
+                        {entry.missedKeywords.length > 0 && `・落とした語：${entry.missedKeywords.join('、')}`}
+                      </p>
+                      <button type="button" onClick={() => onOpenProblem(entry.problemId)}
+                        className="mt-1.5 text-[11px] font-black text-teal-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left">
+                        論述棚を開く{entry.problemTitle ? `：${entry.problemTitle}` : ''}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* 巡回の復習トピック */}
             {(topicRecommendations.length > 0 || topicHistoryGroups.length > 0) && (

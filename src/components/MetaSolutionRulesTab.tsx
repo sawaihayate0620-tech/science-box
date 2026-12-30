@@ -735,7 +735,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
       {/* Hero Header */}
       <div className="bg-slate-900 rounded-2xl px-3.5 py-2.5 text-white shadow-md border border-slate-800 flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
         <span className="bg-white/90 rounded-xl p-1 shrink-0"><PixelIcon name="metaRules" size={24} /></span>
-        <h2 className="text-base font-black tracking-tight min-w-0">抽象化メタ解法ルール一覧</h2>
+        <h2 className="text-base font-black tracking-tight min-w-0">読み方の型一覧</h2>
         <span className="ml-auto text-xs font-bold text-slate-300">
           集約ルール <span className="text-amber-300 font-black">{allRuleItems.length}件</span>
           <span className="text-slate-500"> ・ </span>登録問題 {problems.length}問
@@ -764,7 +764,7 @@ export const MetaSolutionRulesTab: React.FC<MetaSolutionRulesTabProps> = ({
           <SearchInputBar
             id="meta-rules-search-input"
             value={appliedSearchTerm}
-            placeholder="メタ解法ルール・問題文・大学名・キーワードを検索 (Enterで確定)..."
+            placeholder="読み方の型・素材・大学名・キーワードを検索 (Enterで確定)..."
             size="md"
             onSearch={handleExecuteSearch}
             onClear={handleClearSearch}
