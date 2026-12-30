@@ -7,7 +7,7 @@ import { initialVisibleSectionCount, usesStagedExplanation } from '../../src/lib
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('v31 staged explanation, patrol reason, candidate lightness, train entry', () => {
-  it('version is 43', () => { expect(APP_VERSION).toBe(43); });
+  it('version is 44', () => { expect(APP_VERSION).toBe(44); });
 
   it('explanation starts with first move only and reveals chapter by chapter', () => {
     const sections = splitAnalysisSections('冒頭\n### 方針\nA\n### 分岐\nB\n### 詳細\nC');
