@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import type { MathProblem, SmallUnit, SmallUnitDirection, SmallUnitKind, SmallUnitStatus } from '../types';
 import {
-  SMALL_UNIT_KINDS, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit, problemSubject,
+  SMALL_UNIT_KINDS, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit,
+  isPhysicsCalculationUnit, physicsCalculationBack, problemSubject, setReadingStartPin,
   setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
   smallUnitDirectionStates, smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
 } from '../lib/smallUnits';
@@ -47,6 +48,7 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
   const [pinX, setPinX] = useState('');
   const [pinY, setPinY] = useState('');
   const [editingPayloadId, setEditingPayloadId] = useState<string | null>(null);
+  const [pinDrafts, setPinDrafts] = useState<Record<string, { x: string; y: string }>>({});
   const [editPayloadValues, setEditPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
   const units = visibleSmallUnits(problem.smallUnits);
   const subject = problemSubject(problem);
@@ -139,6 +141,33 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   {u.readingStartPin && (
                     <p className="mt-0.5 text-xs font-bold text-rose-600">
                       読み始めピン 横{Math.round(u.readingStartPin.x * 100)}%・縦{Math.round(u.readingStartPin.y * 100)}%
+                      {(u.readingStartPinHistory || []).length > 1
+                        ? `・履歴${(u.readingStartPinHistory || []).length}回（${(u.readingStartPinHistory || []).map((h) => `${Math.round(h.x * 100)},${Math.round(h.y * 100)}`).join(' → ')}）`
+                        : ''}
+                    </p>
+                  )}
+                  {subject === '地学' && u.readingStartPin && (
+                    <span className="mt-1 flex items-center gap-1.5 flex-wrap">
+                      <input aria-label="ピンを移す 横%" type="number" min="0" max="100" placeholder="横%"
+                        value={pinDrafts[u.id]?.x ?? ''}
+                        onChange={(e) => setPinDrafts((prev) => ({ ...prev, [u.id]: { x: e.target.value, y: prev[u.id]?.y ?? '' } }))}
+                        className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+                      <input aria-label="ピンを移す 縦%" type="number" min="0" max="100" placeholder="縦%"
+                        value={pinDrafts[u.id]?.y ?? ''}
+                        onChange={(e) => setPinDrafts((prev) => ({ ...prev, [u.id]: { x: prev[u.id]?.x ?? '', y: e.target.value } }))}
+                        className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" />
+                      <button type="button"
+                        disabled={!pinDrafts[u.id]?.x.trim() || !pinDrafts[u.id]?.y.trim()}
+                        onClick={() => onChange(problem.id, setReadingStartPin(problem.smallUnits, u.id,
+                          { x: Number(pinDrafts[u.id].x) / 100, y: Number(pinDrafts[u.id].y) / 100 }))}
+                        className="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800 disabled:opacity-40">
+                        ピンを移す（履歴に残る）
+                      </button>
+                    </span>
+                  )}
+                  {isPhysicsCalculationUnit(u, subject) && !physicsCalculationBack(u) && (
+                    <p className="mt-0.5 text-xs font-bold text-amber-700">
+                      物理計算の裏（手順・単位と次元の検算・落とし方）が揃うまで今日の仕分けに出ない
                     </p>
                   )}
                   {isChemistryCalculationUnit(u, subject) && !chemistryCalculationBack(u) && (

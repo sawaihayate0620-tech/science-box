@@ -3,7 +3,8 @@ import PixelIcon from './PixelIcon';
 import type { MathProblem, SmallUnit, SmallUnitStatus } from '../types';
 import {
   chemistryCalculationBack, effectiveSmallUnitSubject, isChemistryCalculationUnit,
-  latestSmallUnitReview, problemSubject, selectSmallUnitsForReview, smallUnitDirectionStates,
+  isPhysicsCalculationUnit, latestSmallUnitReview, physicsCalculationBack, problemSubject,
+  repeatedAxisTraps, selectSmallUnitsForReview, separationBranch, smallUnitDirectionStates,
   setSmallUnitStatus, smallUnitKindDef, smallUnitQuestion, undoSmallUnitSort,
 } from '../lib/smallUnits';
 import { SubjectPayloadView } from './SubjectPayloadFields';
@@ -40,6 +41,8 @@ interface ReviewTabProps {
   onOpenProblem: (id: string) => void;
   /** 小さい単位の仕分け更新（既存 handleUpdateProblemSmallUnits 経路） */
   onUpdateProblemSmallUnits?: (problemId: string, units: SmallUnit[]) => void;
+  /** 同じ軸の罠を2回踏んだら、罠だけの単位候補を候補箱へ（v22） */
+  onProposeAxisTrapUnits?: (problem: MathProblem, traps: { trap: string; count: number }[]) => void;
   /** ミス記録の目印から解説の該当箇所へ（v417） */
   onOpenExplanationAnchor?: (problemId: string, anchor: { explanationSectionTitle?: string; explanationQuote?: string }) => void;
   /** 巡回のおすすめ（Museのミスノートと同じデータ。巡回ごとに入れ替わる） */
@@ -167,6 +170,7 @@ export default function ReviewTab({
   viewSignal,
   onOpenProblem,
   onUpdateProblemSmallUnits,
+  onProposeAxisTrapUnits,
   onOpenExplanationAnchor,
   recommendations = [],
   recommendationsUpdatedAt = null,
@@ -297,12 +301,20 @@ export default function ReviewTab({
   );
   const smallUnitReviewEntries = smallUnitReviewAll.slice(0, 20);
   const [revealedUnitIds, setRevealedUnitIds] = useState<Set<string>>(new Set());
+  // 物理の正解図重ね（既定は隠す。重ねたまま仕分けできるよう状態を保つ）
+  const [overlayUnitIds, setOverlayUnitIds] = useState<Set<string>>(new Set());
   const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string; direction?: 'forward' | 'reverse' } | null>(null);
 
   const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus, direction?: 'forward' | 'reverse') => {
     const problem = problemById.get(problemId);
     if (!problem || !onUpdateProblemSmallUnits) return;
-    onUpdateProblemSmallUnits(problemId, setSmallUnitStatus(problem.smallUnits, unitId, status, { direction }));
+    const nextUnits = setSmallUnitStatus(problem.smallUnits, unitId, status, { direction });
+    onUpdateProblemSmallUnits(problemId, nextUnits);
+    // 地学: 同じ軸の罠を2回踏んだら罠だけの単位候補を候補箱へ
+    if (status !== 'ok' && onProposeAxisTrapUnits) {
+      const traps = repeatedAxisTraps([{ id: problemId, smallUnits: nextUnits }]);
+      if (traps.length) onProposeAxisTrapUnits(problem, traps);
+    }
     setRevealedUnitIds((prev) => {
       const next = new Set(prev);
       next.delete(unitId);
@@ -436,7 +448,9 @@ export default function ReviewTab({
                     // 化学の双方向: reverse は生成物（答え）を見せて条件（問い）をめくる
                     const shownPrompt = direction === 'reverse' ? (unit.answer || unit.prompt) : unit.prompt;
                     const shownAnswer = direction === 'reverse' ? unit.prompt : unit.answer;
-                    const directionLabel = direction === 'forward' ? '条件→生成物' : direction === 'reverse' ? '生成物→条件' : '';
+                    const directionLabel = unit.kind === 'separation'
+                      ? (direction === 'forward' ? '試薬→沈殿・色' : direction === 'reverse' ? '沈殿・色→試薬' : '')
+                      : direction === 'forward' ? '条件→生成物' : direction === 'reverse' ? '生成物→条件' : '';
                     const parentSubject = problemSubject(parent);
                     const unitSubject = effectiveSmallUnitSubject(unit, parentSubject);
                     const kindLabel = smallUnitKindDef(unit.kind)?.label;
@@ -461,6 +475,11 @@ export default function ReviewTab({
                       : '';
                     const chemBack = isChemistryCalculationUnit(unit, parentSubject)
                       ? chemistryCalculationBack(unit) : null;
+                    const physBack = isPhysicsCalculationUnit(unit, parentSubject)
+                      ? physicsCalculationBack(unit) : null;
+                    const branch = unit.kind === 'separation' ? separationBranch(unit) : null;
+                    const isPhysics = unitSubject === '物理';
+                    const showOverlay = overlayUnitIds.has(entryKey);
                     const earthPin = unitSubject === '地学' ? unit.readingStartPin : undefined;
                     const earthTrapReason = unit.subjectPayload?.axisTrap?.trim() || unit.trap;
                     return (
@@ -531,6 +550,26 @@ export default function ReviewTab({
                             </span>
                           )}
                         </button>
+                        {isPhysics && parent?.problemFile?.data && parent?.answerFigureFile?.data && (
+                          <div className="mt-2" data-testid="review-physics-overlay">
+                            <div className="relative overflow-hidden rounded-xl bg-slate-100">
+                              <img src={parent.problemFile.data} alt={parent.problemFile.name || '白図'} className="block max-h-64 w-full object-contain" />
+                              {showOverlay && (
+                                <img src={parent.answerFigureFile.data} alt={parent.answerFigureFile.name || '正解図'}
+                                  className="absolute inset-0 h-full w-full object-contain opacity-50" data-testid="review-physics-overlay-img" />
+                              )}
+                            </div>
+                            <button type="button" aria-pressed={showOverlay}
+                              onClick={() => setOverlayUnitIds((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(entryKey)) next.delete(entryKey); else next.add(entryKey);
+                                return next;
+                              })}
+                              className="mt-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-700 cursor-pointer">
+                              {showOverlay ? '正解図の重ねを消す' : '正解図を重ねる（重ねたまま仕分け）'}
+                            </button>
+                          </div>
+                        )}
                         {revealed && (
                           <div className="mt-2 space-y-1">
                             {chemBack ? (
@@ -539,8 +578,21 @@ export default function ReviewTab({
                                 <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 検算 </span>{chemBack.verification}</li>
                                 <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{chemBack.trap}</li>
                               </ol>
+                            ) : physBack ? (
+                              <ol className="space-y-1.5" data-testid="review-physics-calculation-back">
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">1 手順 </span>{physBack.procedure}</li>
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 単位・次元の検算 </span>{physBack.dimensionCheck}</li>
+                                <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{physBack.trap}</li>
+                                {shownAnswer && <li className="text-sm leading-relaxed text-slate-700">{shownAnswer}</li>}
+                              </ol>
                             ) : (
                               <>
+                                {branch && (
+                                  <p className="text-sm leading-relaxed text-slate-700" data-testid="review-separation-branch">
+                                    <span className="font-black text-teal-700">試薬 </span>{branch.reagent}
+                                    <span className="font-black text-teal-700"> → 沈殿・色 </span>{branch.outcome}
+                                  </p>
+                                )}
                                 {shownAnswer && (
                                   <p className="text-sm leading-relaxed text-slate-700">{shownAnswer}</p>
                                 )}
@@ -557,9 +609,12 @@ export default function ReviewTab({
                             )}
                             <SubjectPayloadView
                               payload={unit.subjectPayload}
-                              excludeKeys={chemBack ? ['procedure', 'verification'] : earthPin ? ['axisTrap'] : []}
+                              excludeKeys={chemBack ? ['procedure', 'verification']
+                                : physBack ? ['procedure', 'dimensionCheck']
+                                : branch ? ['reagent', 'precipitate', 'colorChange']
+                                : earthPin ? ['axisTrap'] : []}
                             />
-                            {!shownAnswer && !unit.trap && !chemBack && (
+                            {!shownAnswer && !unit.trap && !chemBack && !physBack && (
                               <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
                             )}
                             <div className="flex gap-2 flex-wrap pt-1.5">

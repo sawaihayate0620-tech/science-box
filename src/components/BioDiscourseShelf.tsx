@@ -32,6 +32,8 @@ export default function BioDiscourseShelf({
   const [missedDraft, setMissedDraft] = useState('');
   const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({});
   const [revealedMasked, setRevealedMasked] = useState(false);
+  // 再提出中: 元の提出IDと伏せる語（落としたキーワードだけ）
+  const [resubmitting, setResubmitting] = useState<{ ofId: string; masked: string[] } | null>(null);
   if (!shouldShowDiscourseShelf(problem)) return null;
 
   const shelves = splitBioShelves(problem);
@@ -48,12 +50,14 @@ export default function BioDiscourseShelf({
     const missed = missedDraft.split(/[・、,\n]/).map((k) => k.trim()).filter(Boolean);
     const nextSubmissions = [
       ...(problem.discourseSubmissions || []),
-      createDiscourseSubmission(answerDraft, missed),
+      createDiscourseSubmission(answerDraft, missed, new Date().toISOString(),
+        resubmitting ? { resubmissionOf: resubmitting.ofId, maskedKeywords: resubmitting.masked } : undefined),
     ];
     onChangeSubmissions(problem.id, nextSubmissions);
     const repeatedNow = repeatedMissedKeywords(nextSubmissions).map((entry) => entry.keyword);
     if (repeatedNow.length) onProposeKnowledgeCards?.(problem, repeatedNow);
     setRevealedMasked(false);
+    setResubmitting(null);
     setAnswerDraft('');
     setMissedDraft('');
   };
@@ -120,7 +124,17 @@ export default function BioDiscourseShelf({
       )}
 
       <div className="space-y-2">
-        <h4 className="text-sm font-extrabold text-slate-800">論述を提出する</h4>
+        <h4 className="text-sm font-extrabold text-slate-800">{resubmitting ? '落とした語を伏せて再提出する' : '論述を提出する'}</h4>
+        {resubmitting && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5" data-testid="discourse-resubmit-masked">
+            <p className="text-xs font-extrabold text-rose-800">伏せている語（前の答案は消さずに残る）</p>
+            <p className="mt-1 text-sm font-bold text-slate-800">
+              {resubmitting.masked.map((keyword) => maskDiscourseKeyword(keyword)).join('・') || 'なし'}
+            </p>
+            <button type="button" onClick={() => setResubmitting(null)}
+              className="mt-1 text-xs font-extrabold text-rose-700 underline cursor-pointer">再提出をやめる</button>
+          </div>
+        )}
         <textarea
           value={answerDraft}
           onChange={(e) => setAnswerDraft(e.target.value)}
@@ -143,7 +157,7 @@ export default function BioDiscourseShelf({
           data-testid="discourse-submit"
           className="px-4 py-2 rounded-full bg-teal-600 text-white text-sm font-extrabold cursor-pointer disabled:opacity-40"
         >
-          提出を記録する
+          {resubmitting ? '再提出を記録する' : '提出を記録する'}
         </button>
       </div>
 
@@ -152,7 +166,11 @@ export default function BioDiscourseShelf({
           <h4 className="text-sm font-extrabold text-slate-800">提出記録 {submissions.length}件</h4>
           {submissions.map((s) => (
             <article key={s.id} className="rounded-xl border border-slate-200 px-3 py-2.5" data-testid={`discourse-submission-${s.id}`}>
-              <p className="text-xs font-bold text-slate-500">{new Date(s.submittedAt).toLocaleString('ja-JP')}</p>
+              <p className="text-xs font-bold text-slate-500">
+                {new Date(s.submittedAt).toLocaleString('ja-JP')}
+                {s.resubmissionOf ? '・再提出' : ''}
+                {s.maskedKeywords?.length ? `・伏せた語 ${s.maskedKeywords.map((k) => maskDiscourseKeyword(k)).join('・')}` : ''}
+              </p>
               <p className="mt-1 text-sm text-slate-800 whitespace-pre-wrap">{s.answerText}</p>
               {s.missedKeywords && s.missedKeywords.length > 0 && (
                 <p className="mt-1 text-xs font-bold text-rose-700">落とした語: {s.missedKeywords.join('・')}</p>
@@ -184,6 +202,19 @@ export default function BioDiscourseShelf({
                     付ける
                   </button>
                 </div>
+              )}
+              {(s.missedKeywords?.length || latestMissed.length > 0) && (
+                <button
+                  type="button"
+                  data-testid={`discourse-resubmit-${s.id}`}
+                  onClick={() => {
+                    setResubmitting({ ofId: s.id, masked: s.missedKeywords?.length ? s.missedKeywords : latestMissed });
+                    setAnswerDraft('');
+                  }}
+                  className="mt-2 mr-3 text-xs font-extrabold text-teal-700 underline cursor-pointer"
+                >
+                  落とした語だけ伏せて再提出
+                </button>
               )}
               <button
                 type="button"
