@@ -502,12 +502,12 @@ export default function App() {
 
   // 演習タブ（メモ演習／本番セット）と保管庫タブ（メモ／本番）のモード。
   // 旧 examSet / examVault タブはこのモード切り替えに統合した。
-  // モードは最後に使ったものを保持する（localStorage）。
+  // モードは最後に使ったものを保持する（localStorage）。既定は1問演習（v45、設計図は補助）。
   const [exerciseMode, setExerciseMode] = useState<'memo' | 'exam' | 'single'>(() => {
     try {
       const saved = localStorage.getItem('science_exercise_mode');
-      return saved === 'exam' || saved === 'single' ? saved : 'memo';
-    } catch { return 'memo'; }
+      return saved === 'exam' || saved === 'memo' ? saved : 'single';
+    } catch { return 'single'; }
   });
   // 保管庫の既定は1問の記録（v41）。問題を解いた答案・採点が主で、設計図は補助。
   const [vaultMode, setVaultMode] = useState<'memo' | 'exam' | 'single'>(() => {
@@ -4378,16 +4378,19 @@ export default function App() {
                 </p>
                 <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-3xl sm:rounded-full bg-slate-200/80 p-1" role="tablist" aria-label="演習モード">
                   <button
-                    id="exercise-mode-memo-btn"
-                    onClick={() => setExerciseMode('memo')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
+                    id="exercise-mode-single-btn"
+                    onClick={() => { setVisitedExerciseSingle(true); setExerciseMode('single'); }}
+                    className={`relative px-4 min-h-[44px] rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
                   >
-                    設計図演習
+                    1問演習
+                    {exerciseMode !== 'single' && !!loadActiveSingleExerciseSession() && (
+                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-violet-600 border-2 border-white" aria-label="1問演習進行中" />
+                    )}
                   </button>
                   <button
                     id="exercise-mode-exam-btn"
                     onClick={() => setExerciseMode('exam')}
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'exam' ? 'bg-rose-700 text-white shadow' : 'text-slate-500 hover:text-rose-700'}`}
+                    className={`relative px-4 min-h-[44px] rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'exam' ? 'bg-rose-700 text-white shadow' : 'text-slate-500 hover:text-rose-700'}`}
                   >
                     本番セット（5問・120分）
                     {exerciseMode !== 'exam' && !!loadActiveExamSetSession()?.problemIds.length && (
@@ -4395,14 +4398,11 @@ export default function App() {
                     )}
                   </button>
                   <button
-                    id="exercise-mode-single-btn"
-                    onClick={() => { setVisitedExerciseSingle(true); setExerciseMode('single'); }}
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
+                    id="exercise-mode-memo-btn"
+                    onClick={() => setExerciseMode('memo')}
+                    className={`px-4 min-h-[44px] rounded-full text-xs font-extrabold transition-all cursor-pointer ${exerciseMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    1問演習
-                    {exerciseMode !== 'single' && !!loadActiveSingleExerciseSession() && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-violet-600 border-2 border-white" aria-label="1問演習進行中" />
-                    )}
+                    設計図演習
                   </button>
                 </div>
               </div>
@@ -4415,6 +4415,7 @@ export default function App() {
                   tags={tags}
                   initialFilter={memoExerciseInitialFilter}
                   onClearInitialFilter={() => setMemoExerciseInitialFilter(null)}
+                  onGoToProblems={() => handleTabChange('problems')}
                   onOpenProblem={(id) => {
                     setActiveProblemId(id);
                     setActiveTab('problems');
@@ -4443,6 +4444,7 @@ export default function App() {
                   problems={problems}
                   folders={folders}
                   tags={tags}
+                  onGoToProblems={() => handleTabChange('problems')}
                   onOpenProblem={(id) => {
                     setActiveProblemId(id);
                     setActiveTab('problems');
@@ -4476,6 +4478,7 @@ export default function App() {
                         correctionRecords={correctionRecords}
                         onSaveCorrectionRecord={handleSaveCorrectionRecord}
                         onLoadCorrectionPhotos={handleLoadCorrectionPhotos}
+                        onGoToProblems={() => handleTabChange('problems')}
                         onOpenProblem={(id) => {
                           setActiveProblemId(id);
                           setActiveTab('problems');
@@ -4572,21 +4575,21 @@ export default function App() {
                   <button
                     id="vault-mode-single-btn"
                     onClick={() => { setVisitedVaultSingle(true); setVaultMode('single'); }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
+                    className={`px-4 min-h-[44px] rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'single' ? 'bg-violet-700 text-white shadow' : 'text-slate-500 hover:text-violet-700'}`}
                   >
                     1問の記録（{correctionRecords.filter((r) => r.kind === 'single').length}件）
                   </button>
                   <button
                     id="vault-mode-exam-btn"
                     onClick={() => setVaultMode('exam')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'exam' ? 'bg-rose-700 text-white shadow' : 'text-slate-500 hover:text-rose-700'}`}
+                    className={`px-4 min-h-[44px] rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'exam' ? 'bg-rose-700 text-white shadow' : 'text-slate-500 hover:text-rose-700'}`}
                   >
                     本番セットの記録（{correctionRecords.filter((r) => r.kind === 'exam-set').length}件）
                   </button>
                   <button
                     id="vault-mode-memo-btn"
                     onClick={() => setVaultMode('memo')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
+                    className={`px-4 min-h-[44px] rounded-full text-xs font-extrabold transition-all cursor-pointer ${vaultMode === 'memo' ? 'bg-white text-slate-800 shadow' : 'text-slate-500 hover:text-slate-700'}`}
                   >
                     設計図の記録（{correctionRecords.filter((r) => r.kind === 'memo-exercise').length}件）
                   </button>
@@ -4609,9 +4612,12 @@ export default function App() {
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'memo-exercise').length === 0 ? (
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
-                          まだ添削の保存がありません。理科演習の設計図演習でAI Studioの添削を受けて取り込むと、ここに保管されます。
-                        </p>
+                        <div className="space-y-2" data-testid="memo-vault-empty">
+                          <p className="text-[11px] text-slate-500 leading-relaxed">
+                            まだ添削の保存がありません。設計図演習で添削を受けて取り込むと、ここに保管されます。
+                          </p>
+                          <button type="button" onClick={() => { setExerciseMode('memo'); handleTabChange('memoExercise'); }} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-teal-700 text-white text-xs font-black cursor-pointer active:scale-95">設計図演習へ</button>
+                        </div>
                       ) : (
                         <CorrectionHistoryList
                           records={correctionRecords.filter((r) => r.kind === 'memo-exercise')}
@@ -4668,7 +4674,7 @@ export default function App() {
                     <div className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50">
                       <div className="flex items-center gap-2">
                         <Archive className="w-4 h-4 text-rose-700" />
-                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">答案の記録（採点履歴）</h2>
+                        <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">本番セットの記録（採点履歴）</h2>
                         <span className="text-[11px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">
                           {correctionRecords.filter((r) => r.kind === 'exam-set').length}件
                         </span>
@@ -4677,9 +4683,12 @@ export default function App() {
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'exam-set').length === 0 ? (
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
-                          まだ答案の記録がありません。理科演習でAI Studioの評価・採点を受けて取り込むと、ここに保管されます（設計図の記録とは別です）。
-                        </p>
+                        <div className="space-y-2" data-testid="exam-vault-empty">
+                          <p className="text-[11px] text-slate-500 leading-relaxed">
+                            まだ本番セットの記録がありません。本番セットを解いて採点を取り込むと、ここに保管されます（設計図の記録とは別です）。
+                          </p>
+                          <button type="button" onClick={() => { setVisitedExerciseExam(true); setExerciseMode('exam'); handleTabChange('memoExercise'); }} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-700 text-white text-xs font-black cursor-pointer active:scale-95">本番セットへ</button>
+                        </div>
                       ) : (
                         <CorrectionHistoryList
                           records={correctionRecords.filter((r) => r.kind === 'exam-set')}
@@ -4717,7 +4726,7 @@ export default function App() {
                     <ExamSetIntakeModal
                       isOpen={true}
                       onClose={() => setExamVaultReimportRecord(null)}
-                      intakeLabel="答案の記録の取り込み直し"
+                      intakeLabel="本番セットの記録の取り込み直し"
                       photoLabel="写真"
                       problemIds={examVaultReimportRecord.problemIds}
                       problems={problems}
@@ -4749,9 +4758,12 @@ export default function App() {
                     </div>
                     <div className="p-2 sm:p-4">
                       {correctionRecords.filter((r) => r.kind === 'single').length === 0 ? (
-                        <p className="text-[11px] text-slate-500 leading-relaxed" data-testid="single-vault-empty">
-                          まだ1問演習の記録がありません。理科演習の1問演習で答案採点を取り込むと、ここに保管されます（設計図・本番セットの記録とは別です）。
-                        </p>
+                        <div className="space-y-2" data-testid="single-vault-empty">
+                          <p className="text-[11px] text-slate-500 leading-relaxed">
+                            まだ1問演習の記録がありません。1問解いて答案採点を取り込むと、ここに保管されます（設計図・本番セットの記録とは別です）。
+                          </p>
+                          <button type="button" onClick={() => { setVisitedExerciseSingle(true); setExerciseMode('single'); handleTabChange('memoExercise'); }} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-violet-700 text-white text-xs font-black cursor-pointer active:scale-95">1問演習へ</button>
+                        </div>
                       ) : (
                         <CorrectionHistoryList
                           records={correctionRecords.filter((r) => r.kind === 'single')}
