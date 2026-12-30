@@ -40,7 +40,7 @@ export function extractIfThenFromText(text: string): IfThenSlots {
 
   // Check for explicit headers (e.g. ### 🎯 トリガー, ### 💎 初手・鉄則, ### ⚠️ 悪手)
   const triggerMatch = text.match(/###\s*(?:🎯|1\.)?\s*トリガー[^\n]*\n([\s\S]*?)(?=(?:\n###|$))/i);
-  const actionMatch = text.match(/###\s*(?:💎|2\.)?\s*(?:初手|鉄則|アクション|定石)[^\n]*\n([\s\S]*?)(?=(?:\n###|$))/i);
+  const actionMatch = text.match(/###\s*(?:💎|2\.)?\s*(?:読み始め|初手|鉄則|アクション|定石)[^\n]*\n([\s\S]*?)(?=(?:\n###|$))/i);
   const pitfallMatch = text.match(/###\s*(?:⚠️|3\.)?\s*(?:悪手|落とし穴|注意点)[^\n]*\n([\s\S]*?)(?=(?:\n###|$))/i);
 
   if (triggerMatch || actionMatch || pitfallMatch) {
@@ -97,7 +97,7 @@ export function composeIfThenMarkdown(slots: IfThenSlots): string {
     parts.push(`### 🎯 トリガー（もし〜なら）\n${slots.trigger.trim()}`);
   }
   if (slots.action.trim()) {
-    parts.push(`### 💎 初手・鉄則（まず〜せよ）\n${slots.action.trim()}`);
+    parts.push(`### 💎 読み始め・手順（まず〜せよ）\n${slots.action.trim()}`);
   }
   if (slots.pitfall.trim()) {
     parts.push(`### ⚠️ 悪手・落とし穴\n${slots.pitfall.trim()}`);
