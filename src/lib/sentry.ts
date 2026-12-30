@@ -10,10 +10,14 @@
 import * as Sentry from '@sentry/react';
 import { APP_VERSION } from './appVersion';
 
-// DSN は送信専用の公開クライアントキー（読み取り権限はない）。
-const SENTRY_DSN = 'https://6280e9a541da34c2a79bef33f38a8b22@o4512582161661952.ingest.us.sentry.io/4512582172344320';
+// 理科専用のSentryプロジェクトが無い間は送信しない。
+// 数学アプリから複製したDSNを理科側で使うと、理科のエラーが数学側の
+// プロジェクトへ入ってしまうため、理科専用DSNを環境変数で渡した時だけ送る。
+const SENTRY_DSN = (import.meta.env.VITE_SCIENCE_SENTRY_DSN as string | undefined)?.trim() || '';
+let sentryEnabled = false;
 
 export function initSentry(): void {
+  if (!SENTRY_DSN) return;
   try {
     Sentry.init({
       dsn: SENTRY_DSN,
@@ -50,6 +54,7 @@ export function initSentry(): void {
         return event;
       },
     });
+    sentryEnabled = true;
   } catch {
     // Sentry が使えなくてもアプリ本体は止めない。
   }
@@ -57,6 +62,7 @@ export function initSentry(): void {
 
 /** 画面エラーを Sentry に送る（ErrorBoundary から呼ぶ）。失敗しても無視。 */
 export function captureAppError(error: unknown): void {
+  if (!sentryEnabled) return;
   try {
     Sentry.captureException(error);
   } catch {
