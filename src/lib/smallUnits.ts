@@ -809,9 +809,13 @@ export function selectSmallUnitsForReview(
   problems: readonly (Pick<MathProblem, 'id' | 'smallUnits'> & Partial<Pick<MathProblem, 'field' | 'subjectPayload'>>)[],
   limit = 20,
   now: Date = new Date(),
+  options?: { allowedProblemIds?: ReadonlySet<string> },
 ): SmallUnitReviewEntry[] {
   const entries: SmallUnitReviewEntry[] = [];
   for (const problem of problems) {
+    // v28: 今日の復習は巡回のおすすめと本人の復習リストで決める。
+    // allowedProblemIds が渡されたら期限だけでは出さない。
+    if (options?.allowedProblemIds && !options.allowedProblemIds.has(problem.id)) continue;
     const parentSubject = problem.field !== undefined || problem.subjectPayload !== undefined
       ? problemSubject(problem as Pick<MathProblem, 'field' | 'subjectPayload'>)
       : undefined;

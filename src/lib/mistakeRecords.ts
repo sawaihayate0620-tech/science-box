@@ -144,6 +144,24 @@ export interface MistakeRecord {
   subjectCategory?: SubjectMistakeCategory;
   /** 落ちた層（任意。旧記録には無い） */
   droppedLayer?: MistakeDroppedLayer;
+  /** 小問の表示（例: (2)・問3。v28。小問単位で1記録） */
+  subquestionLabel?: string;
+  /** 場面（どの実験・図表・条件で落ちたか。v28） */
+  scene?: string;
+  /** 落とし方（どう落としたか。v28） */
+  droppingWay?: string;
+  /** 設問連鎖の切れた場所（前小問の何を使えなかったか。v28） */
+  chainBreak?: string;
+  /** 生物: 対照との差（v28） */
+  bioControlDifference?: string;
+  /** 生物: 変数表（変えた条件／そろえた条件／測ったもの。v28） */
+  bioVariableChanged?: string;
+  bioVariableMatched?: string;
+  bioVariableMeasured?: string;
+  /** 地学: 読み始め（どこから読むか。v28） */
+  earthReadingStart?: string;
+  /** 地学: 軸・凡例の罠（v28） */
+  earthAxisTrap?: string;
   /** 何を間違えたか（短文） */
   whatWrong: string;
   /** 本当はどうすべきだったか（短文） */
@@ -213,6 +231,29 @@ export function sortMistakeRecords(records: MistakeRecord[]): MistakeRecord[] {
   );
 }
 
+const MISTAKE_DETAIL_KEYS = [
+  'subquestionLabel','scene','droppingWay','chainBreak','bioControlDifference',
+  'bioVariableChanged','bioVariableMatched','bioVariableMeasured','earthReadingStart','earthAxisTrap',
+] as const;
+export type MistakeDetailKey = typeof MISTAKE_DETAIL_KEYS[number];
+/** v28の任意項目だけを取り出す（旧記録は空で読める） */
+export function mistakeDetailFields(r: Partial<MistakeRecord>): Partial<Pick<MistakeRecord, MistakeDetailKey>> {
+  const out: Record<string,string> = {};
+  for (const k of MISTAKE_DETAIL_KEYS) {
+    const v = r[k];
+    if (typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 300);
+  }
+  return out as Partial<Pick<MistakeRecord, MistakeDetailKey>>;
+}
+/** 親問題→小問の順に並べる（小問なしは最後） */
+export function sortMistakeRecordsBySubquestion(records: MistakeRecord[]): MistakeRecord[] {
+  return [...records].sort((a,b)=>
+    (a.problemId||a.problemTitle).localeCompare(b.problemId||b.problemTitle)
+    || (a.subquestionLabel?0:1)-(b.subquestionLabel?0:1)
+    || (a.subquestionLabel||'').localeCompare(b.subquestionLabel||'', 'ja', {numeric:true})
+    || b.createdAt.localeCompare(a.createdAt));
+}
+
 /** 壊れた・型の合わないエントリを落として MistakeRecord[] に整える */
 export function sanitizeMistakeRecords(raw: unknown): MistakeRecord[] {
   if (!Array.isArray(raw)) return [];
@@ -260,6 +301,7 @@ export function sanitizeMistakeRecords(raw: unknown): MistakeRecord[] {
       ...(subjectCategory ? { subjectCategory } : {}),
       ...(normalizeMistakeDroppedLayer(typeof r.droppedLayer === 'string' ? r.droppedLayer : '')
         ? { droppedLayer: normalizeMistakeDroppedLayer(r.droppedLayer as string) } : {}),
+      ...mistakeDetailFields(r),
       whatWrong,
       shouldHave: typeof r.shouldHave === 'string' ? r.shouldHave.trim() : '',
       relatedSignals: signals,
@@ -289,6 +331,8 @@ export function mergeMistakeRecords(
       ...(cur?.subjectCategory && !r.subjectCategory
         ? { subject: cur.subject, subjectCategory: cur.subjectCategory } : {}),
       ...(cur?.droppedLayer && !r.droppedLayer ? { droppedLayer: cur.droppedLayer } : {}),
+      ...(cur ? mistakeDetailFields(cur) : {}),
+      ...mistakeDetailFields(r),
     });
   }
   const deleted = deletedIds || new Set<string>();
@@ -333,6 +377,9 @@ export interface MistakeRecordDraft {
   subject?: ScienceSubject;
   subjectCategory?: SubjectMistakeCategory;
   droppedLayer?: MistakeDroppedLayer;
+  subquestionLabel?: string; scene?: string; droppingWay?: string; chainBreak?: string;
+  bioControlDifference?: string; bioVariableChanged?: string; bioVariableMatched?: string; bioVariableMeasured?: string;
+  earthReadingStart?: string; earthAxisTrap?: string;
   whatWrong: string;
   shouldHave: string;
   relatedSignals: string[];
@@ -340,7 +387,7 @@ export interface MistakeRecordDraft {
   occurredAt?: string;
 }
 
-type DraftFieldKey = 'problemTitle' | 'source' | 'kind' | 'subject' | 'subjectCategory' | 'droppedLayer' | 'whatWrong' | 'shouldHave' | 'signals' | 'field' | 'occurredAt';
+type DraftFieldKey = 'problemTitle' | 'source' | 'kind' | 'subject' | 'subjectCategory' | 'droppedLayer' | MistakeDetailKey | 'whatWrong' | 'shouldHave' | 'signals' | 'field' | 'occurredAt';
 
 /** 項目ラベルの表記ゆれ。長いものから照合する（「関係する合図・ルール」を「合図」より先に） */
 const FIELD_LABELS: { key: DraftFieldKey; label: string }[] = [
@@ -359,6 +406,18 @@ const FIELD_LABELS: { key: DraftFieldKey; label: string }[] = [
   { key: 'droppedLayer', label: '落ちた層' },
   { key: 'droppedLayer', label: 'どこで落ちたか' },
   { key: 'droppedLayer', label: '層' },
+  { key: 'subquestionLabel', label: '小問' },
+  { key: 'scene', label: '場面' },
+  { key: 'droppingWay', label: '落とし方' },
+  { key: 'chainBreak', label: '連鎖の切れた場所' },
+  { key: 'chainBreak', label: '設問連鎖の切れた場所' },
+  { key: 'bioControlDifference', label: '対照との差' },
+  { key: 'bioVariableChanged', label: '変えた条件' },
+  { key: 'bioVariableMatched', label: 'そろえた条件' },
+  { key: 'bioVariableMeasured', label: '測ったもの' },
+  { key: 'earthReadingStart', label: '読み始め' },
+  { key: 'earthAxisTrap', label: '軸の罠' },
+  { key: 'earthAxisTrap', label: '軸・凡例の罠' },
   { key: 'whatWrong', label: '間違えたこと' },
   { key: 'whatWrong', label: '何を間違えたか' },
   { key: 'whatWrong', label: 'ミスの内容' },
@@ -496,6 +555,7 @@ function parseMistakeBlock(lines: string[]): { draft: MistakeRecordDraft | null;
       ...(subjectCategory ? { subjectCategory } : {}),
       ...(normalizeMistakeDroppedLayer(values.droppedLayer || '')
         ? { droppedLayer: normalizeMistakeDroppedLayer(values.droppedLayer || '') } : {}),
+      ...mistakeDetailFields(values as Partial<MistakeRecord>),
       whatWrong,
       shouldHave: (values.shouldHave || '').trim(),
       relatedSignals: splitSignals(values.signals || ''),
@@ -603,6 +663,7 @@ export function buildImportedMistakeRecords(
     ...(subject ? { subject } : {}),
     ...(subjectCategory ? { subjectCategory } : {}),
     ...(d.droppedLayer ? { droppedLayer: d.droppedLayer } : {}),
+    ...mistakeDetailFields(d),
     whatWrong: d.whatWrong,
     shouldHave: d.shouldHave,
     relatedSignals: d.relatedSignals,
@@ -621,7 +682,7 @@ export const MISTAKE_RECORD_INSTRUCTION = `【お願い：ミス記録の出力�
 この振り返りの最後に、私のミスを学習アプリへ取り込むための「ミス記録」を、必ず次の形式で出力してください。
 
 ■ルール
-・間違えた問題1問につき、【ミス記録】で始まるブロックを1つ書く。複数問あれば、ブロックをその数だけ並べる。
+・間違えた小問1つにつき、【ミス記録】で始まるブロックを1つ書く。同じ大問で複数小問を落としたら小問ごとに分ける。
 ・各項目は「項目名：内容」の形で、1項目1行で書く。
 ・分からない項目は行ごと省略してよい。推測で埋めない。
 ・「ミスの種類」は、次の6つから1つだけ選ぶ：合図の見落とし／方針ミス／計算ミス／条件の読み落とし／時間切れ／その他
@@ -638,6 +699,16 @@ export const MISTAKE_RECORD_INSTRUCTION = `【お願い：ミス記録の出力�
 科目：（化学／生物／物理／地学）
 科目別分類：（科目に合う分類を1つ。無ければ省略）
 落ちた層：（モデル化・図示／誘導・条件切替／立式・計算・近似／論述の要素・因果抜け）
+小問：（(2)など。無ければ省略）
+場面：（どの実験・図表・条件で落ちたか）
+落とし方：（どう落としたか）
+連鎖の切れた場所：（前小問の何を使えなかったか。無ければ省略）
+対照との差：（生物の実験だけ）
+変えた条件：（生物だけ）
+そろえた条件：（生物だけ）
+測ったもの：（生物だけ）
+読み始め：（地学だけ。どこから読むか）
+軸の罠：（地学だけ）
 間違えたこと：（何をどう間違えたか、1〜2文で短く）
 本当は：（どうすべきだったか、1〜2文で短く）
 合図：（関係する合図・ルール）

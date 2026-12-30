@@ -73,6 +73,18 @@ export function smallUnitProposalFingerprint(input: {
   return `${input.problemId || ''}|${norm(input.unitPrompt)}|${norm(input.unitAnswer)}`;
 }
 
+/** 提案全種類の指紋。種類・対象問題/記録・本文の正規化で作る（v28） */
+export function agentProposalFingerprint(input: {
+  kind?: string; problemId?: string; recordId?: string; body?: string; markdown?: string;
+  unitPrompt?: string; unitAnswer?: string; title?: string; newProblemText?: string;
+  noteProposal?: { targetId?: string; body?: string; title?: string } | null;
+}): string {
+  const norm=(v?:string)=>(v||'').replace(/\s+/g,' ').trim().toLowerCase();
+  const body = input.body || input.markdown || input.newProblemText
+    || (input.unitPrompt ? `${input.unitPrompt}→${input.unitAnswer||''}` : '')
+    || input.noteProposal?.body || input.title || input.noteProposal?.title || '';
+  return [input.kind||'', input.problemId||input.recordId||input.noteProposal?.targetId||'', norm(body)].join('|');
+}
 export const SMALL_UNIT_CANDIDATE_CAPS: Record<string, number> = {
   '生物': 8, '地学': 6, '化学': 8, '物理': 8,
 };
@@ -168,6 +180,12 @@ export interface AgentProposal {
   unitConditionChange?: string;
   /** 却下・反映済みとの突き合わせ用（整形時に計算） */
   unitFingerprint?: string;
+  /** 全種類共通の指紋（v28）。却下・反映済みと同じ提案は再提案として落とす */
+  proposalFingerprint?: string;
+  /** 根拠になったミス記録ID（v28。問題・解説・ミス中心の提案） */
+  sourceMistakeId?: string;
+  /** 根拠になった小問（v28） */
+  sourceSubquestionLabel?: string;
   // 反映結果の書き戻し（書き手が後から確認できる）
   appliedAt?: string;
   appliedProblemId?: string;
@@ -261,6 +279,16 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
     ...(asString(r.duplicateProblemId) ? { duplicateProblemId: asString(r.duplicateProblemId) } : {}),
     ...(asString(r.duplicateTitle) ? { duplicateTitle: asString(r.duplicateTitle) } : {}),
     ...(asString(r.errorReason) ? { errorReason: asString(r.errorReason) } : {}),
+    ...(asString(r.sourceMistakeId) ? { sourceMistakeId: asString(r.sourceMistakeId) } : {}),
+    ...(asString(r.sourceSubquestionLabel) ? { sourceSubquestionLabel: asString(r.sourceSubquestionLabel).slice(0,40) } : {}),
+    proposalFingerprint: asString(r.proposalFingerprint) || agentProposalFingerprint({
+      kind, problemId: asString(r.problemId), recordId: asString(r.recordId),
+      body: asString(r.body), markdown: asString(r.markdown),
+      unitPrompt: asString(r.unitPrompt), unitAnswer: asString(r.unitAnswer),
+      title: asString(r.title), newProblemText: asString(r.newProblemText),
+      noteProposal: (r.noteProposal && typeof r.noteProposal==='object')
+        ? r.noteProposal as {targetId?:string;body?:string;title?:string} : null,
+    }),
   };
   if (kind === 'explanation') {
     const markdown = asString(r.markdown);
@@ -451,18 +479,21 @@ export function sanitizeAgentInboxDoc(raw: unknown): AgentInboxDoc | null {
       }
     }
   }
-  // 小さい単位候補: 却下・反映済みと同じ指紋の承認待ちは再提案として落とす。
-  // 承認待ち同士の重複も先の1件だけ残す。
+  // 全種類: 却下・反映済みと同じ指紋の承認待ちは再提案として落とす（v28）。
+  // 承認待ち同士の重複も先の1件だけ残す。小さい単位は従来の指紋も見る。
+  const fpOf = (p: AgentProposal) => p.proposalFingerprint || p.unitFingerprint || '';
   const settledFingerprints = new Set(
-    proposals
-      .filter((p) => p.kind === 'small-unit' && (p.status === 'rejected' || p.status === 'applied') && p.unitFingerprint)
-      .map((p) => p.unitFingerprint as string),
-  );
+    proposals.filter((p)=>(p.status==='rejected'||p.status==='applied') && fpOf(p)).map(fpOf));
+  const settledUnit = new Set(
+    proposals.filter((p)=>p.kind==='small-unit' && (p.status==='rejected'||p.status==='applied') && p.unitFingerprint)
+      .map((p)=>p.unitFingerprint as string));
   const pendingFingerprints = new Set<string>();
   const deduped = proposals.filter((p) => {
-    if (p.kind !== 'small-unit' || p.status !== 'pending' || !p.unitFingerprint) return true;
-    if (settledFingerprints.has(p.unitFingerprint) || pendingFingerprints.has(p.unitFingerprint)) return false;
-    pendingFingerprints.add(p.unitFingerprint);
+    if (p.status !== 'pending') return true;
+    const fp = fpOf(p);
+    if (fp && (settledFingerprints.has(fp) || pendingFingerprints.has(fp))) return false;
+    if (p.kind==='small-unit' && p.unitFingerprint && settledUnit.has(p.unitFingerprint)) return false;
+    if (fp) pendingFingerprints.add(fp);
     return true;
   });
   proposals.length = 0;
@@ -546,7 +577,9 @@ export function mergeAgentInboxDocs(
     prunedProposalIds
   );
   const newer = (cloud.updatedAt || '') > (local.updatedAt || '') ? cloud : local;
-  return { versionId: newer.versionId, updatedAt: newer.updatedAt, ...merged };
+  // 合体後も却下済みと同じ承認待ち（別IDの再提案）を落とす（v28）
+  return sanitizeAgentInboxDoc({ versionId: newer.versionId, updatedAt: newer.updatedAt, ...merged })
+    || { versionId: newer.versionId, updatedAt: newer.updatedAt, ...merged };
 }
 
 /** 本人の判断が要る提案の件数（承認待ち＋重複確認＋形式エラー） */
@@ -769,7 +802,7 @@ export interface AgentTaskSources {
   /** 付箋メモへの返信（メモIDと日時だけ） */
   sideMemoReplies: { memoId: string; createdAt: string }[];
   /** ミス記録のある問題（最新の記録日時つき） */
-  mistakeProblems: { problemId: string; at: string }[];
+  mistakeProblems: { problemId: string; at: string; detail?: string }[];
   ownReviewProblemIds: Set<string>;
   recommendationProblemIds: Set<string>;
 }
@@ -886,7 +919,7 @@ export function generateAgentTasks(
       id: taskId('review-candidate', m.problemId),
       kind: 'review-candidate',
       title: `復習に入れるか判断する（${problemTitle.get(m.problemId)}）`,
-      detail: 'ミス記録があるのに、復習リストにもおすすめにも入っていない',
+      detail: excerpt(m.detail || 'ミス記録があるのに、復習リストにもおすすめにも入っていない'),
       targetId: m.problemId,
       problemId: m.problemId,
       sourceUpdatedAt: m.at,

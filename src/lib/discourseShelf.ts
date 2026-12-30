@@ -260,10 +260,12 @@ export function selectTodayDiscourse(
   limit = 5,
   now: Date = new Date(),
   examDate: string | undefined = storedExamDate(),
+  options?: { allowedProblemIds?: ReadonlySet<string> },
 ): TodayDiscourseEntry[] {
   const today = localDateKey(now);
   const entries: TodayDiscourseEntry[] = [];
   for (const problem of problems) {
+    if (options?.allowedProblemIds && !options.allowedProblemIds.has(problem.id)) continue;
     const { discourse } = splitBioShelves(problem);
     for (const unit of discourse) {
       const dueAt = discourseDueAt(unit, problem.discourseSubmissions, now, examDate);
