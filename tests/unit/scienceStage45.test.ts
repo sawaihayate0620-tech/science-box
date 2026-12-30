@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 45 exercise / vault sticking points', () => {
-  it('版番号は50', () => expect(APP_VERSION).toBe(51));
+  it('版番号は50', () => expect(APP_VERSION).toBe(52));
 
   it('演習の既定は1問演習で、並びは1問・本番・設計図、切り替えは44px以上', () => {
     const app = source('src/App.tsx');
