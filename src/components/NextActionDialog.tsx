@@ -138,18 +138,18 @@ export default function NextActionDialog({
           )}
 
 
-          {/* メモ演習に回す */}
+          {/* 設計図演習に回す */}
           <div className="rounded-xl border border-slate-200 px-3.5 py-3 space-y-2">
             <div className="flex items-center gap-1.5 font-extrabold text-sm text-slate-800">
               <NotebookPen className="w-4 h-4 text-sky-600" />
-              メモ演習に回す
+              設計図演習に回す
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              メモ演習の予約ボックスに入ります。メモ演習のタブで「セットに入れる」を押した時だけ、セットに入ります。
+              設計図演習の予約ボックスに入ります。理科演習の設計図演習で「セットに入れる」を押した時だけ、セットに入ります。
             </p>
             {inMemoBox ? (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={inClass} data-testid="next-action-memo-in">メモ演習の予約ボックスに入ってる</span>
+                <span className={inClass} data-testid="next-action-memo-in">設計図演習の予約ボックスに入ってる</span>
                 <button type="button" onClick={onRemoveMemo} className={removeBtnClass} data-testid="next-action-memo-remove">
                   外す
                 </button>
@@ -161,7 +161,7 @@ export default function NextActionDialog({
                 className={`${addBtnClass} bg-sky-600 hover:bg-sky-700`}
                 data-testid="next-action-memo-add"
               >
-                メモ演習の予約ボックスに入れる
+                設計図演習の予約ボックスに入れる
               </button>
             )}
           </div>

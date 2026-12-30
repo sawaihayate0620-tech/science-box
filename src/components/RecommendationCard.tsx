@@ -98,7 +98,7 @@ export function RecommendationCard({
             </button>
             {actionState?.memo && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-700">
-                メモ演習の予約ボックス
+                設計図演習の予約ボックス
               </span>
             )}
             {actionState?.exam && (

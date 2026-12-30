@@ -476,6 +476,8 @@ export default function ReviewTab({
               <p className="mt-1 text-xs font-bold text-slate-500">
                 巡回のおすすめ問題を解いて、解説を読んで、ミスを残す
               </p>
+              <details className="mt-2" data-testid="review-exam-date-fold">
+                <summary className="cursor-pointer text-[11px] font-bold text-slate-500">補助：試験日の設定{examRemaining !== null ? `（残り${examRemaining}日）` : ''}</summary>
               <label className="mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-500">
                 試験日
                 <input
@@ -489,6 +491,7 @@ export default function ReviewTab({
                   <span>{examRemaining >= 0 ? `残り${examRemaining}日・期限は残りで切る` : '試験日を過ぎている'}</span>
                 )}
               </label>
+              </details>
             </div>
 
             {/* 巡回のおすすめ */}
@@ -862,9 +865,10 @@ export default function ReviewTab({
 
             {/* 補助：小さい単位の仕分け（問題と解説の補助。0件でも節を出す） */}
             {(true) && (
-              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-small-units">
+              <details className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4" data-testid="review-small-units">
+                <summary className="cursor-pointer font-black text-slate-900 text-base">補助：小さい単位を仕分ける{smallUnitReviewEntries.length ? `（${smallUnitReviewEntries.length}件）` : ''}</summary>
+                <div className="mt-3 space-y-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-black text-slate-900 text-base">補助：小さい単位を仕分ける</h3>
                   {smallUnitReviewEntries.length > 0 && (
                     <span className="text-[10px] font-bold text-slate-500">
                       {smallUnitReviewEntries.length}件
@@ -901,7 +905,7 @@ export default function ReviewTab({
                           <button type="button" data-testid="review-guidance-open-parent"
                             onClick={() => onOpenProblem(lastSortedUnit.problemId)}
                             className="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer active:scale-95">
-                            {prev ? '直前の設問・親の図へ戻る' : '親の図へ戻る'}
+                            {prev ? '直前の設問・元の問題の図へ戻る' : '元の問題の図へ戻る'}
                           </button>
                         </>
                       );
@@ -918,7 +922,7 @@ export default function ReviewTab({
                         {onOpenProblemIntake && (
                           <button type="button" onClick={onOpenProblemIntake} data-testid="review-empty-add-material"
                             className="rounded-full bg-teal-600 px-4 py-2 text-xs font-black text-white cursor-pointer active:scale-95">
-                            素材を追加する
+                            問題を追加する
                           </button>
                         )}
                         {onOpenHokudaiImport && (
@@ -1079,7 +1083,7 @@ export default function ReviewTab({
                                 })}
                                 className="relative block w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer"
                               >
-                                <img src={parent.problemFile.data} alt={parent.problemFile.name || '親素材の図'}
+                                <img src={parent.problemFile.data} alt={parent.problemFile.name || '元の問題の図'}
                                   className="block max-h-64 w-full object-contain" />
                                 {(unit.figureRect ? [unit.figureRect] : visibleFigureMasks(parent.figureMasks)).map((rect, i) => (
                                   <span key={i} aria-label="この単位の隠す場所"
@@ -1187,7 +1191,7 @@ export default function ReviewTab({
                                 <button type="button" data-testid="review-guidance-previous-toggle"
                                   onClick={() => setPreviousShownByEntry((prev) => ({ ...prev, [entryKey]: !prev[entryKey] }))}
                                   className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-black text-indigo-800 cursor-pointer active:scale-95">
-                                  {previousStep ? `直前の設問 ${previousStep.step.label} を見る` : '親の図へ戻る'}
+                                  {previousStep ? `直前の設問 ${previousStep.step.label} を見る` : '元の問題の図へ戻る'}
                                 </button>
                                 {previousShownByEntry[entryKey] && previousStep?.unit && (
                                   <p data-testid="review-guidance-previous-unit" className="mt-1 text-sm text-slate-700">
@@ -1197,7 +1201,7 @@ export default function ReviewTab({
                                 )}
                                 {previousShownByEntry[entryKey] && !previousStep && (
                                   <button type="button" onClick={() => onOpenProblem(problemId)}
-                                    className="ml-2 text-xs font-black text-teal-700 underline cursor-pointer">素材の図を開く</button>
+                                    className="ml-2 text-xs font-black text-teal-700 underline cursor-pointer">問題の図を開く</button>
                                 )}
                               </div>
                             )}
@@ -1240,13 +1244,15 @@ export default function ReviewTab({
                     );
                   })}
                 </div>
-              </div>
+                </div>
+              </details>
             )}
 
             {/* 今日やる論述（生物。知識カードの仕分けとは別枠、期限の古い順） */}
-            <div className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4 space-y-3" data-testid="review-today-discourse">
+            <details className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4" data-testid="review-today-discourse">
+              <summary className="cursor-pointer font-black text-slate-900 text-base">補助：今日やる論述{todayDiscourse.length ? `（${todayDiscourse.length}件）` : ''}</summary>
+              <div className="mt-3 space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-black text-slate-900 text-base">補助：今日やる論述</h3>
                 <span className="text-[10px] font-bold text-slate-500">おすすめと復習リストの問題だけ最大5件・知識カードの仕分け上限には入らない</span>
               </div>
               {todayDiscourse.length === 0 ? (
@@ -1274,7 +1280,8 @@ export default function ReviewTab({
                   ))}
                 </div>
               )}
-            </div>
+              </div>
+            </details>
 
             {/* ミス記録への案内 */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-2">

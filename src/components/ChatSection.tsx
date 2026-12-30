@@ -1117,13 +1117,13 @@ export default function ChatSection({
             placeholder={
               questionIntent === 'alternative_solution'
                 ? (hasQuotes 
-                    ? "例: 選択したこの解法とは異なる幾何的アプローチや計算量が少ない別解はありますか？発想の糸口から教えてください。"
+                    ? "例: 図・条件・手順のどこを見れば、この問題の最初の一手が決まりますか？"
                     : "例: 本解説に書かれていない別のアプローチ（図から読む、保存量、物質量の表など）による別解はありますか？発想の糸口から教えてください。")
                 : questionIntent === 'my_alternative_solution'
                 ? "例: 自分は〇〇という方針（別解アイデア）で解こうと考えたのですが、この方針で最後まで解き切ることはできますか？論理の飛躍や注意点はありますか？"
                 : hasQuotes 
-                ? "例: この式変形の理由が分かりません。なぜここでこの定理を使うのですか？"
-                : "例: 思考プロセス3番の式変形の理由や、なぜここでこの定理を使うのかを詳しく教えてください..."
+                ? "例: この条件の切り分けが分かりません。なぜここでこの法則・反応・対照を使うのですか？"
+                : "例: 解説のこの手順で、図・条件・単位のどこを見て次へ進むのかを詳しく教えてください..."
             }
             rows={2}
             className="w-full max-w-full min-w-0 box-border text-base sm:text-sm p-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-sans placeholder:text-slate-500 resize-y"

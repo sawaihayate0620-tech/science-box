@@ -1989,7 +1989,7 @@ export default memo(function ProblemCatalogTab({
   if (onlyWeak) activeFilterChips.push({ key: 'weak', label: '苦手のみ', clear: () => setOnlyWeak(false) });
   if (onlyFavorite) activeFilterChips.push({ key: 'favorite', label: 'お気に入りのみ', clear: () => setOnlyFavorite(false) });
   if (searchScope !== 'all') {
-    const label = searchScope === 'problem' ? '対象: 問題文' : searchScope === 'explanation' ? '対象: 解説・突破口' : '対象: 気づきメモ';
+    const label = searchScope === 'problem' ? '対象: 問題文' : searchScope === 'explanation' ? '対象: 解説・読み始め' : '対象: 気づきメモ';
     activeFilterChips.push({ key: 'scope', label, clear: () => handleScopeChange('all') });
   }
   const clearAllFilters = () => {
@@ -2066,14 +2066,14 @@ export default memo(function ProblemCatalogTab({
                 data-testid={`catalog-shelf-${shelf.value}`}
                 aria-pressed={active}
                 onClick={() => handleSetSubjectShelf(shelf.value)}
-                className={`rounded-2xl border px-3 py-3 text-left transition-all cursor-pointer active:scale-[0.98] ${
+                className={`rounded-2xl border px-2.5 py-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
                   active
                     ? 'bg-teal-700 border-teal-700 text-white shadow-sm'
                     : 'bg-teal-50 border-teal-200 text-slate-800 hover:border-teal-400'
                 }`}
               >
                 <span className="block text-base font-black">{shelf.label}</span>
-                <span className={`block text-[11px] font-bold mt-0.5 ${active ? 'text-teal-100' : 'text-teal-800'}`}>{shelf.sub}</span>
+                <span className={`hidden sm:block text-[11px] font-bold mt-0.5 ${active ? 'text-teal-100' : 'text-teal-800'}`}>{shelf.sub}</span>
                 <span className={`block text-[11px] font-extrabold mt-1.5 ${active ? 'text-white' : 'text-slate-500'}`}>
                   問題 {subjectShelfCounts[shelf.value]}件
                 </span>
@@ -2525,7 +2525,7 @@ export default memo(function ProblemCatalogTab({
                   value={appliedSearchTerm}
                   placeholder={
                     subviewMode === 'memos'
-                      ? '気づきメモ本文（計算ミス、反省点、鉄則）、問題文、大学名を検索 (Enterで確定)...'
+                      ? '問題文、解説、ミス、条件、図表の言葉を検索 (Enterで確定)...'
                       : '問題、図、反応、部位、論述、大学名を検索 (Enterで確定)...'
                   }
                   size="lg"
@@ -2676,7 +2676,7 @@ export default memo(function ProblemCatalogTab({
                     >
                       {scope === 'all' && '全対象'}
                       {scope === 'problem' && '問題文'}
-                      {scope === 'explanation' && '解説・突破口'}
+                      {scope === 'explanation' && '解説・読み始め'}
                       {scope === 'memo' && '気づきメモ'}
                     </button>
                   ))}
@@ -3280,7 +3280,7 @@ export default memo(function ProblemCatalogTab({
                     ? 'あいまい検索の索引を作っています。完成すると結果が表示されます。'
                     : subviewMode === 'memos'
                     ? totalMemoCount === 0
-                      ? '問題解説画面の下部にある『僕の気づきメモ』にメモや手書きノート写真を書き込むと、ここに自動で一覧集約されます。'
+                      ? '問題詳細で解説を読んで残した気づきやミスが、ここに集まります。'
                       : appliedSearchTerm
                       ? '検索ワードを変更するか、フォルダや分野のフィルターを解除してお試しください。'
                       : '選択中のフォルダまたは分野に登録された気づきメモがありません。'

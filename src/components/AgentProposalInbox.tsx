@@ -79,7 +79,7 @@ function proposalPreview(p: AgentProposal): string {
   }
   if (p.kind === 'small-unit') {
     return [
-      `素材: ${p.problemTitle || p.problemId || ''}`,
+      `問題: ${p.problemTitle || p.problemId || ''}`,
       [p.unitSubject, p.unitKind ? smallUnitKindDef(p.unitKind)?.label : ''].filter(Boolean).join('・'),
       p.unitPrompt ? `問い: ${p.unitPrompt}` : '',
       p.unitAnswer ? `答え: ${p.unitAnswer}` : '',
@@ -193,8 +193,8 @@ export default function AgentProposalInbox({
         </div>
         <div className="px-5 py-4 space-y-3">
           {approvable.length >= 2 && (
-            <div className="border border-amber-300 bg-amber-100/70 rounded-2xl px-4 py-3">
-              <p className="text-sm font-extrabold text-amber-900">まとめて承認</p>
+            <details className="border border-amber-300 bg-amber-100/70 rounded-2xl px-4 py-3" data-testid="agent-proposal-bulk-fold">
+              <summary className="cursor-pointer text-sm font-extrabold text-amber-900">補助：まとめて承認（中身を見てから）</summary>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -221,7 +221,7 @@ export default function AgentProposalInbox({
               <p className="mt-1.5 text-xs font-bold text-amber-800">
                 重複した解説は既存を上書きします。1件ずつ中身を見て決めることもできます。
               </p>
-            </div>
+            </details>
           )}
           {waiting.length === 0 && (
             <p className="text-sm font-bold text-slate-500">承認待ちの提案はありません。</p>
@@ -341,8 +341,8 @@ export default function AgentProposalInbox({
                 </div>
               </details>
               {p.kind === 'small-unit' && p.status === 'pending' && rectFor(p) && (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-rect-${p.id}`}>
-                  <p className="text-xs font-extrabold text-slate-700">隠す場所（承認前にずらせる）</p>
+                <details className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-rect-${p.id}`}>
+                  <summary className="cursor-pointer text-xs font-extrabold text-slate-700">補助：隠す場所をずらす</summary>
                   <div className="relative mt-2 h-24 rounded-lg bg-slate-100 overflow-hidden">
                     <div
                       className="absolute rounded bg-amber-400/70 border-2 border-amber-600"
@@ -362,11 +362,11 @@ export default function AgentProposalInbox({
                     <button type="button" onClick={() => nudgeRect(p, 0, 0, -0.02, -0.02)}
                       className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer">狭める</button>
                   </div>
-                </div>
+                </details>
               )}
               {p.kind === 'small-unit' && p.status === 'pending' && pinFor(p) && (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-pin-${p.id}`}>
-                  <p className="text-xs font-extrabold text-slate-700">読み始めピン（承認前にずらせる）</p>
+                <details className="mt-3 rounded-xl border border-amber-200 bg-white px-3 py-2" data-testid={`agent-proposal-pin-${p.id}`}>
+                  <summary className="cursor-pointer text-xs font-extrabold text-slate-700">補助：読み始めピンをずらす</summary>
                   <div className="relative mt-2 h-24 rounded-lg bg-slate-100 overflow-hidden">
                     <span className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
                       style={{ left: `${pinFor(p)!.x * 100}%`, top: `${pinFor(p)!.y * 100}%` }}>始</span>
@@ -377,7 +377,7 @@ export default function AgentProposalInbox({
                         className="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer">{label}</button>
                     ))}
                   </div>
-                </div>
+                </details>
               )}
             </article>
           ))}
