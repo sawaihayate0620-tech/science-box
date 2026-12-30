@@ -101,6 +101,8 @@ interface SingleExerciseTabProps {
   onSaveCorrectionRecord?: (record: CorrectionRecord, photos: FilePayload[]) => Promise<CorrectionSaveResult>;
   onLoadCorrectionPhotos?: (record: CorrectionRecord) => Promise<FilePayload[] | null>;
   onOpenProblem: (id: string) => void;
+  /** 問題がまだ無い時に問題一覧へ戻る入口（任意） */
+  onGoToProblems?: () => void;
   onToggleFavorite?: (id: string) => void;
   onSetMasteryStatus?: (id: string, status: MasteryStatus) => void;
   onCycleMasteryStatus?: (id: string) => void;
@@ -129,6 +131,7 @@ export default function SingleExerciseTab({
   onSaveCorrectionRecord,
   onLoadCorrectionPhotos,
   onOpenProblem,
+  onGoToProblems,
   onToggleFavorite,
   onSetMasteryStatus,
   onCycleMasteryStatus,
@@ -493,8 +496,9 @@ export default function SingleExerciseTab({
           </button>
           <button
             type="button"
+            disabled={candidates.length === 0}
             onClick={() => void drawOne()}
-            className={`rounded-xl bg-white border border-violet-300 text-violet-700 font-black cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 ${!session ? 'flex-1 min-w-[140px] px-4 py-4 min-h-[56px] text-sm sm:text-base shadow-md' : 'px-3.5 py-2.5 min-h-[44px] text-xs'}`}
+            className={`rounded-xl bg-white border border-violet-300 text-violet-700 font-black cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 ${!session ? 'flex-1 min-w-[140px] px-4 py-4 min-h-[56px] text-sm sm:text-base shadow-md' : 'px-3.5 py-2.5 min-h-[44px] text-xs'}`}
             data-testid="single-draw"
           >
             <Shuffle className={!session ? 'w-5 h-5' : 'w-4 h-4'} />
@@ -535,7 +539,13 @@ export default function SingleExerciseTab({
         </div>
 
         {!session && (
-          <p className="text-xs font-bold text-slate-500">1問だけ、答案まで or メモだけ。下の予約ボックスからも始められます。</p>
+          <p className="text-xs font-bold text-slate-500" data-testid="single-start-guide">
+            {problems.length === 0
+              ? 'まだ問題が入っていません。問題一覧で問題を入れてから、ここで1問解けます。'
+              : candidates.length === 0
+                ? '今の抽選条件に合う問題がありません。「抽選条件を開く」で条件を広げるか、「問題を選ぶ」で直接選んでください。'
+                : '1問だけ、答案まで or 設計図だけ。下の予約ボックスからも始められます。'}
+          </p>
         )}
 
         {filterOpen && (
@@ -683,8 +693,20 @@ export default function SingleExerciseTab({
         <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2" data-testid="single-empty">
           <p className="font-black text-slate-800">まだ問題が選ばれていません</p>
           <p className="text-xs text-slate-500 leading-relaxed">
-            上の「問題を選ぶ」「1問抽選」「1問演習の予約ボックス」から始めるか、問題一覧・解説の「1問演習」ボタンから飛んできてください。
+            {problems.length === 0
+              ? '問題を入れてから解く形です。まず問題一覧へ進んでください。'
+              : '問題を選ぶか、1問抽選で始めてください。解いた後は解説を読んでミスを残します。'}
           </p>
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            {problems.length === 0 ? (
+              onGoToProblems && <button type="button" onClick={onGoToProblems} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-violet-600 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-empty-go-problems">問題一覧へ</button>
+            ) : (
+              <>
+                <button type="button" onClick={() => setPickerOpen(true)} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-violet-600 text-white text-xs font-black cursor-pointer active:scale-95" data-testid="single-empty-pick">問題を選ぶ</button>
+                <button type="button" disabled={candidates.length === 0} onClick={() => void drawOne()} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-white border border-violet-300 text-violet-700 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40" data-testid="single-empty-draw">1問抽選</button>
+              </>
+            )}
+          </div>
         </div>
       )}
 
@@ -720,7 +742,7 @@ export default function SingleExerciseTab({
                   className={`px-3 py-2 rounded-lg font-black cursor-pointer disabled:opacity-50 ${session.mode === 'memo' ? 'bg-sky-600 text-white' : 'text-slate-600'}`}
                   data-testid="single-mode-memo"
                 >
-                  メモだけ・{session.modeDurations.memo}分
+                  設計図だけ・{session.modeDurations.memo}分
                 </button>
               </div>
               <div className="flex items-center gap-1" aria-label="時間設定">
@@ -803,12 +825,22 @@ export default function SingleExerciseTab({
               </div>
             </div>
 
+            {timer.status === 'completed' && (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 space-y-2" data-testid="single-time-up-next">
+                <p className="text-xs font-black text-slate-800">時間終了。次は下の{session.mode === 'answer' ? '答案採点' : '設計図評価'}へ進むか、解説を読んでミスを残してください。</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => onOpenProblem(problem.id)} className="px-3 py-2 min-h-[44px] rounded-lg bg-teal-700 text-white text-xs font-black cursor-pointer active:scale-95">解説を読む</button>
+                  {onWriteMistakeRecord && <button type="button" onClick={() => onWriteMistakeRecord(problem.id)} className="px-3 py-2 min-h-[44px] rounded-lg bg-white border border-amber-300 text-amber-700 text-xs font-black cursor-pointer active:scale-95">ミスを残す</button>}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-500">
                 {problem.university && <span className="px-2 py-0.5 rounded-full bg-slate-100">{problem.university}</span>}
                 {problem.field && <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">{problem.field}</span>}
                 <span className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">
-                  {session.mode === 'memo' ? 'メモだけ' : '答案まで'}・{session.durationMinutes}分
+                  {session.mode === 'memo' ? '設計図だけ' : '答案まで'}・{session.durationMinutes}分
                 </span>
                 {score !== null && <span className="px-2 py-0.5 rounded-full bg-violet-600 text-white">{score} / 30点</span>}
               </div>
@@ -894,7 +926,7 @@ export default function SingleExerciseTab({
             <section className="bg-white rounded-2xl border border-sky-200 p-4 space-y-3" data-testid="single-memo-correction-panel">
               <h3 className="font-black text-slate-900 flex items-center gap-2">
                 <Bot className="w-4 h-4 text-sky-600" />
-                メモ評価（ブラインド）
+                設計図評価（ブラインド）
                 {(session.memoEvalImported || existingParts?.hasMemo) && (
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black">取り込み済み</span>
                 )}
@@ -915,9 +947,19 @@ export default function SingleExerciseTab({
                   <ExternalLink className="w-4 h-4" /> AI Studioを開く
                 </button>
                 <button type="button" onClick={() => setIntake({ kind: 'memo', apiMode: false })} className="px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black cursor-pointer active:scale-95 flex items-center gap-1.5" data-testid="single-memo-import">
-                  <ClipboardPaste className="w-4 h-4" /> メモ評価を取り込む
+                  <ClipboardPaste className="w-4 h-4" /> 設計図評価を取り込む
                 </button>
               </div>
+              {(session.memoEvalImported || existingParts?.hasMemo) && (
+                <div className="rounded-xl bg-white border border-sky-200 px-3 py-2.5 space-y-2" data-testid="single-after-memo-eval">
+                  <p className="text-xs font-black text-slate-800">評価の次：解説と比べて、ミスを1行残す</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => onOpenProblem(problem.id)} className="px-3 py-2 min-h-[44px] rounded-lg bg-teal-700 text-white text-xs font-black cursor-pointer active:scale-95">解説を読む</button>
+                    {onWriteMistakeRecord && <button type="button" onClick={() => onWriteMistakeRecord(problem.id)} className="px-3 py-2 min-h-[44px] rounded-lg bg-white border border-amber-300 text-amber-700 text-xs font-black cursor-pointer active:scale-95">ミスを残す</button>}
+                    {onNextAction && <button type="button" onClick={() => onNextAction(problem.id)} className="px-3 py-2 min-h-[44px] rounded-lg bg-indigo-600 text-white text-xs font-black cursor-pointer active:scale-95">次にどうするか決める</button>}
+                  </div>
+                </div>
+              )}
             </section>
 
             {session.mode === 'answer' && (

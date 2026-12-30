@@ -286,6 +286,8 @@ interface MemoExerciseTabProps {
   initialFilter?: MemoExerciseFilterOptions | null;
   onClearInitialFilter?: () => void;
   onOpenProblem: (id: string) => void;
+  /** 問題がまだ無い時に問題一覧へ戻る入口（任意） */
+  onGoToProblems?: () => void;
   onToggleFavorite?: (id: string) => void;
   onSetMasteryStatus?: (id: string, status: MasteryStatus) => void;
   onCycleMasteryStatus?: (id: string) => void;
@@ -312,6 +314,7 @@ export default function MemoExerciseTab({
   initialFilter,
   onClearInitialFilter,
   onOpenProblem,
+  onGoToProblems,
   onToggleFavorite,
   onSetMasteryStatus,
   onCycleMasteryStatus,
@@ -1350,7 +1353,7 @@ export default function MemoExerciseTab({
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 制限時間の{timerDurationMinutes}分が経過しました！<br />
-                5問の思考設計図（メモ）を確認し、Google AI Studioに問題データと写真を送信して添削を受けましょう。
+                5問の設計図を確認し、添削を受けましょう。取り込んだ後は解説と比べてミスを残します。
               </p>
             </div>
             <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
@@ -2155,14 +2158,18 @@ export default function MemoExerciseTab({
             <AlertTriangle className="w-7 h-7" />
           </div>
           <h3 className="text-base sm:text-lg font-black text-slate-800">
-            {lotteryMode === 'frequency' && isAllWeightsZero
-              ? 'すべての出題頻度の重みが0に設定されています'
-              : '条件に合致する問題がありません'}
+            {problems.length === 0
+              ? 'まだ問題が入っていません'
+              : lotteryMode === 'frequency' && isAllWeightsZero
+                ? 'すべての出題頻度の重みが0に設定されています'
+                : '条件に合致する問題がありません'}
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-            {lotteryMode === 'frequency' && isAllWeightsZero
-              ? 'すべての分野の重みが0のため、モードB（出題頻度反映型）での問題選定ができません。「重みを初期値に戻す」を実行して標準比率に復元してください。'
-              : '指定された検索キーワードや分野・フォルダ、メモ済み絞り込み条件に当てはまる問題が見つかりませんでした。条件設定を開いて条件を広げてください。'}
+            {problems.length === 0
+              ? '問題一覧で問題を入れてから、設計図演習を始められます。条件をリセットしても問題は増えません。'
+              : lotteryMode === 'frequency' && isAllWeightsZero
+                ? 'すべての分野の重みが0のため、モードB（出題頻度反映型）での問題選定ができません。「重みを初期値に戻す」を実行して標準比率に復元してください。'
+                : '指定された検索キーワードや分野・フォルダ、設計図済み絞り込み条件に当てはまる問題が見つかりませんでした。条件設定を開いて条件を広げてください。'}
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
             {lotteryMode === 'frequency' && isAllWeightsZero && (
@@ -2178,15 +2185,19 @@ export default function MemoExerciseTab({
                 <span>重みを初期値に戻して再抽選</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setFilter(DEFAULT_MEMO_EXERCISE_FILTER);
-              }}
-              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition-all cursor-pointer shadow-2xs active:scale-95"
-            >
-              条件を全問対象にリセットして再抽選
-            </button>
+            {problems.length === 0 ? (
+              onGoToProblems && <button type="button" onClick={onGoToProblems} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black transition-all cursor-pointer shadow-2xs active:scale-95" data-testid="memo-empty-go-problems">問題一覧へ</button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter(DEFAULT_MEMO_EXERCISE_FILTER);
+                }}
+                className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition-all cursor-pointer shadow-2xs active:scale-95"
+              >
+                条件を全問対象にリセットして再抽選
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -2200,7 +2211,7 @@ export default function MemoExerciseTab({
                   <span>演習セット確定中（全5問の問題文全文表示・タイマー連動）</span>
                 </div>
                 <p className="text-emerald-800 leading-relaxed text-[11px]">
-                  5問すべての思考設計図（メモ）が完成したら、「APIで添削」ならアプリの中で完結します。従来通り、問題データをコピーして Google AI Studio に送信する方法も使えます。
+                  5問すべての設計図が完成したら添削を受けます。添削を取り込んだ後は、各問題の解説と比べてミスを残してください。
                 </p>
               </div>
 

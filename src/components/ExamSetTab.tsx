@@ -289,6 +289,8 @@ interface ExamSetTabProps {
   folders: ProblemFolder[];
   tags: string[];
   onOpenProblem: (id: string) => void;
+  /** 問題がまだ無い時に問題一覧へ戻る入口（任意） */
+  onGoToProblems?: () => void;
   onToggleFavorite?: (id: string) => void;
   onSetMasteryStatus?: (id: string, status: MasteryStatus) => void;
   onCycleMasteryStatus?: (id: string) => void;
@@ -317,6 +319,7 @@ export default function ExamSetTab({
   folders,
   tags,
   onOpenProblem,
+  onGoToProblems,
   onToggleFavorite,
   onSetMasteryStatus,
   onCycleMasteryStatus,
@@ -717,7 +720,7 @@ export default function ExamSetTab({
     setFilterFoldOpen(false);
     setGradingOpenState(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setActionFeedback('本番セットを確定しました。タイマーを開始して、まず15分で5問分のメモを書きましょう。');
+    setActionFeedback('本番セットを確定しました。タイマーを開始して、まず15分で5問分の設計図を書きましょう。');
   }, [selectedProblemIds]);
 
   const handleUnlockSet = useCallback(() => {
@@ -896,11 +899,11 @@ export default function ExamSetTab({
 
   const boundaryNoticeText: Record<ExamBoundaryId, { title: string; body: string }> = {
     memoEnd: {
-      title: 'メモの時間（目安）が終わりました',
-      body: '15分経過の合図です。次はメモ確認の時間（目安）ですが、そのままメモを続けても構いません。タイマーは止まらず、実際の経過時間がそのまま記録されます。',
+      title: '設計図の時間（目安）が終わりました',
+      body: '15分経過の合図です。次は設計図確認の時間（目安）ですが、そのまま設計図を続けても構いません。タイマーは止まらず、実際の経過時間がそのまま記録されます。',
     },
     confirmEnd: {
-      title: 'メモ確認の時間（目安）が終わりました',
+      title: '設計図確認の時間（目安）が終わりました',
       body: '20分経過の合図です。次は解く時間（目安）ですが、そのまま確認を続けても構いません。タイマーは止まらず、実際の経過時間がそのまま記録されます。',
     },
     totalEnd: {
@@ -910,8 +913,8 @@ export default function ExamSetTab({
   };
 
   const phaseSteps = [
-    { key: 'memo', label: 'メモ', range: '0〜15分' },
-    { key: 'confirm', label: 'メモ確認', range: '15〜20分' },
+    { key: 'memo', label: '設計図', range: '0〜15分' },
+    { key: 'confirm', label: '設計図確認', range: '15〜20分' },
     { key: 'solve', label: '解く', range: '20〜120分' },
   ] as const;
 
@@ -1569,15 +1572,26 @@ export default function ExamSetTab({
         {selectedProblems.length === 0 ? (
           <div className="p-8 bg-white border border-dashed border-slate-300 rounded-2xl text-center space-y-3">
             <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" />
-            <p className="text-sm font-bold text-slate-700">現在選ばれている問題がありません。</p>
-            <p className="text-xs text-slate-500">条件を変更するか、「5問を再抽選」を押してください。</p>
-            <button
-              type="button"
-              onClick={handleFullRedraw}
-              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer"
-            >
-              再抽選する
-            </button>
+            <p className="text-sm font-bold text-slate-700">{problems.length === 0 ? 'まだ問題が入っていません。' : '現在選ばれている問題がありません。'}</p>
+            <p className="text-xs text-slate-500">
+              {problems.length === 0
+                ? '問題一覧で問題を入れてから、本番セットを組めます。'
+                : candidateProblems.length === 0
+                  ? '今の条件に合う問題がありません。条件設定で条件を広げてください。再抽選しても同じです。'
+                  : '条件を変更するか、再抽選してください。'}
+            </p>
+            {problems.length === 0 ? (
+              onGoToProblems && <button type="button" onClick={onGoToProblems} className="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer active:scale-95" data-testid="exam-empty-go-problems">問題一覧へ</button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFullRedraw}
+                disabled={candidateProblems.length === 0}
+                className="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                再抽選する
+              </button>
+            )}
           </div>
         ) : (
           selectedProblems.map((problem, idx) => {
@@ -1837,7 +1851,7 @@ export default function ExamSetTab({
                 <h3 className="text-sm sm:text-base font-black">外部AI採点（API直接／Google AI Studio）</h3>
                 {gradingOpen && (
                   <p className="text-[11px] text-slate-300 leading-relaxed">
-                    5問すべて解き終えたら、①メモ評価（答案を見る前にブラインド評価）→ ②5問まとめて採点＋全体講評 の順に進めます。APIボタンなら写真を選ぶだけでアプリ内完結、コピー往復も従来通り使えます。
+                    5問すべて解き終えたら、①設計図評価（答案を見る前にブラインド評価）→ ②5問まとめて採点＋全体講評 の順に進めます。APIボタンなら写真を選ぶだけでアプリ内完結、コピー往復も従来通り使えます。
                   </p>
                 )}
               </div>
@@ -1883,7 +1897,7 @@ export default function ExamSetTab({
                 className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <History className="w-3.5 h-3.5" />
-                <span>本番保管庫</span>
+                <span>本番セットの記録</span>
               </button>
               </>
               )}
@@ -1896,7 +1910,7 @@ export default function ExamSetTab({
             <section className="space-y-2.5">
               <h4 className="text-xs font-black text-slate-800 flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center">1</span>
-                メモ評価（最初に・答案の前に送る）
+                設計図評価（最初に・答案の前に送る）
                 {(memoEvalImported || !!sessionMemoRecord) && (
                   <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10px] font-black">取り込み済み</span>
                 )}
@@ -1947,7 +1961,7 @@ export default function ExamSetTab({
                   className="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <Bot className="w-4 h-4" />
-                  <span>APIでメモ評価</span>
+                  <span>APIで設計図評価</span>
                 </button>
                 <button
                   type="button"
@@ -1955,7 +1969,7 @@ export default function ExamSetTab({
                   className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                 >
                   <ClipboardPaste className="w-4 h-4" />
-                  <span>メモ評価を取り込む</span>
+                  <span>設計図評価を取り込む</span>
                 </button>
               </div>
             </section>
@@ -2060,11 +2074,17 @@ export default function ExamSetTab({
                         type="button"
                         title="この問題だけの採点を取り込む時に使います"
                         onClick={() => openIntake('grading', `第${idx + 1}問の採点の取り込み`, `第${idx + 1}問の答案写真`, problem.id)}
-                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                        className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
                       >
                         <ClipboardPaste className="w-3.5 h-3.5" />
                         <span>1問だけ取り込む</span>
                       </button>
+                      {typeof score === 'number' && (
+                        <>
+                          <button type="button" onClick={() => onOpenProblem(problem.id)} className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-teal-700 text-white text-[11px] font-black cursor-pointer active:scale-95" data-testid="exam-after-grading-explanation">解説を読む</button>
+                          {onNextAction && <button type="button" onClick={() => onNextAction(problem.id)} className="px-2.5 py-1.5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-[11px] font-black cursor-pointer active:scale-95" data-testid="exam-after-grading-next">ミスを残す・次を決める</button>}
+                        </>
+                      )}
                     </div>
                   );
                 })}
