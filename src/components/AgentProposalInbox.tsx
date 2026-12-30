@@ -1,0 +1,351 @@
+/**
+ * エージェント提案の承認画面（v368〜）。
+ *
+ * agent_inbox.json に届いた提案（解説・ノート・講評・ミス記録・問題削除）を
+ * 種類を問わず同じ形で並べ、本人が「承認して反映／やめる」を決める場所。
+ * 反映そのものは App 側の既存経路（解説の取り込み計画・ノート提案の
+ * 取り込み・講評/ミス記録の追加）で行い、ここは判断だけを担う。
+ */
+import React from 'react';
+import { Inbox, X } from 'lucide-react';
+import {
+  AGENT_PROPOSAL_KIND_LABELS,
+  agentProposalTitle,
+  type AgentProposal,
+} from '../lib/agentInbox';
+import { RenderMarkdown } from '../lib/math';
+import {
+  conflictPreview,
+  conflictTitle,
+  isProblemConflict,
+  type SyncConflictItem,
+} from '../lib/conflictShelter';
+
+export interface AgentProposalInboxProps {
+  open: boolean;
+  proposals: AgentProposal[];
+  onApprove: (proposalId: string) => void;
+  /** 種類ごと／全体のまとめて承認 */
+  onApproveMany: (proposalIds: string[]) => void;
+  /** 重複した解説を既存へ上書きする */
+  onOverwrite: (proposalId: string) => void;
+  /** 重複した解説を別問題として追加する */
+  onApproveAsNew: (proposalId: string) => void;
+  onReject: (proposalId: string) => void;
+  onClose: () => void;
+  /** ノート提案の承認待ちも残っている時、その場所への入口を出す */
+  noteProposalCount?: number;
+  onOpenNoteProposals?: () => void;
+  /** 競合退避箱（v401）: 無い時はセクション自体を出さない */
+  conflicts?: SyncConflictItem[];
+  onRestoreConflict?: (conflictId: number) => void;
+  onDiscardConflict?: (conflictId: number) => void;
+}
+
+function proposalPreview(p: AgentProposal): string {
+  if (p.kind === 'explanation') return (p.markdown || '').slice(0, 4000);
+  if (p.kind === 'note') {
+    const np = p.noteProposal;
+    if (!np) return '';
+    const lines = np.kind === 'new-note' ? np.content || np.lines.join('\n') : np.lines.join('\n');
+    return [np.before ? `置き換え前: ${np.before}` : '', lines].filter(Boolean).join('\n\n');
+  }
+  if (p.kind === 'problem-fix') {
+    return [
+      `修正する問題: ${p.problemTitle || p.problemId || ''}`,
+      p.oldProblemText ? `修正前の問題文:\n\n${p.oldProblemText}` : '',
+      p.newProblemText ? `修正後の問題文:\n\n${p.newProblemText}` : '',
+      p.body || '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  if (p.kind === 'problem-meta') {
+    return [
+      `登録情報を直す問題: ${p.problemTitle || p.problemId || ''}`,
+      p.source ? `出典 → ${p.source}` : '',
+      p.folder ? `フォルダ → ${p.folder}` : '',
+      p.tags && p.tags.length > 0 ? `分野 → ${p.tags.join('・')}` : '',
+      p.body || '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  if (p.kind === 'problem-delete') {
+    return [
+      `削除する問題: ${p.problemTitle || p.problemId || ''}`,
+      p.keepProblemTitle
+        ? `残す元問題: ${p.keepProblemTitle}（こちらは消えません）`
+        : '',
+      p.body || '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  return p.body || '';
+}
+
+export default function AgentProposalInbox({
+  open,
+  proposals,
+  onApprove,
+  onApproveMany,
+  onOverwrite,
+  onApproveAsNew,
+  onReject,
+  onClose,
+  noteProposalCount = 0,
+  onOpenNoteProposals,
+  conflicts = [],
+  onRestoreConflict,
+  onDiscardConflict,
+}: AgentProposalInboxProps) {
+  if (!open) return null;
+  const waiting = proposals.filter(
+    (p) => p.status === 'pending' || p.status === 'duplicate' || p.status === 'error'
+  );
+  // まとめて承認の対象は承認待ち＋重複確認待ち（エラーは除く）。
+  // 重複した解説は「既存を上書き」として承認される。
+  const approvable = waiting.filter((p) => p.status === 'pending' || p.status === 'duplicate');
+  const approvableByKind = approvable.reduce<Record<string, string[]>>((acc, p) => {
+    (acc[p.kind] = acc[p.kind] || []).push(p.id);
+    return acc;
+  }, {});
+  return (
+    <div
+      className="fixed inset-0 z-[120] bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      role="dialog"
+      aria-label="エージェント提案の承認"
+      data-testid="agent-proposal-inbox"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center gap-2 z-10">
+          <Inbox className="w-5 h-5 text-amber-600" />
+          <h3 className="flex-1 text-base font-extrabold text-slate-800">
+            エージェント提案の承認待ち {waiting.length}件
+          </h3>
+          <button
+            type="button"
+            aria-label="閉じる"
+            data-testid="agent-proposal-close"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="w-5 h-5 text-slate-500" />
+          </button>
+        </div>
+        <div className="px-5 py-4 space-y-3">
+          {approvable.length >= 2 && (
+            <div className="border border-amber-300 bg-amber-100/70 rounded-2xl px-4 py-3">
+              <p className="text-sm font-extrabold text-amber-900">まとめて承認</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="agent-proposal-approve-all"
+                  onClick={() => onApproveMany(approvable.map((p) => p.id))}
+                  className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                >
+                  全部まとめて承認（{approvable.length}件）
+                </button>
+                {Object.entries(approvableByKind)
+                  .filter(([, ids]) => ids.length >= 2)
+                  .map(([kind, ids]) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      data-testid={`agent-proposal-approve-kind-${kind}`}
+                      onClick={() => onApproveMany(ids)}
+                      className="px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
+                    >
+                      {AGENT_PROPOSAL_KIND_LABELS[kind as keyof typeof AGENT_PROPOSAL_KIND_LABELS]}だけ（{ids.length}件）
+                    </button>
+                  ))}
+              </div>
+              <p className="mt-1.5 text-xs font-bold text-amber-800">
+                重複した解説は既存を上書きします。1件ずつ中身を見て決めることもできます。
+              </p>
+            </div>
+          )}
+          {waiting.length === 0 && (
+            <p className="text-sm font-bold text-slate-500">承認待ちの提案はありません。</p>
+          )}
+          {waiting.map((p) => (
+            <article
+              key={p.id}
+              data-testid={`agent-proposal-${p.id}`}
+              className="border border-amber-200 bg-amber-50/60 rounded-2xl px-4 py-3.5"
+            >
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-black">
+                  {AGENT_PROPOSAL_KIND_LABELS[p.kind]}
+                </span>
+                {p.status === 'duplicate' && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-black">
+                    重複の確認待ち
+                  </span>
+                )}
+                {p.status === 'error' && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-black">
+                    取り込めません
+                  </span>
+                )}
+                <span className="text-xs font-bold text-slate-500">{p.proposer}</span>
+              </div>
+              <h4 className="mt-1.5 text-base font-extrabold text-slate-800 break-words">
+                {agentProposalTitle(p)}
+              </h4>
+              {(p.reason || p.noteProposal?.reason) && (
+                <p className="mt-0.5 text-sm font-bold text-slate-600 break-words">
+                  {p.reason || p.noteProposal?.reason}
+                </p>
+              )}
+              {p.status === 'duplicate' && (
+                <p className="mt-1 text-sm font-bold text-rose-700">
+                  同じ問題文の問題が既にあります{p.duplicateTitle ? `（${p.duplicateTitle}）` : ''}。
+                </p>
+              )}
+              {p.kind === 'problem-fix' && p.status === 'pending' && (
+                <p className="mt-1 text-sm font-bold text-rose-700">
+                  承認するとこの問題の問題文と解説が差し替わります。記録や習得状況はそのまま残ります。やめれば何も起きません。
+                </p>
+              )}
+              {p.kind === 'problem-meta' && p.status === 'pending' && (
+                <p className="mt-1 text-sm font-bold text-slate-700">
+                  承認すると出典・フォルダ・分野だけが書き換わります。問題文・解説・記録はそのままです。
+                </p>
+              )}
+              {p.kind === 'problem-delete' && p.status === 'pending' && (
+                <p className="mt-1 text-sm font-bold text-rose-700">
+                  承認するとこの問題だけが削除されます。
+                  {p.keepProblemTitle
+                    ? `元問題「${p.keepProblemTitle}」は残ります。`
+                    : ''}
+                  やめれば何も起きません。
+                </p>
+              )}
+              {p.status === 'error' && p.errorReason && (
+                <p className="mt-1 text-sm font-bold text-rose-700">{p.errorReason}</p>
+              )}
+              <details className="mt-2">
+                <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
+                  中身を見る
+                </summary>
+                <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
+                  <RenderMarkdown text={proposalPreview(p)} />
+                </div>
+              </details>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {p.status === 'pending' && (
+                  <button
+                    type="button"
+                    data-testid={`agent-proposal-approve-${p.id}`}
+                    onClick={() => onApprove(p.id)}
+                    className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                  >
+                    {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : '承認して反映'}
+                  </button>
+                )}
+                {p.status === 'duplicate' && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid={`agent-proposal-overwrite-${p.id}`}
+                      onClick={() => onOverwrite(p.id)}
+                      className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                    >
+                      既存を上書き
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`agent-proposal-asnew-${p.id}`}
+                      onClick={() => onApproveAsNew(p.id)}
+                      className="px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
+                    >
+                      別問題として追加
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  data-testid={`agent-proposal-reject-${p.id}`}
+                  onClick={() => onReject(p.id)}
+                  className="px-4 py-2 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+                >
+                  やめる
+                </button>
+              </div>
+            </article>
+          ))}
+          {conflicts.length > 0 && (
+            <section data-testid="conflict-shelter" className="space-y-3">
+              <div>
+                <h4 className="text-sm font-extrabold text-slate-800">
+                  競合した編集 {conflicts.length}件
+                </h4>
+                <p className="mt-0.5 text-xs font-bold text-slate-500">
+                  両方の端末で同じ問題を編集したため、片方が退避されています。消えてはいません。
+                </p>
+              </div>
+              {conflicts.map((c) => (
+                <article
+                  key={c.id}
+                  data-testid={`conflict-${c.id}`}
+                  className="border border-slate-300 bg-slate-50 rounded-2xl px-4 py-3.5"
+                >
+                  <h5 className="text-base font-extrabold text-slate-800 break-words">
+                    {conflictTitle(c)}
+                  </h5>
+                  <p className="mt-0.5 text-xs font-bold text-slate-500">
+                    競合した日時: {new Date(c.created_at).toLocaleString('ja-JP')}
+                  </p>
+                  <details className="mt-2">
+                    <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
+                      中身を見る
+                    </summary>
+                    <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
+                      <RenderMarkdown text={conflictPreview(c)} />
+                    </div>
+                  </details>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {isProblemConflict(c) && (
+                    <button
+                      type="button"
+                      data-testid={`conflict-restore-${c.id}`}
+                      onClick={() => onRestoreConflict?.(c.id)}
+                      className="px-4 py-2 rounded-full bg-slate-700 text-white text-sm font-extrabold shadow-2xs hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
+                    >
+                      この編集に戻す
+                    </button>
+                    )}
+                    <button
+                      type="button"
+                      data-testid={`conflict-discard-${c.id}`}
+                      onClick={() => onDiscardConflict?.(c.id)}
+                      className="px-4 py-2 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+                    >
+                      捨てる
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
+          {noteProposalCount > 0 && onOpenNoteProposals && (
+            <button
+              type="button"
+              data-testid="agent-proposal-open-note-proposals"
+              onClick={onOpenNoteProposals}
+              className="w-full px-4 py-3 rounded-2xl bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.99] cursor-pointer"
+            >
+              ノート提案の承認待ち {noteProposalCount}件も見る
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
