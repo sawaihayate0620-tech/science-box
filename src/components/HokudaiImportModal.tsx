@@ -1,6 +1,7 @@
 /**
- * 北大過去問の取り込み口（v21）。
- * Markdownを貼る（または .md/.txt を選ぶ）と、保存前に新規・重複・警告の
+ * 北大過去問の取り込み口（v21、一括取り込みはv64）。
+ * Markdownを貼る（または .md/.txt を複数、まとめた .zip を選ぶ）と、
+ * 全部まとめて保存前に新規・重複・警告の
  * 件数と理由を出す。問題は問題一覧へ、小さい単位候補は候補箱へ行く。
  * 承認するまで小さい単位は本登録しない。実際の問題の中身はまだ入れない。
  * 入力中の文は外部更新（同期など）で消さない：文はこの画面の状態だけが持つ。
@@ -13,6 +14,7 @@ import {
   buildHokudaiImport, HOKUDAI_IMPORT_TEMPLATE, planHokudaiImport,
   type HokudaiImportResult,
 } from '../lib/hokudaiImport';
+import { expandHokudaiImportFiles, joinHokudaiImportEntries } from '../lib/hokudaiImportFiles';
 
 export interface HokudaiImportModalProps {
   open: boolean;
@@ -29,6 +31,9 @@ export default function HokudaiImportModal({
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [doneMessage, setDoneMessage] = useState('');
+  const [fileNames, setFileNames] = useState<string[]>([]);
+  const [fileMessages, setFileMessages] = useState<string[]>([]);
+  const [readingFiles, setReadingFiles] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const plan = useMemo(
@@ -36,18 +41,40 @@ export default function HokudaiImportModal({
     [text, problems, proposals],
   );
   const counts = plan?.counts;
-  const canImport = !!counts && (counts.newMaterials > 0 || counts.newUnitCandidates > 0) && !busy;
+  const canImport = !!counts && (counts.newMaterials > 0 || counts.newUnitCandidates > 0) && !busy && !readingFiles;
 
   if (!open) return null;
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files?.length) return;
-    const parts: string[] = [];
-    for (const file of Array.from(files)) {
-      parts.push(await file.text());
-    }
+    if (!files?.length || readingFiles) return;
+    setReadingFiles(true);
     setDoneMessage('');
-    setText((prev) => [prev.trim(), ...parts.map((p) => p.trim())].filter(Boolean).join('\n\n'));
+    try {
+      const expanded = await expandHokudaiImportFiles(Array.from(files));
+      const joined = joinHokudaiImportEntries(expanded.entries);
+      if (joined) {
+        setText((prev) => [prev.trim(), joined].filter(Boolean).join('\n\n'));
+      }
+      setFileNames((prev) => [
+        ...prev,
+        ...expanded.entries.map((entry) =>
+          entry.sourceName === entry.name ? entry.name : `${entry.sourceName} の中の ${entry.name}`),
+      ]);
+      setFileMessages((prev) => [
+        ...prev,
+        ...expanded.errors,
+        ...expanded.skipped.map((name) => `${name} は .md / .txt でないため読まなかった`),
+      ]);
+    } finally {
+      setReadingFiles(false);
+    }
+  };
+
+  const clearSelection = () => {
+    setText('');
+    setFileNames([]);
+    setFileMessages([]);
+    setDoneMessage('');
   };
 
   const handleImport = async () => {
@@ -62,6 +89,8 @@ export default function HokudaiImportModal({
           '候補は承認するまで今日の分に出ない。',
         );
         setText('');
+        setFileNames([]);
+        setFileMessages([]);
       }
     } finally {
       setBusy(false);
@@ -94,7 +123,7 @@ export default function HokudaiImportModal({
         </div>
         <div className="px-5 py-4 space-y-3">
           <p className="text-sm font-bold text-slate-600">
-            科目・年度・大問・問題文（と図）・小さい単位候補をMarkdownで一括で入れる。
+            科目・年度・大問・問題文（と図）・小さい単位候補をMarkdownで一括で入れる。.md / .txt は複数まとめて、まとめた .zip もそのまま選べる。保存前の確認は全部まとめて1回出る。
             問題は問題一覧へ、小さい単位候補は候補箱へ行く。承認するまで本登録せず、今日のおすすめは巡回のおすすめと自分の復習リストで決まる。
             重複と、前に却下した候補は取り込まない。
           </p>
@@ -108,7 +137,7 @@ export default function HokudaiImportModal({
             <button
               type="button"
               data-testid="hokudai-import-template-btn"
-              onClick={() => { setDoneMessage(''); setText(HOKUDAI_IMPORT_TEMPLATE); }}
+              onClick={() => { setDoneMessage(''); setFileNames([]); setFileMessages([]); setText(HOKUDAI_IMPORT_TEMPLATE); }}
               className="mt-2 min-h-[44px] px-3 py-2 rounded-full bg-white border border-slate-300 text-xs font-extrabold cursor-pointer"
             >
               雛形を貼る
@@ -117,7 +146,7 @@ export default function HokudaiImportModal({
           <textarea
             data-testid="hokudai-import-text"
             value={text}
-            onChange={(e) => { setDoneMessage(''); setText(e.target.value); }}
+            onChange={(e) => { setDoneMessage(''); setText(e.target.value); if (!e.target.value.trim()) { setFileNames([]); setFileMessages([]); } }}
             placeholder="北大過去問のMarkdownをここへ貼る（複数問題可）"
             rows={10}
             className="min-h-[44px] w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm font-mono"
@@ -129,17 +158,45 @@ export default function HokudaiImportModal({
               onClick={() => fileRef.current?.click()}
               className="min-h-[44px] px-4 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer"
             >
-              .md / .txt を選ぶ
+              {readingFiles ? '読んでいる…' : '.md / .txt / .zip をまとめて選ぶ（複数可）'}
             </button>
+            {(fileNames.length > 0 || text.trim()) && (
+              <button
+                type="button"
+                data-testid="hokudai-import-clear-btn"
+                onClick={clearSelection}
+                className="min-h-[44px] px-4 py-2 rounded-full bg-white border border-slate-300 text-sm font-extrabold cursor-pointer"
+              >
+                選んだ分を消す
+              </button>
+            )}
             <input
               ref={fileRef}
               type="file"
-              accept=".md,.markdown,.txt,text/markdown,text/plain"
+              accept=".md,.markdown,.txt,.zip,text/markdown,text/plain,application/zip"
               multiple
               className="hidden"
               onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }}
             />
           </div>
+
+          {fileNames.length > 0 && (
+            <section data-testid="hokudai-import-files" className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <p className="text-sm font-extrabold text-slate-800">選んだファイル {fileNames.length}件（まとめて確認・反映する）</p>
+              <ul className="mt-1 space-y-0.5 text-xs font-bold text-slate-700 max-h-40 overflow-y-auto">
+                {fileNames.map((name, i) => (
+                  <li key={i} className="break-words">{name}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {fileMessages.length > 0 && (
+            <ul data-testid="hokudai-import-file-messages" className="space-y-0.5 text-xs font-bold text-amber-800">
+              {fileMessages.map((message, i) => (
+                <li key={i} className="break-words">{message}</li>
+              ))}
+            </ul>
+          )}
 
           {doneMessage && (
             <p data-testid="hokudai-import-done" className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-800">
