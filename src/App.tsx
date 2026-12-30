@@ -5021,7 +5021,7 @@ export default function App() {
                           type="button"
                           id="active-problem-favorite-toggle-btn"
                           onClick={() => handleToggleFavorite(activeProblem.id)}
-                          className={`text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation ${
+                          className={`min-h-[44px] text-xs font-extrabold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation ${
                             activeProblem.isFavorite
                               ? 'bg-rose-50 text-rose-600 border-rose-300 ring-2 ring-rose-200'
                               : 'text-slate-700 hover:text-rose-600 bg-white hover:bg-rose-50 border-slate-200 hover:border-rose-300'
@@ -5038,7 +5038,7 @@ export default function App() {
                           type="button"
                           id="active-problem-write-stuck-btn"
                           onClick={() => handleWriteStuckMemo(activeProblem, 'manual')}
-                          className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-slate-700 hover:text-amber-700 bg-white hover:bg-amber-50 border-slate-200 hover:border-amber-300"
+                          className="min-h-[44px] text-xs font-extrabold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-slate-700 hover:text-amber-700 bg-white hover:bg-amber-50 border-slate-200 hover:border-amber-300"
                           title="この問題で詰まった場所を書いて残す（ミス記録に並びます）"
                         >
                           <Crosshair className="w-4 h-4 text-amber-500" />
@@ -5055,7 +5055,7 @@ export default function App() {
                           id="active-problem-single-exercise-btn"
                           data-testid="active-problem-single-exercise-btn"
                           onClick={() => void handleStartSingleExercise(activeProblem.id)}
-                          className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-white bg-violet-600 hover:bg-violet-700 border-violet-600"
+                          className="min-h-[44px] text-xs font-extrabold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-white bg-violet-600 hover:bg-violet-700 border-violet-600"
                           title="この問題で1問演習を始める（答案まで・20分、タイマーは自動では始まりません）"
                         >
                           <Zap className="w-4 h-4 text-white" />
@@ -5068,7 +5068,7 @@ export default function App() {
                           id="active-problem-own-review-btn"
                           data-testid="active-problem-own-review-btn"
                           onClick={() => handleAddToOwnReview(activeProblem)}
-                          className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-white bg-indigo-600 hover:bg-indigo-700 border-indigo-600"
+                          className="min-h-[44px] text-xs font-extrabold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-white bg-indigo-600 hover:bg-indigo-700 border-indigo-600"
                           title="この問題を次にどうするか決める（今すぐ1問演習／設計図・本番・1問の予約ボックス／復習ボックス／そのまま）"
                         >
                           <ListPlus className="w-4 h-4 text-white" />
@@ -5093,7 +5093,7 @@ export default function App() {
                             aria-haspopup="menu"
                             aria-expanded={isProblemMoreMenuOpen}
                             onClick={() => setIsProblemMoreMenuOpen((v) => !v)}
-                            className="text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-slate-700 bg-white hover:bg-slate-50 border-slate-200"
+                            className="min-h-[44px] text-xs font-extrabold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 border cursor-pointer active:scale-95 shadow-2xs touch-manipulation text-slate-700 bg-white hover:bg-slate-50 border-slate-200"
                             title="この問題のその他の操作"
                           >
                             <MoreHorizontal className="w-4 h-4 text-slate-500" />
@@ -5383,7 +5383,7 @@ export default function App() {
                                     setVaultJumpListOpen((v) => !v);
                                   }
                                 }}
-                                className="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 cursor-pointer active:scale-95 touch-manipulation"
+                                className="min-h-[44px] text-xs font-extrabold px-3.5 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 cursor-pointer active:scale-95 touch-manipulation"
                                 title="この問題の保管庫の添削へ移動する"
                               >
                                 保管庫の添削へ{decision.type === 'choose' ? `（${decision.entries.length}件）` : ''}
@@ -5445,7 +5445,7 @@ export default function App() {
                     </div>
                     <div className="space-y-1">
                       <h4 className="text-sm sm:text-base font-extrabold text-slate-800">
-                        この問題にはまだAI解説が登録されていません
+                        この問題にはまだ解説が登録されていません
                       </h4>
                       <p className="text-xs text-slate-500 max-w-md mx-auto font-sans">
                         AI（ChatGPT / Claude / Gemini / DeepSeekなど）が出力したMarkdown形式の解説本文をコピーして、そのまま貼り付けて取り込むことができます。
@@ -5466,10 +5466,10 @@ export default function App() {
                           setMarkdownImportInitialMode('update');
                           setIsMarkdownImportOpen(true);
                         }}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                        className="min-h-[44px] px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>AI解説を取り込む (Markdown)</span>
+                        <span>解説を取り込む (Markdown)</span>
                       </button>
                       <button
                         type="button"
@@ -5493,7 +5493,7 @@ export default function App() {
                           }
                           window.open('https://aistudio.google.com/u/2/prompts/new_chat', '_blank', 'noopener,noreferrer');
                         }}
-                        className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                        className="min-h-[44px] px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold rounded-xl border border-indigo-200 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                         title="理科の箱 専属講師プロンプトをコピーしてAI Studioを開く"
                       >
                         <ExternalLink className="w-3.5 h-3.5 text-indigo-600" />
@@ -5503,7 +5503,7 @@ export default function App() {
                         type="button"
                         id="empty-explanation-edit-prompt-btn"
                         onClick={() => setIsAiPromptEditorOpen(true)}
-                        className="px-3 py-2 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                        className="min-h-[44px] px-4 py-2.5 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-sm font-bold rounded-xl border border-indigo-200 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
                         title="AI解説プロンプトを編集・カスタマイズ"
                       >
                         <Settings className="w-3.5 h-3.5 text-indigo-600" />
@@ -5517,7 +5517,7 @@ export default function App() {
                     記録がまだ無い問題でもここから書け、上まで戻らなくてよい。 */}
                 <section aria-label="解いた後の次の一手" data-testid="problem-main-route-next"
                   className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3">
-                  <p className="text-sm font-black text-slate-800">解いて解説を読んだら、ミスを残す</p>
+                  <p className="text-sm font-black text-slate-800">{activeProblem.analysisResult ? '解いて解説を読んだら、ミスを残す' : '解いたら、詰まった所をミスに残す（解説は後から足せる）'}</p>
                   <p className="mt-0.5 text-xs font-bold text-slate-500">どこで・どう落としたかを1行残すと、巡回が次の提案に使う。</p>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     <button type="button" data-testid="problem-main-route-mistake"
