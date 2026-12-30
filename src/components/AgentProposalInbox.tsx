@@ -329,9 +329,9 @@ export default function AgentProposalInbox({
                   やめる
                 </button>
               </div>
-              <details className="mt-2">
+              <details className="mt-2" open data-testid={`agent-proposal-preview-${p.id}`}>
                 <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
-                  中身を見る
+                  中身（承認前に確認）
                 </summary>
                 <div className="mt-2 bg-white border border-slate-200 rounded-xl px-3 py-2 max-h-80 overflow-y-auto text-sm">
                   {(p.reason || p.noteProposal?.reason) && (
