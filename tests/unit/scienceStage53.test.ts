@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 53 registration, intake and mistake input', () => {
-  it('版番号は54', () => expect(APP_VERSION).toBe(59));
+  it('版番号は54', () => expect(APP_VERSION).toBe(60));
 
   it('問題登録・編集の保存と科目項目は44px以上で、出典例も理科', () => {
     const form = source('src/components/ProblemEditForm.tsx');

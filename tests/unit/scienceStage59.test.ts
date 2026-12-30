@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../src/lib/appVersion';
 const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 describe('science stage 59 exercise vault controls', () => {
-  it('版番号は59', () => expect(APP_VERSION).toBe(59));
+  it('版番号は59', () => expect(APP_VERSION).toBe(60));
 
   it('本番セットと設計図演習のタイマー操作は44px以上', () => {
     for (const path of ['src/components/ExamSetTab.tsx', 'src/components/MemoExerciseTab.tsx']) {

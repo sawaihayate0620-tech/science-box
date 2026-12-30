@@ -15,7 +15,7 @@ const problem = (patch: Partial<MathProblem> = {}): MathProblem => ({
 } as unknown as MathProblem);
 
 describe('v29 plan steps 7 and 9', () => {
-  it('version is 44', () => { expect(APP_VERSION).toBe(59); });
+  it('version is 44', () => { expect(APP_VERSION).toBe(60); });
 
   it('figure tools are folded as auxiliary inside the problem screen, figure stays visible', () => {
     const fig = source('src/components/FigureMaskImage.tsx');
