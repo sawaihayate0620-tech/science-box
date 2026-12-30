@@ -188,7 +188,7 @@ export function explanationApiErrorMessage(status: number): string {
     return '無料枠の上限に達しました（1日20回・1分5回まで）。太平洋時間の0時（日本時間の夕方）にリセットされます。待つか、AI Studio で解説を作成してください。';
   }
   if (status === 400 || status === 401 || status === 403) {
-    return 'APIキーが使えませんでした。判定用（Mathプロジェクト）のキーが入っているか確認してください。AI Studio でも作成できます。';
+    return 'APIキーが使えませんでした。判定用（理科判定用）のキーが入っているか確認してください。AI Studio でも作成できます。';
   }
   if (status >= 500) {
     return `Gemini側で一時的なエラーが起きました（${status}）。少し待って再試行するか、AI Studio で解説を作成してください。`;
