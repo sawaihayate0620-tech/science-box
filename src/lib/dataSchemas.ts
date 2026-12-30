@@ -74,6 +74,7 @@ export const mathProblemSchema = z.looseObject({
   // 解説側の図（正解図）。形が壊れていても問題ごと落とさず、取り込み側で項目だけ落とす。
   answerFigureFile: z.unknown().optional(),
   answerFigureUpdatedAt: optString,
+  discourseSubmissions: z.unknown().optional(),
 });
 
 export const problemFolderSchema = z.looseObject({

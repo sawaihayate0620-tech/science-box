@@ -25,7 +25,9 @@ import {
   type MusePatrolCommentRelated,
 } from './musePatrol';
 import { isSideMemoHelpPending, type SideMemo } from './sideMemos';
-import type { CrossProblemNote, MathProblem } from '../types';
+import type { CrossProblemNote, MathProblem, ScienceSubject, SmallUnitDirection, SmallUnitKind } from '../types';
+import { isScienceSubject } from './subjectPayload';
+import { sanitizeSmallUnitKind } from './smallUnits';
 
 // ---------------------------------------------------------------------------
 // 提案受け口（agent_inbox.json）
@@ -38,7 +40,8 @@ export type AgentProposalKind =
   | 'mistake'
   | 'problem-delete'
   | 'problem-fix'
-  | 'problem-meta';
+  | 'problem-meta'
+  | 'small-unit';
 
 export type AgentProposalStatus =
   | 'pending'
@@ -55,7 +58,30 @@ export const AGENT_PROPOSAL_KIND_LABELS: Record<AgentProposalKind, string> = {
   'problem-delete': '問題削除',
   'problem-fix': '問題文修正',
   'problem-meta': '登録情報',
+  'small-unit': '小さい単位候補',
 };
+
+/** 図の隠す場所の候補座標（相対座標0-1）。承認前にずらせる。 */
+export interface ProposalFigureRect { x: number; y: number; w: number; h: number }
+
+/** 小さい単位候補の指紋。却下・反映済みと同じ内容は再提案として受け付けない。 */
+export function smallUnitProposalFingerprint(input: {
+  problemId?: string; unitPrompt?: string; unitAnswer?: string;
+}): string {
+  const norm = (v?: string) => (v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return `${input.problemId || ''}|${norm(input.unitPrompt)}|${norm(input.unitAnswer)}`;
+}
+
+export function sanitizeProposalFigureRect(raw: unknown): ProposalFigureRect | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const nums = [r.x, r.y, r.w, r.h];
+  if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n))) return undefined;
+  const [x, y, w, h] = nums as number[];
+  if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1.001 || y + h > 1.001) return undefined;
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  return { x: clamp(x), y: clamp(y), w: clamp(w), h: clamp(h) };
+}
 
 export interface AgentProposal {
   id: string;
@@ -95,6 +121,16 @@ export interface AgentProposal {
   // 提案時点の問題文で、承認時に現在の問題文と食い違えば競合として止める
   oldProblemText?: string;
   newProblemText?: string;
+  // small-unit: 素材（problemId）・科目・種類・問い・答え・落とし方・座標
+  unitSubject?: ScienceSubject;
+  unitKind?: SmallUnitKind;
+  unitPrompt?: string;
+  unitAnswer?: string;
+  unitTrap?: string;
+  unitDirection?: SmallUnitDirection;
+  figureRect?: ProposalFigureRect;
+  /** 却下・反映済みとの突き合わせ用（整形時に計算） */
+  unitFingerprint?: string;
   // 反映結果の書き戻し（書き手が後から確認できる）
   appliedAt?: string;
   appliedProblemId?: string;
@@ -167,7 +203,7 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
   const r = raw as Record<string, unknown>;
   const id = asString(r.id);
   const kind = r.kind as AgentProposalKind;
-  if (!id || !['explanation', 'note', 'review', 'mistake', 'problem-delete', 'problem-fix', 'problem-meta'].includes(kind)) return null;
+  if (!id || !['explanation', 'note', 'review', 'mistake', 'problem-delete', 'problem-fix', 'problem-meta', 'small-unit'].includes(kind)) return null;
   const status: AgentProposalStatus = (
     ['pending', 'applied', 'rejected', 'duplicate', 'error'] as const
   ).includes(r.status as AgentProposalStatus)
@@ -265,6 +301,38 @@ export function sanitizeAgentProposal(raw: unknown): AgentProposal | null {
       ...(asString(r.body).trim() ? { body: asString(r.body) } : {}),
     };
   }
+  if (kind === 'small-unit') {
+    const problemId = asString(r.problemId);
+    const unitPrompt = asString(r.unitPrompt).trim();
+    const unitAnswer = asString(r.unitAnswer).trim();
+    if (!problemId) return null;
+    // 反映済み・却下済みは本文を落として指紋だけ残す（再提案防止）
+    if (status !== 'applied' && status !== 'rejected' && (!unitPrompt || !unitAnswer)) return null;
+    const unitSubject = isScienceSubject(r.unitSubject) ? r.unitSubject : undefined;
+    const unitKind = sanitizeSmallUnitKind(r.unitKind, unitSubject);
+    const figureRect = sanitizeProposalFigureRect(r.figureRect);
+    return {
+      ...base,
+      problemId,
+      ...(asString(r.problemTitle) ? { problemTitle: asString(r.problemTitle) } : {}),
+      ...(unitSubject ? { unitSubject } : {}),
+      ...(unitKind ? { unitKind } : {}),
+      ...(status === 'applied' || status === 'rejected'
+        ? {}
+        : {
+            unitPrompt,
+            unitAnswer,
+            ...(asString(r.unitTrap).trim() ? { unitTrap: asString(r.unitTrap).trim() } : {}),
+            ...(['forward', 'reverse', 'both'].includes(r.unitDirection as string)
+              ? { unitDirection: r.unitDirection as SmallUnitDirection }
+              : {}),
+            ...(figureRect ? { figureRect } : {}),
+          }),
+      unitFingerprint:
+        asString(r.unitFingerprint) ||
+        smallUnitProposalFingerprint({ problemId, unitPrompt, unitAnswer }),
+    };
+  }
   const body = asString(r.body);
   if (!body.trim()) return null;
   if (kind === 'review') {
@@ -317,6 +385,22 @@ export function sanitizeAgentInboxDoc(raw: unknown): AgentInboxDoc | null {
       }
     }
   }
+  // 小さい単位候補: 却下・反映済みと同じ指紋の承認待ちは再提案として落とす。
+  // 承認待ち同士の重複も先の1件だけ残す。
+  const settledFingerprints = new Set(
+    proposals
+      .filter((p) => p.kind === 'small-unit' && (p.status === 'rejected' || p.status === 'applied') && p.unitFingerprint)
+      .map((p) => p.unitFingerprint as string),
+  );
+  const pendingFingerprints = new Set<string>();
+  const deduped = proposals.filter((p) => {
+    if (p.kind !== 'small-unit' || p.status !== 'pending' || !p.unitFingerprint) return true;
+    if (settledFingerprints.has(p.unitFingerprint) || pendingFingerprints.has(p.unitFingerprint)) return false;
+    pendingFingerprints.add(p.unitFingerprint);
+    return true;
+  });
+  proposals.length = 0;
+  proposals.push(...deduped);
   proposals.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id.localeCompare(b.id)));
   return {
     versionId: typeof d.versionId === 'string' && d.versionId ? d.versionId : createAgentId('aiv'),
@@ -362,7 +446,9 @@ export function pruneAgentProposals(
         ? { ...p, markdown: undefined }
         : p.kind === 'problem-fix'
           ? { ...p, markdown: undefined, oldProblemText: undefined, newProblemText: undefined }
-          : p
+          : p.kind === 'small-unit'
+            ? { ...p, unitPrompt: undefined, unitAnswer: undefined, unitTrap: undefined, figureRect: undefined }
+            : p
     );
   const dropped = done.slice(AGENT_PROPOSAL_HISTORY_LIMIT);
   const pruned = cleanIdList([...prunedProposalIds, ...dropped.map((p) => p.id)]);
@@ -411,6 +497,7 @@ export function agentProposalTitle(p: AgentProposal): string {
   if (p.kind === 'problem-delete') return p.problemTitle || '問題削除の提案';
   if (p.kind === 'problem-fix') return p.problemTitle || '問題文修正の提案';
   if (p.kind === 'problem-meta') return p.problemTitle || '登録情報の提案';
+  if (p.kind === 'small-unit') return p.unitPrompt || p.problemTitle || '小さい単位候補';
   return p.problemTitle || 'ミス記録の提案';
 }
 

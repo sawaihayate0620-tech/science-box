@@ -247,6 +247,8 @@ export function selectSmallUnitsForReview(
   for (const problem of problems) {
     for (const unit of visibleSmallUnits(problem.smallUnits)) {
       if (REVIEW_STATUS_ORDER[unit.status] === undefined) continue;
+      // 論述単位は提出記録とセットの論述棚で回す（仕分け上限を圧迫しない。v15）
+      if (unit.kind === 'discourse') continue;
       if (unit.direction === 'both') {
         entries.push({ problemId: problem.id, unit, direction: 'forward' });
         entries.push({ problemId: problem.id, unit, direction: 'reverse' });

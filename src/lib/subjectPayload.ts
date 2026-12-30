@@ -22,6 +22,10 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
     { key: 'control', label: '対照' },
     { key: 'difference', label: '対照との差' },
     { key: 'discourseKeywords', label: '論述キーワード' },
+    { key: 'skeleton', label: '骨組み' },
+    { key: 'scoringPoints', label: '採点観点' },
+    { key: 'modelAnswer', label: '模範解答' },
+    { key: 'charLimit', label: '字数' },
   ],
   '物理': [
     { key: 'law', label: '法則' },
@@ -37,19 +41,20 @@ export const SUBJECT_PAYLOAD_FIELDS: Record<ScienceSubject, SubjectPayloadFieldD
 
 const ALL_KEYS: SubjectPayloadKey[] = [
   'reaction', 'condition', 'product',
-  'part', 'term', 'control', 'difference', 'discourseKeywords',
+  'part', 'term', 'control', 'difference', 'discourseKeywords', 'skeleton', 'scoringPoints', 'modelAnswer', 'charLimit',
   'law', 'applicability', 'figure',
   'chart', 'axis',
 ];
 
 const GENERIC_LABELS: Record<SubjectPayloadKey, string> = {
   reaction: '反応', condition: '条件', product: '生成物',
-  part: '部位', term: '用語', control: '対照', difference: '対照との差', discourseKeywords: '論述キーワード',
+  part: '部位', term: '用語', control: '対照', difference: '対照との差', discourseKeywords: '論述キーワード', skeleton: '骨組み', scoringPoints: '採点観点', modelAnswer: '模範解答', charLimit: '字数',
   law: '法則', applicability: '適用条件', figure: '図',
   chart: '図表', axis: '軸',
 };
 
 const MAX_VALUE_LENGTH = 500;
+const MAX_LONG_VALUE_LENGTH = 2000; // 模範解答・骨組み
 
 export function isScienceSubject(value: unknown): value is ScienceSubject {
   return typeof value === 'string' && (SCIENCE_SUBJECTS as string[]).includes(value);
@@ -77,7 +82,7 @@ export function sanitizeSubjectPayload(raw: unknown): SubjectPayload | undefined
   for (const key of ALL_KEYS) {
     const value = source[key];
     if (typeof value === 'string' && value.trim()) {
-      payload[key] = value.trim().slice(0, MAX_VALUE_LENGTH);
+      payload[key] = value.trim().slice(0, key === 'modelAnswer' || key === 'skeleton' ? MAX_LONG_VALUE_LENGTH : MAX_VALUE_LENGTH);
     }
   }
   return hasSubjectPayloadValues(payload) ? payload : undefined;
