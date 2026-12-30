@@ -16,9 +16,9 @@ export type NextActionDecisionMap = Map<string, NextActionDecision>;
 export function nextActionDecisionParts(decision: NextActionDecision | undefined): string[] {
   if (!decision) return [];
   const parts: string[] = [];
-  if (decision.memo) parts.push('メモ演習');
+  if (decision.memo) parts.push('設計図演習');
   if (decision.exam) parts.push('本番セット');
-  if (decision.single) parts.push('単問演習');
+  if (decision.single) parts.push('1問演習');
   // 復習リスト入りは出さない（v259。本人の言葉: 復習リストに入ってるのは
   // 知ってるから表示しなくていい。演習に入れたかどうか・どの演習かだけ出す）
   return parts;

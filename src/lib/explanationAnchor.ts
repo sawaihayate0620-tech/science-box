@@ -72,7 +72,7 @@ export interface VaultEntry {
 }
 
 const VAULT_KIND_LABELS: Record<CorrectionRecord['kind'], string> = {
-  'memo-exercise': 'メモ演習',
+  'memo-exercise': '設計図演習',
   'exam-set': '本番セット',
   single: '単問',
 };

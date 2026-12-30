@@ -222,7 +222,7 @@ export function findOwnReviewDone(
     ? first.createdAt
     : d.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
   const kindLabel =
-    first.kind === 'exam-set' ? '本番セット' : first.kind === 'single' ? '単問演習' : 'メモ演習';
+    first.kind === 'exam-set' ? '本番セット' : first.kind === 'single' ? '1問演習' : '設計図演習';
   return { recordId: first.id, dateLabel, kindLabel };
 }
 
