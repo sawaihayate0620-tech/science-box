@@ -788,7 +788,7 @@ export default function ReviewTab({
                   {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
                     <div data-testid="review-small-units-empty">
                       <p className="text-sm font-bold text-slate-500 leading-relaxed">
-                        今日が期限の小さい単位はない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
+                        今日が期限の小さい単位はない。解いた問題のミスから切り出した分だけがここに出る。
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {onOpenProblemIntake && (

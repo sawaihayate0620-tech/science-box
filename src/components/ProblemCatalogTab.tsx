@@ -199,6 +199,10 @@ interface ProblemCatalogTabProps {
   onMarkExplanationAppliedSeen?: () => void;
   /** 解説から一覧に戻る時の目印（開いた問題）。nonceが変わるたびその問題の周りに窓を作って寄せる */
   returnAnchor?: { problemId: string; nonce: number } | null;
+  /** 起動直後に見せる今日解く・解き直す問題の件数（v27） */
+  todayRecommendationCount?: number;
+  ownReviewCount?: number;
+  onOpenToday?: () => void;
 }
 
 export type CatalogSortOrder = 'memo_newest' | 'newest' | 'oldest' | 'university' | 'weak';
@@ -253,7 +257,10 @@ export default memo(function ProblemCatalogTab({
   onAddFreeInsight,
   onUpdateFreeInsight,
   onDeleteFreeInsight,
-  returnAnchor
+  returnAnchor,
+  todayRecommendationCount = 0,
+  ownReviewCount = 0,
+  onOpenToday
 }: ProblemCatalogTabProps) {
   const [filterMastery, setFilterMastery] = useState<MasteryFilter>(() => {
     try {
@@ -1990,8 +1997,23 @@ export default memo(function ProblemCatalogTab({
           onMarkAppliedSeen={onMarkExplanationAppliedSeen}
         />
       )}
-      {/* 科目ごとの棚（v26。問題一覧の前面） */}
-      <section aria-label="科目ごとの棚" data-testid="catalog-subject-shelves">
+      {/* 今日解く・解き直す問題（v27。起動直後の問題一覧の最前面） */}
+      {onOpenToday && (
+        <button type="button" data-testid="catalog-today-strip" onClick={onOpenToday}
+          className="w-full flex items-center justify-between gap-3 rounded-2xl bg-teal-700 px-4 py-3.5 text-left text-white shadow-sm hover:bg-teal-800 cursor-pointer active:scale-[0.99] transition-all">
+          <span className="min-w-0">
+            <span className="block text-base font-black">今日解く・解き直す問題</span>
+            <span className="block text-xs font-bold text-teal-100 mt-0.5">
+              {todayRecommendationCount + ownReviewCount > 0
+                ? `巡回のおすすめ ${todayRecommendationCount}件・自分の復習リスト ${ownReviewCount}件`
+                : '問題を解いて、解説を読んで、ミスを残す'}
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-black">開く ›</span>
+        </button>
+      )}
+      {/* 科目で絞る（v27。棚ではなく絞り込み） */}
+      <section aria-label="科目で絞る" data-testid="catalog-subject-shelves">
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {SUBJECT_SHELVES.map((shelf) => {
             const active = subjectShelf === shelf.value;

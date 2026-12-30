@@ -12,6 +12,7 @@ import { useTheme } from '../lib/theme';
 import PixelIcon from './PixelIcon';
 import {
   TAB_LABELS,
+  primaryTabFor,
   type AppTab,
 } from '../lib/tabOrder';
 
@@ -80,7 +81,8 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
   void bottomBarTabs;
   // 「その他」が光るのは、バーに出ていないタブを開いている時だけ（v280）。
   // 以前は表示中タブ全部と照らしていたため、ホーム以外では常時光っていた。
-  const isActiveTabInBottomMore = !barTabIds.includes(activeTab);
+  const activePrimaryTab = primaryTabFor(activeTab);
+  const isActiveTabInBottomMore = !barTabIds.includes(activePrimaryTab);
   const barItems = barTabIds.map((id) => ({
     id,
     label: BOTTOM_BAR_LABELS[id] ?? TAB_LABELS[id] ?? id,
@@ -113,7 +115,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
             >
               <span
                 className={`flex flex-col items-center gap-0 px-3 py-1 ${pillRadius} ${
-                  activeTab === id
+                  activePrimaryTab === id
                     ? 'bg-orange-700 text-white shadow-2xs font-extrabold'
                     : 'text-slate-500 font-bold'
                 }`}
