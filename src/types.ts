@@ -88,6 +88,19 @@ export interface SmallUnitReviewHistoryEntry {
   dueAt: string; // 次に出す日 YYYY-MM-DD（ローカル日付）
   /** 化学の双方向めくりで、どちらの向きを仕分けたか。無い旧履歴は両向き共通 */
   direction?: 'forward' | 'reverse';
+  /** その仕分けで「抜けた」と印を付けた必須ピース（v24）。旧履歴には無い */
+  missedPieces?: string[];
+}
+
+/** 大問の誘導・設問連鎖の1段（v24）。順序と条件変化を持ち、単位へ結ぶ */
+export interface GuidanceStep {
+  id: string;
+  order: number;
+  label: string;
+  conditionChange?: string;
+  unitId?: string;
+  updatedAt?: string;
+  deletedAt?: string;
 }
 
 /** 化学の双方向めくり。無い旧単位は方向なし（従来通り1方向）で読める。 */
@@ -215,6 +228,12 @@ export interface SmallUnit {
   readingStartPinHistory?: ReadingStartPinHistoryEntry[];
   /** この単位が隠す場所（親素材の図の相対座標。無い旧単位は親の隠す場所で読む） */
   figureRect?: FigureRect;
+  /** 必須ピース2〜4個（v24）。無い旧単位は科目・種類から既定を出す */
+  requiredPieces?: string[];
+  /** 大問の誘導での順序（v24、1始まり） */
+  guidanceOrder?: number;
+  /** この設問で変わる条件（v24） */
+  conditionChange?: string;
   /** 仕分け履歴（v16）。無い旧単位は status と updatedAt から期限を引く */
   reviewHistory?: SmallUnitReviewHistoryEntry[];
   /** 取り消した履歴ID（同期合体で取り消しが復活しないための印） */
@@ -297,8 +316,14 @@ export interface MathProblem {
   answerFigureFile?: FilePayload | null;
   /** answerFigureFile の最終変更時刻。同期合体はこの時刻で新しい方を取る（消去も伝わる） */
   answerFigureUpdatedAt?: string;
+  /** 白紙出力から戻した写真（化学・物理。元の問題に紐づく。旧データには無い。v25） */
+  whiteOutputPhotoFile?: FilePayload | null;
+  /** whiteOutputPhotoFile の最終変更時刻。同期合体はこの時刻で新しい方を取る（消去も伝わる） */
+  whiteOutputPhotoUpdatedAt?: string;
   /** 生物の論述提出記録（旧データには無い） */
   discourseSubmissions?: DiscourseSubmission[];
+  guidanceChain?: GuidanceStep[];
+  guidanceChainUpdatedAt?: string;
 }
 
 /** AI添削（Google AI Studio）の結果を問題ごとに切り分けたセクション */

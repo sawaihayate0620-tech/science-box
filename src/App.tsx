@@ -249,7 +249,7 @@ import BioDiscourseShelf from './components/BioDiscourseShelf';
 import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
-import { sanitizeReadingStartPin, selectSmallUnitsForReview } from './lib/smallUnits';
+import { problemSubject, sanitizeReadingStartPin, selectSmallUnitsForReview } from './lib/smallUnits';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
 import SelectedMistakesSection from './components/SelectedMistakesSection';
 import { useGistSync } from './hooks/useGistSync';
@@ -388,10 +388,9 @@ const InactiveTabFreeze = memo(
 export default function App() {
   countRender('App');
 
-  // Navigation active tab. 理科版は開いた直後から「今日の仕分け」を前面に出す
-  // （2026-12-30 追加指示「もっと大胆に変えていいよ」）。
-  // ホームは今日の仕分けと素材追加だけの入口として下タブに残る。
-  const [activeTab, setActiveTab] = useState<AppTab>('review');
+  // Navigation active tab. v26: 数学アプリに寄せ、開いた直後は問題一覧を前面に出す。
+  // 今日のおすすめ問題は下タブの2番目。候補箱は巡回の提案、保管庫は記録。
+  const [activeTab, setActiveTab] = useState<AppTab>('catalog');
   // ホーム「対応待ち」から経験則ノートの提案受信箱を開く合図（v365）
   const [proposalInboxOpenSignal, setProposalInboxOpenSignal] = useState(0);
   const [reviewViewSignal, setReviewViewSignal] = useState<{ view: 'today' | 'stuck'; nonce: number } | null>({ view: 'today', nonce: 1 });
@@ -490,7 +489,7 @@ export default function App() {
 
   // Lazy tab mounting tracker: don't mount tabs in DOM until visited at least once
   const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>(() => ({
-    review: true,
+    catalog: true,
   }));
 
   useEffect(() => {
@@ -535,13 +534,14 @@ export default function App() {
   // Tab change handler that preserves scroll position and visible problem of metaRules before leaving
   const handleTabChange = useCallback((rawTab: typeof activeTab) => {
     // 統合で廃止した旧タブIDは統合先に読み替える（モード自体はここでは変えない）
+    // v26: 入口は問題一覧・今日のおすすめ・候補箱・保管庫。旧ホームは問題一覧へ、旧復習は今日のおすすめへ寄せる。
+    // ノート類の内部画面ID（crossNotes等）は素材側の入口から開けるよう残す。
     if (rawTab === 'today' || rawTab === 'review') {
-      setReviewViewSignal({ view: rawTab === 'today' ? 'today' : 'stuck', nonce: Date.now() });
+      setReviewViewSignal({ view: rawTab === 'review' ? 'stuck' : 'today', nonce: Date.now() });
     }
     const newTab: typeof activeTab =
       rawTab === 'today' || rawTab === 'review' ? 'review'
-      : rawTab === 'materials' ? 'catalog'
-      : rawTab === 'notes' ? lastNotesTab
+      : rawTab === 'home' || rawTab === 'materials' || rawTab === 'notes' ? 'catalog'
       : rawTab === 'examSet' ? 'memoExercise' : rawTab === 'examVault' ? 'vault' : rawTab;
     if (NOTE_HUB_TAB_IDS.includes(newTab)) setLastNotesTab(newTab);
     if (newTab === activeTab) return;
@@ -889,6 +889,7 @@ export default function App() {
     handleUpdateProblemDiscourseSubmissions,
     handleUpdateProblemFigureAnnotations,
     handleUpdateProblemAnswerFigure,
+    handleUpdateProblemWhiteOutputPhoto,
     handleCycleMasteryStatus,
     handleDeleteProblem,
     handleBatchDeleteProblems,
@@ -1859,6 +1860,36 @@ export default function App() {
     }));
   }, [agentInboxHook]);
 
+  // 化学・物理で同じ必須ピースを2回抜かしたら、そのピースだけの単位候補を候補箱へ（v25）
+  const handleProposeMissedPieceUnits = useCallback((problem: MathProblem, missed: { unitId: string; piece: string; count: number; subject: '化学' | '物理'; kind?: string }[]) => {
+    const now = new Date().toISOString();
+    const hash = (text: string) => {
+      let h = 0;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+      return Math.abs(h).toString(36);
+    };
+    agentInboxHook.addProposals(missed.map(({ piece, count, subject, kind }) => {
+      const unitPrompt = `必須ピース「${piece}」を白紙で言える？`;
+      return {
+        id: `small-unit-missed-piece-${problem.id}-${hash(piece)}`,
+        kind: 'small-unit' as const,
+        proposer: '必須ピースの欠け',
+        createdAt: now,
+        status: 'pending' as const,
+        reason: `同じ必須ピースを${count}回抜かした`,
+        problemId: problem.id,
+        problemTitle: problem.title,
+        unitSubject: subject,
+        ...(kind ? { unitKind: kind as never } : {}),
+        unitPrompt,
+        unitAnswer: piece,
+        unitTrap: `必須ピース「${piece}」を抜かしやすい`,
+        unitRequiredPieces: [piece, '落とし方'],
+        unitFingerprint: smallUnitProposalFingerprint({ problemId: problem.id, unitPrompt, unitAnswer: piece }),
+      };
+    }));
+  }, [agentInboxHook]);
+
   // エージェント提案の承認（v368〜）: 種類ごとに既存の反映経路へ渡す。
   // 解説は取り込み計画、ノートはノート提案の取り込み、講評・ミス記録は
   // 巡回ドキュメントへの追加、問題削除（v369〜）は通常の削除
@@ -2121,6 +2152,9 @@ export default function App() {
               ...(proposal.unitSubjectPayload ? { subjectPayload: proposal.unitSubjectPayload } : {}),
               ...(readingStartPin ? { readingStartPin } : {}),
               ...(rect ? { figureRect: rect } : {}),
+              ...(proposal.unitRequiredPieces ? { requiredPieces: proposal.unitRequiredPieces } : {}),
+              ...(proposal.unitGuidanceOrder ? { guidanceOrder: proposal.unitGuidanceOrder } : {}),
+              ...(proposal.unitConditionChange ? { conditionChange: proposal.unitConditionChange } : {}),
               createdAt: now,
               updatedAt: now,
             },
@@ -3772,7 +3806,7 @@ export default function App() {
                     handleTabChange('crossNotes');
                   }}
                   agentProposalCount={agentProposalWaitingCount}
-                  onOpenAgentProposals={() => setAgentProposalInboxOpen(true)}
+                  onOpenAgentProposals={() => handleTabChange('candidates')}
                   agentTaskCount={agentTaskCount}
                   agentTaskBreakdown={agentTaskBreakdown}
                   sideMemoUnreadCount={sideMemoUnreadTotal}
@@ -3781,6 +3815,36 @@ export default function App() {
                 />
               )}
             </InactiveTabFreeze>
+          )}
+        </div>
+
+        {/* Tab: 候補箱（巡回の提案。承認待ちはここで1行提案から決める） */}
+        <div className={activeTab === 'candidates' ? 'flex-1 w-full flex flex-col' : 'hidden'}>
+          {visitedTabs.candidates && (
+            <div className="w-full px-3 sm:px-4 lg:px-6 py-4">
+              <AgentProposalInbox
+                embedded
+                open
+                proposals={agentInboxHook.inboxDoc?.proposals || []}
+                onApprove={(id, rect) => void handleApproveAgentProposal(id, undefined, undefined, rect)}
+                onOverwrite={(id) => void handleApproveAgentProposal(id, 'overwrite')}
+                onApproveAsNew={(id) => void handleApproveAgentProposal(id, 'asNew')}
+                onApproveMany={(ids) => void handleApproveAgentProposals(ids)}
+                onReject={handleRejectAgentProposal}
+                conflicts={syncConflicts}
+                onRestoreConflict={(id) => void handleRestoreConflict(id)}
+                onDiscardConflict={(id) => void handleDiscardConflict(id)}
+                onClose={() => handleTabChange('today')}
+                noteProposalCount={countPendingProposalsNeedingJudgment(
+                  musePatrolHook.doc?.noteProposals,
+                  crossNotes
+                )}
+                onOpenNoteProposals={() => {
+                  setProposalInboxOpenSignal((n) => n + 1);
+                  handleTabChange('crossNotes');
+                }}
+              />
+            </div>
           )}
         </div>
 
@@ -4096,7 +4160,7 @@ export default function App() {
           )}
         </div>
 
-        {/* Tab: 今日の復習 (巡回のおすすめ中心) */}
+        {/* Tab: 今日のおすすめ問題（巡回のおすすめ中心。小さい単位の仕分けは補助） */}
         <div className={activeTab === 'review' ? 'flex-1 w-full flex flex-col' : 'hidden'}>
           {visitedTabs.review && (
             <InactiveTabFreeze isActive={activeTab === 'review'}>
@@ -4110,6 +4174,7 @@ export default function App() {
                     onOpenProblemIntake={() => setIsProblemIntakeOpen(true)}
                     onOpenHokudaiImport={() => setHokudaiImportOpen(true)}
                     onProposeAxisTrapUnits={handleProposeAxisTrapUnits}
+                    onProposeMissedPieceUnits={handleProposeMissedPieceUnits}
                     recommendations={musePatrolHook.doc?.recommendations ?? []}
                     recommendationsUpdatedAt={musePatrolHook.doc?.recommendationsUpdatedAt ?? null}
                     topicRecommendations={musePatrolHook.doc?.topicRecommendations ?? []}
@@ -5145,15 +5210,15 @@ export default function App() {
                 )}
 
 
-                {/* 素材そのもの（図/写真）。隠す場所・ピンを直接触れる（v13） */}
+                {/* 問題の図（図/写真）。問題の一部として、隠す場所・ピンを直接触れる */}
                 {activeProblem.problemFile?.data && (
                   <section className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="material-figure-section">
-                    <h3 className="mb-3 text-sm font-bold text-slate-800">素材そのもの</h3>
+                    <h3 className="mb-3 text-sm font-bold text-slate-800">問題の図</h3>
                     <div className="flex justify-center">
                       <FigureMaskImage
                         problemId={activeProblem.id}
                         src={activeProblem.problemFile.data}
-                        alt={activeProblem.problemFile.name || activeProblem.title || '素材'}
+                        alt={activeProblem.problemFile.name || activeProblem.title || '問題の図'}
                         masks={activeProblem.figureMasks}
                         pins={activeProblem.figurePins}
                         strokes={activeProblem.figureStrokes}
@@ -5162,7 +5227,7 @@ export default function App() {
                         onChangeAnnotations={handleUpdateProblemFigureAnnotations}
                         onOpenLightbox={() => {
                           setLightboxImage(activeProblem.problemFile!.data);
-                          setLightboxTitle(activeProblem.problemFile!.name || activeProblem.title || '素材');
+                          setLightboxTitle(activeProblem.problemFile!.name || activeProblem.title || '問題の図');
                         }}
                       />
                     </div>
@@ -5182,7 +5247,7 @@ export default function App() {
                               const payload = await compressAndResizeImage(file, file.name || '正解図.jpg', 1600, 0.8);
                               handleUpdateProblemAnswerFigure(activeProblem.id, payload);
                             } catch {
-                              // 読み込めない画像は入れない（素材そのものはそのまま）
+                              // 読み込めない画像は入れない（問題の図はそのまま）
                             }
                           }}
                         />
@@ -5200,103 +5265,10 @@ export default function App() {
                   </section>
                 )}
 
-                {/* 突破口クイズの入口は消した（下タブ「その他」にも出さない。データ・画面は消していない） */}
-
-                {/* 問題の画面から直接トーク（v208〜）: 問題ID付きでトークに積み、巡回が文脈付きで読む。
-                    v366: 閉じている時は初手トレーニングと同じ細さの1行（px-3 py-2）でそのすぐ下に並べる。
-                    開いた後の入力・送信・送信済み表示の流れは従来通り。 */}
-                <div className={problemTalkOpen ? 'bg-white p-3.5 sm:p-4 rounded-2xl border border-indigo-200/90 shadow-2xs no-print' : 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-2xl border border-indigo-200/90 shadow-2xs no-print'} data-testid="problem-talk-box">
-                  {!problemTalkOpen ? (
-                    <>
-                      {problemTalkSent ? (
-                        <p className="flex items-center gap-1.5 min-w-0 text-xs font-bold text-emerald-700" data-testid="problem-talk-sent" title="トークに送りました。返事は次の巡回の時に付きます。">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span className="truncate">トークに送りました。返事は次の巡回の時に付きます。</span>
-                        </p>
-                      ) : (
-                        <h4 className="flex items-center gap-1.5 min-w-0 font-extrabold text-slate-600 text-xs tracking-wide">
-                          <Bot className="w-4 h-4 text-indigo-500 shrink-0" />
-                          <span className="truncate">巡回のMuseへ質問</span>
-                        </h4>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => { setProblemTalkOpen(true); setProblemTalkSent(false); }}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer min-h-[38px] shrink-0"
-                        data-testid="problem-talk-open"
-                      >
-                        この問題について聞く
-                      </button>
-                    </>
-                  ) : (
-                    <div className="space-y-2">
-                      <p className="text-[11px] font-bold text-slate-500">
-                        「{activeProblem.title}」について、巡回のMuseへ聞く。返事は次の巡回の時にトークへ付きます。
-                      </p>
-                      <textarea
-                        value={problemTalkDraft}
-                        onChange={(e) => setProblemTalkDraft(e.target.value)}
-                        rows={3}
-                        placeholder="どこで詰まったか、何が分からないかを書く"
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
-                        data-testid="problem-talk-input"
-                      />
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={!problemTalkDraft.trim()}
-                          onClick={() => {
-                            musePatrolHook.addTalkMessage(problemTalkDraft, 'user', {
-                              problemId: activeProblem.id,
-                              problemTitle: activeProblem.title,
-                            });
-                            setProblemTalkDraft('');
-                            setProblemTalkSent(true);
-                            setProblemTalkOpen(false);
-                          }}
-                          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold cursor-pointer active:scale-95 disabled:opacity-40"
-                          data-testid="problem-talk-send"
-                        >
-                          送る
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setProblemTalkOpen(false)}
-                          className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95"
-                          data-testid="problem-talk-cancel"
-                        >
-                          やめる
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
-                <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} onProposeKnowledgeCards={handleProposeBioKnowledgeCards} />
-
-                {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
-                <SelectedMistakesSection
-                  records={selectedMistakesHook.records.filter((r) => r.problemId === activeProblem.id)}
-                  onDelete={selectedMistakesHook.removeRecord}
-                  onUpdateComment={selectedMistakesHook.updateComment}
-                  onUpdateQuote={selectedMistakesHook.updateQuote}
-                />
-
-                {/* ミスりそう（内部AI判定。当たったパターンがある時だけ出る） */}
-                <MistakeRiskSection judgment={activeMistakeJudgment} doc={mistakePatternsHook.doc} />
-
-                {/* 実戦ミス記録（この問題に紐づいた模試・過去問の振り返り。記録がある時だけ出る） */}
-                <MistakeRecordsSection
-                  records={mistakeRecordsHook.records.filter((r) => r.problemId === activeProblem.id)}
-                  onDelete={mistakeRecordsHook.removeRecord}
-                />
-
-
                 {/* 1. Thought Process Installation Manual Output */}
                 {activeProblem.analysisResult ? (
-                  <details className="group">
-                    <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">解説を開く</summary>
+                  <section aria-label="解説" data-testid="problem-explanation-section">
+                    <h3 className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-800">解説</h3>
                   <div className="explanation-card mt-3 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                       <div className="flex items-center space-x-2">
@@ -5376,7 +5348,7 @@ export default function App() {
                       <AnalysisSectionsView text={activeProblem.analysisResult} progressive={true} />
                     </div>
                   </div>
-                  </details>
+                  </section>
                 ) : (
                   <div className="bg-gradient-to-br from-blue-50/70 via-indigo-50/50 to-white rounded-2xl border border-blue-200/90 shadow-2xs p-5 sm:p-6 text-center space-y-3">
                     <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto shadow-sm">
@@ -5451,6 +5423,143 @@ export default function App() {
                     </div>
                   </div>
                 )}
+
+                {/* ミス記録（解説から選んだ段落＋自分のコメント。気づきメモの下。記録がある時だけ出る） */}
+                <SelectedMistakesSection
+                  records={selectedMistakesHook.records.filter((r) => r.problemId === activeProblem.id)}
+                  onDelete={selectedMistakesHook.removeRecord}
+                  onUpdateComment={selectedMistakesHook.updateComment}
+                  onUpdateQuote={selectedMistakesHook.updateQuote}
+                />
+
+                {/* ミスりそう（内部AI判定。当たったパターンがある時だけ出る） */}
+                <MistakeRiskSection judgment={activeMistakeJudgment} doc={mistakePatternsHook.doc} />
+
+                {/* 実戦ミス記録（この問題に紐づいた模試・過去問の振り返り。記録がある時だけ出る） */}
+                <MistakeRecordsSection
+                  records={mistakeRecordsHook.records.filter((r) => r.problemId === activeProblem.id)}
+                  onDelete={mistakeRecordsHook.removeRecord}
+                />
+
+
+                {/* 問題の画面から直接トーク（v208〜）: 問題ID付きでトークに積み、巡回が文脈付きで読む。
+                    v366: 閉じている時は初手トレーニングと同じ細さの1行（px-3 py-2）でそのすぐ下に並べる。
+                    開いた後の入力・送信・送信済み表示の流れは従来通り。 */}
+                <div className={problemTalkOpen ? 'bg-white p-3.5 sm:p-4 rounded-2xl border border-indigo-200/90 shadow-2xs no-print' : 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-2xl border border-indigo-200/90 shadow-2xs no-print'} data-testid="problem-talk-box">
+                  {!problemTalkOpen ? (
+                    <>
+                      {problemTalkSent ? (
+                        <p className="flex items-center gap-1.5 min-w-0 text-xs font-bold text-emerald-700" data-testid="problem-talk-sent" title="トークに送りました。返事は次の巡回の時に付きます。">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span className="truncate">トークに送りました。返事は次の巡回の時に付きます。</span>
+                        </p>
+                      ) : (
+                        <h4 className="flex items-center gap-1.5 min-w-0 font-extrabold text-slate-600 text-xs tracking-wide">
+                          <Bot className="w-4 h-4 text-indigo-500 shrink-0" />
+                          <span className="truncate">巡回のMuseへ質問</span>
+                        </h4>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => { setProblemTalkOpen(true); setProblemTalkSent(false); }}
+                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer min-h-[38px] shrink-0"
+                        data-testid="problem-talk-open"
+                      >
+                        この問題について聞く
+                      </button>
+                    </>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold text-slate-500">
+                        「{activeProblem.title}」について、巡回のMuseへ聞く。返事は次の巡回の時にトークへ付きます。
+                      </p>
+                      <textarea
+                        value={problemTalkDraft}
+                        onChange={(e) => setProblemTalkDraft(e.target.value)}
+                        rows={3}
+                        placeholder="どこで詰まったか、何が分からないかを書く"
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
+                        data-testid="problem-talk-input"
+                      />
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={!problemTalkDraft.trim()}
+                          onClick={() => {
+                            musePatrolHook.addTalkMessage(problemTalkDraft, 'user', {
+                              problemId: activeProblem.id,
+                              problemTitle: activeProblem.title,
+                            });
+                            setProblemTalkDraft('');
+                            setProblemTalkSent(true);
+                            setProblemTalkOpen(false);
+                          }}
+                          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold cursor-pointer active:scale-95 disabled:opacity-40"
+                          data-testid="problem-talk-send"
+                        >
+                          送る
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setProblemTalkOpen(false)}
+                          className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-black cursor-pointer active:scale-95"
+                          data-testid="problem-talk-cancel"
+                        >
+                          やめる
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <details className="group" data-testid="problem-auxiliary-section">
+                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助（小さい単位・論述・白紙出力）</summary>
+                  <div className="mt-3 space-y-4">
+                <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
+                <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} onProposeKnowledgeCards={handleProposeBioKnowledgeCards} />
+
+                {/* 白紙出力から戻した写真（化学・物理。元の問題に紐づく。v25） */}
+                {(problemSubject(activeProblem) === '化学' || problemSubject(activeProblem) === '物理'
+                  || activeProblem.whiteOutputPhotoFile?.data) && (
+                  <section className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="white-output-photo-section">
+                    <h3 className="mb-1 text-sm font-bold text-slate-800">白紙出力の写真</h3>
+                    <p className="mb-3 text-xs font-bold text-slate-500">
+                      白紙に描いた反応マップ・力の図を撮って戻すと、この問題に紐づいて残る。
+                    </p>
+                    {activeProblem.whiteOutputPhotoFile?.data && (
+                      <img src={activeProblem.whiteOutputPhotoFile.data}
+                        alt={activeProblem.whiteOutputPhotoFile.name || '白紙出力の写真'}
+                        className="mx-auto mb-3 block max-h-80 w-full rounded-xl object-contain bg-slate-100" />
+                    )}
+                    <div className="flex items-center justify-center gap-2 flex-wrap">
+                      <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
+                        {activeProblem.whiteOutputPhotoFile?.data ? '白紙出力の写真を差し替える' : '白紙出力の写真を入れる'}
+                        <input type="file" accept="image/*" className="hidden" data-testid="white-output-photo-input"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            try {
+                              const payload = await compressAndResizeImage(file, file.name || '白紙出力.jpg', 1600, 0.8);
+                              handleUpdateProblemWhiteOutputPhoto(activeProblem.id, payload);
+                            } catch { /* 読み込めない画像は入れない */ }
+                          }} />
+                      </label>
+                      {activeProblem.whiteOutputPhotoFile?.data && (
+                        <button type="button"
+                          onClick={() => handleUpdateProblemWhiteOutputPhoto(activeProblem.id, null)}
+                          className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-rose-50 text-rose-600 border-slate-200">
+                          白紙出力の写真を消す
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                {/* 突破口クイズの入口は消した（下タブ「その他」にも出さない。データ・画面は消していない） */}
+
+                  </div>
+                </details>
 
                 <SubjectPayloadView payload={activeProblem.subjectPayload} className="rounded-2xl border border-slate-200 bg-white p-4 empty:hidden" />
 
@@ -6649,7 +6758,7 @@ export default function App() {
 
         {/* 下タブバー＋その他シート（v147で BottomNav 部品に切り出し） */}
         <BottomNav
-          activeTab={activeTab === 'review' ? (reviewViewSignal?.view === 'stuck' ? 'review' : 'today') : primaryTabFor(activeTab)}
+          activeTab={primaryTabFor(activeTab)}
           tabOrder={tabOrder}
           hiddenTabs={hiddenTabs}
           onTabChange={handleTabChange}
@@ -6660,6 +6769,7 @@ export default function App() {
           }}
           onOpenDataManagement={() => setIsDataManagementOpen(true)}
           bottomBarTabs={bottomBarTabs}
+          candidateWaitingCount={agentProposalWaitingCount}
           onOpenSyncPanel={() => window.dispatchEvent(new Event('shisou:open-sync'))}
           syncSummary={{
             syncStatus: gistSync.syncStatus,
