@@ -5641,7 +5641,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => { setProblemTalkOpen(true); setProblemTalkSent(false); }}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer min-h-[38px] shrink-0"
+                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer min-h-[44px] shrink-0"
                         data-testid="problem-talk-open"
                       >
                         この問題について聞く
