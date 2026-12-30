@@ -5300,7 +5300,7 @@ export default function App() {
                       />
                     </div>
                     <details className="mt-3" data-testid="answer-figure-auxiliary">
-                      <summary className="cursor-pointer text-center text-xs font-bold text-slate-500">補助：正解図の入れ替え</summary>
+                      <summary className="flex min-h-[44px] cursor-pointer items-center justify-center text-xs font-bold text-slate-500">補助：正解図の入れ替え</summary>
                     <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
                       <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
                         {activeProblem.answerFigureFile?.data ? '解説側の図（正解図）を差し替える' : '解説側の図（正解図）を入れる'}
@@ -5692,7 +5692,7 @@ export default function App() {
                 </div>
 
                 <details id="problem-auxiliary-anchor" className="group" data-testid="problem-auxiliary-section">
-                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助（小さい単位・論述）</summary>
+                  <summary className="flex min-h-[44px] cursor-pointer items-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助（小さい単位・論述）</summary>
                   <div className="mt-3 space-y-4">
                 <SmallUnitsSection problem={activeProblem} onChange={handleUpdateProblemSmallUnits} />
                 <BioDiscourseShelf problem={activeProblem} onChangeSubmissions={handleUpdateProblemDiscourseSubmissions} onProposeKnowledgeCards={handleProposeBioKnowledgeCards} />
@@ -5706,7 +5706,7 @@ export default function App() {
 
                 {/* 類題・型メモのおすすめは補助として畳む */}
                 <details className="group" data-testid="problem-recommendations-fold">
-                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助：似た問題・型メモ</summary>
+                  <summary className="flex min-h-[44px] cursor-pointer items-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助：似た問題・型メモ</summary>
                   <div className="mt-3">
                 <ProblemRecommendations
                   problem={activeProblem}
@@ -5873,7 +5873,7 @@ export default function App() {
 
                 {/* 外部AIとの質問履歴は補助として畳む */}
                 <details className="group" data-testid="problem-chat-fold">
-                  <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助：外部AIとの質問履歴</summary>
+                  <summary className="flex min-h-[44px] cursor-pointer items-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-600">補助：外部AIとの質問履歴</summary>
                   <div className="mt-3">
                 <ChatSection
                   chatHistory={activeProblem.chatHistory || []}
