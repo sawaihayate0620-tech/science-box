@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { Inbox, X } from 'lucide-react';
 import {
   AGENT_PROPOSAL_KIND_LABELS,
+  agentProposalOneLine,
   agentProposalTitle,
   type AgentProposal,
   type ProposalFigurePoint,
@@ -26,6 +27,8 @@ import {
 
 export interface AgentProposalInboxProps {
   open: boolean;
+  /** 候補箱タブの中に埋め込む（モーダルにしない。v24） */
+  embedded?: boolean;
   proposals: AgentProposal[];
   onApprove: (proposalId: string, adjustedFigure?: ProposalFigureRect | ProposalFigurePoint) => void;
   /** 種類ごと／全体のまとめて承認 */
@@ -86,6 +89,8 @@ function proposalPreview(p: AgentProposal): string {
       p.unitSubjectPayload?.verification ? `検算: ${p.unitSubjectPayload.verification}` : '',
       p.unitSubjectPayload?.axisTrap ? `軸・凡例の罠: ${p.unitSubjectPayload.axisTrap}` : '',
       p.readingStartPin ? '読み始めピンの候補付き（承認前に下でずらせます）' : '',
+      p.unitRequiredPieces?.length ? `必須ピース: ${p.unitRequiredPieces.join('・')}` : '',
+      p.unitGuidanceOrder ? `誘導の順序: (${p.unitGuidanceOrder})${p.unitConditionChange ? ` 条件変化: ${p.unitConditionChange}` : ''}` : '',
     ].filter(Boolean).join('\n\n');
   }
   if (p.kind === 'problem-delete') {
@@ -104,6 +109,7 @@ function proposalPreview(p: AgentProposal): string {
 
 export default function AgentProposalInbox({
   open,
+  embedded = false,
   proposals,
   onApprove,
   onApproveMany,
@@ -151,21 +157,22 @@ export default function AgentProposalInbox({
   };
   return (
     <div
-      className="fixed inset-0 z-[120] bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-      role="dialog"
-      aria-label="エージェント提案の承認"
+      className={embedded ? '' : 'fixed inset-0 z-[120] bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4'}
+      role={embedded ? undefined : 'dialog'}
+      aria-label="候補箱"
       data-testid="agent-proposal-inbox"
-      onClick={onClose}
+      onClick={embedded ? undefined : onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-xl"
+        className={embedded ? 'w-full bg-white rounded-3xl border border-slate-200 shadow-sm' : 'w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-xl'}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center gap-2 z-10">
           <Inbox className="w-5 h-5 text-amber-600" />
           <h3 className="flex-1 text-base font-extrabold text-slate-800">
-            エージェント提案の承認待ち {waiting.length}件
+            候補箱（承認待ち {waiting.length}件）
           </h3>
+          {!embedded && (
           <button
             type="button"
             aria-label="閉じる"
@@ -175,6 +182,14 @@ export default function AgentProposalInbox({
           >
             <X className="w-5 h-5 text-slate-500" />
           </button>
+          )}
+        </div>
+        <div className="px-5 pt-3">
+          <p className="text-xs font-bold text-slate-500" data-testid="agent-proposal-promise">
+            入口：承認待ち {waiting.length}件。承認するまで本登録しない。却下した提案は指紋だけ残して、同じ内容は再提案しない。
+            {proposals.some((p) => p.status === 'rejected')
+              ? `（却下済み ${proposals.filter((p) => p.status === 'rejected').length}件は再提案を止めている）` : ''}
+          </p>
         </div>
         <div className="px-5 py-4 space-y-3">
           {approvable.length >= 2 && (
@@ -233,8 +248,9 @@ export default function AgentProposalInbox({
                 )}
                 <span className="text-xs font-bold text-slate-500">{p.proposer}</span>
               </div>
-              <h4 className="mt-1.5 text-base font-extrabold text-slate-800 break-words">
-                {agentProposalTitle(p)}
+              <h4 data-testid={`agent-proposal-oneline-${p.id}`}
+                className="mt-1.5 text-base font-extrabold text-slate-800 break-words">
+                {agentProposalOneLine(p) || agentProposalTitle(p)}
               </h4>
               {(p.reason || p.noteProposal?.reason) && (
                 <p className="mt-0.5 text-sm font-bold text-slate-600 break-words">
@@ -268,6 +284,46 @@ export default function AgentProposalInbox({
               {p.status === 'error' && p.errorReason && (
                 <p className="mt-1 text-sm font-bold text-rose-700">{p.errorReason}</p>
               )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {p.status === 'pending' && (
+                  <button
+                    type="button"
+                    data-testid={`agent-proposal-approve-${p.id}`}
+                    onClick={() => onApprove(p.id, p.kind === 'small-unit' ? (pinFor(p) || rectFor(p)) : undefined)}
+                    className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                  >
+                    {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : p.kind === 'small-unit' ? '承認して本登録' : '承認して反映'}
+                  </button>
+                )}
+                {p.status === 'duplicate' && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid={`agent-proposal-overwrite-${p.id}`}
+                      onClick={() => onOverwrite(p.id)}
+                      className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
+                    >
+                      既存を上書き
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`agent-proposal-asnew-${p.id}`}
+                      onClick={() => onApproveAsNew(p.id)}
+                      className="px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
+                    >
+                      別問題として追加
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  data-testid={`agent-proposal-reject-${p.id}`}
+                  onClick={() => onReject(p.id)}
+                  className="px-4 py-2 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+                >
+                  やめる
+                </button>
+              </div>
               <details className="mt-2">
                 <summary className="text-sm font-extrabold text-indigo-700 cursor-pointer">
                   中身を見る
@@ -315,46 +371,6 @@ export default function AgentProposalInbox({
                   </div>
                 </div>
               )}
-              <div className="mt-3 flex flex-wrap gap-2">
-                {p.status === 'pending' && (
-                  <button
-                    type="button"
-                    data-testid={`agent-proposal-approve-${p.id}`}
-                    onClick={() => onApprove(p.id, p.kind === 'small-unit' ? (pinFor(p) || rectFor(p)) : undefined)}
-                    className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
-                  >
-                    {p.kind === 'problem-delete' ? '承認して削除' : p.kind === 'problem-fix' ? '承認して修正' : p.kind === 'problem-meta' ? '承認して登録' : p.kind === 'small-unit' ? '承認して本登録' : '承認して反映'}
-                  </button>
-                )}
-                {p.status === 'duplicate' && (
-                  <>
-                    <button
-                      type="button"
-                      data-testid={`agent-proposal-overwrite-${p.id}`}
-                      onClick={() => onOverwrite(p.id)}
-                      className="px-4 py-2 rounded-full bg-amber-600 text-white text-sm font-extrabold shadow-2xs hover:bg-amber-700 active:scale-[0.98] cursor-pointer"
-                    >
-                      既存を上書き
-                    </button>
-                    <button
-                      type="button"
-                      data-testid={`agent-proposal-asnew-${p.id}`}
-                      onClick={() => onApproveAsNew(p.id)}
-                      className="px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-800 text-sm font-extrabold hover:bg-amber-50 active:scale-[0.98] cursor-pointer"
-                    >
-                      別問題として追加
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  data-testid={`agent-proposal-reject-${p.id}`}
-                  onClick={() => onReject(p.id)}
-                  className="px-4 py-2 rounded-full bg-white border border-slate-300 text-slate-600 text-sm font-extrabold hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
-                >
-                  やめる
-                </button>
-              </div>
             </article>
           ))}
           {conflicts.length > 0 && (

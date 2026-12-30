@@ -5,6 +5,7 @@ import {
   chemistryCalculationBack, effectiveSmallUnitSubject, isChemistryCalculationUnit,
   isPhysicsCalculationUnit, latestSmallUnitReview, physicsCalculationBack, problemSubject,
   repeatedAxisTraps, selectSmallUnitsForReview, separationBranch, smallUnitDirectionStates,
+  earthFailedStep, earthReadingChain, effectiveRequiredPieces, repeatedMissedRequiredPieces,
   setSmallUnitStatus, smallUnitKindDef, smallUnitQuestion, undoSmallUnitSort,
 } from '../lib/smallUnits';
 import { SubjectPayloadView } from './SubjectPayloadFields';
@@ -34,6 +35,7 @@ import FigureMaskImage from './FigureMaskImage';
 import { selectTodayDiscourse } from '../lib/discourseShelf';
 import { daysUntilExam, saveExamDate, storedExamDate } from '../lib/examSchedule';
 import { visibleFigureMasks } from '../lib/figureAnnotations';
+import { guidanceStepForUnit, previousGuidanceStep } from '../lib/guidanceChain';
 import ProblemPeekModal from './ProblemPeekModal';
 import { RecommendationCard } from './RecommendationCard';
 import { parseProblemFields } from '../lib/tagUtils';
@@ -47,7 +49,9 @@ interface ReviewTabProps {
   onUpdateProblemSmallUnits?: (problemId: string, units: SmallUnit[]) => void;
   /** 同じ軸の罠を2回踏んだら、罠だけの単位候補を候補箱へ（v22） */
   onProposeAxisTrapUnits?: (problem: MathProblem, traps: { trap: string; count: number }[]) => void;
-  /** 物理の白図描画（今日の仕分けでも描ける。素材の書き込みとして保存） */
+  /** 化学・物理で同じ必須ピースを2回抜かしたら候補箱へ（v25） */
+  onProposeMissedPieceUnits?: (problem: MathProblem, missed: { unitId: string; piece: string; count: number; subject: '化学' | '物理'; kind?: string }[]) => void;
+  /** 物理の白図描画（補助の仕分けでも描ける。問題への書き込みとして保存） */
   onChangeFigureAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[], strokes: FigureStroke[]) => void;
   /** 空の今日画面から素材追加・北大過去問取り込みへ */
   onOpenProblemIntake?: () => void;
@@ -180,6 +184,7 @@ export default function ReviewTab({
   onOpenProblem,
   onUpdateProblemSmallUnits,
   onProposeAxisTrapUnits,
+  onProposeMissedPieceUnits,
   onChangeFigureAnnotations,
   onOpenProblemIntake,
   onOpenHokudaiImport,
@@ -320,24 +325,32 @@ export default function ReviewTab({
   const examRemaining = examDate
     ? daysUntilExam(examDate, new Date().toLocaleDateString('sv-SE')) : null;
   const [revealedUnitIds, setRevealedUnitIds] = useState<Set<string>>(new Set());
-  const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string; direction?: 'forward' | 'reverse' } | null>(null);
+  const [missedPiecesByEntry, setMissedPiecesByEntry] = useState<Record<string, string[]>>({});
+  const [previousShownByEntry, setPreviousShownByEntry] = useState<Record<string, boolean>>({});
+  const [lastSortedUnit, setLastSortedUnit] = useState<{ problemId: string; unitId: string; prompt: string; direction?: 'forward' | 'reverse'; status?: SmallUnitStatus; problemTitle?: string } | null>(null);
 
-  const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus, direction?: 'forward' | 'reverse') => {
+  const sortSmallUnit = (problemId: string, unitId: string, prompt: string, status: SmallUnitStatus, direction?: 'forward' | 'reverse', entryKey?: string) => {
     const problem = problemById.get(problemId);
     if (!problem || !onUpdateProblemSmallUnits) return;
-    const nextUnits = setSmallUnitStatus(problem.smallUnits, unitId, status, { direction });
+    const nextUnits = setSmallUnitStatus(problem.smallUnits, unitId, status, { direction, missedPieces: entryKey ? missedPiecesByEntry[entryKey] : undefined });
     onUpdateProblemSmallUnits(problemId, nextUnits);
     // 地学: 同じ軸の罠を2回踏んだら罠だけの単位候補を候補箱へ
     if (status !== 'ok' && onProposeAxisTrapUnits) {
       const traps = repeatedAxisTraps([{ id: problemId, smallUnits: nextUnits }]);
       if (traps.length) onProposeAxisTrapUnits(problem, traps);
     }
+    // 化学・物理: 同じ必須ピースを2回抜かしたら候補箱へ（承認まで本登録しない。v25）
+    if (onProposeMissedPieceUnits) {
+      const missed = repeatedMissedRequiredPieces({ ...problem, smallUnits: nextUnits });
+      if (missed.length) onProposeMissedPieceUnits(problem, missed);
+    }
     setRevealedUnitIds((prev) => {
       const next = new Set(prev);
       next.delete(unitId);
       return next;
     });
-    setLastSortedUnit({ problemId, unitId, prompt, direction });
+    if (entryKey) setMissedPiecesByEntry((prev) => { const next = { ...prev }; delete next[entryKey]; return next; });
+    setLastSortedUnit({ problemId, unitId, prompt, direction, status, problemTitle: problem.title });
   };
 
   const undoSortSmallUnit = () => {
@@ -356,7 +369,7 @@ export default function ReviewTab({
     <div className="flex-1 w-full overflow-y-auto">
       <div className="w-full px-3 sm:px-4 lg:px-6 py-4 space-y-4">
         {/* 表示切り替え: 今日の復習 / ミス記録 */}
-        <div className="flex bg-white border border-slate-200 rounded-xl p-1 shadow-2xs" role="tablist" aria-label="今日と復習の表示切り替え">
+        <div className="flex bg-white border border-slate-200 rounded-xl p-1 shadow-2xs" role="tablist" aria-label="今日のおすすめとミス記録の表示切り替え">
           <button
             type="button"
             role="tab"
@@ -366,7 +379,7 @@ export default function ReviewTab({
               view === 'today' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'
             }`}
           >
-            今日の仕分け
+            今日のおすすめ問題
           </button>
           <button
             type="button"
@@ -417,10 +430,10 @@ export default function ReviewTab({
             <div className="px-1">
               <h2 className="flex items-center gap-2 font-black text-slate-900 text-xl">
                 <PixelIcon name="today" size={32} tile />
-                今日の仕分け
+                今日のおすすめ問題
               </h2>
               <p className="mt-1 text-xs font-bold text-slate-500">
-                図・反応・部位・軸をめくって、分かった／曖昧／無理に分ける
+                巡回のおすすめ問題を解いて、解説を読んで、ミスを残す
               </p>
               <label className="mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-500">
                 試験日
@@ -437,398 +450,10 @@ export default function ReviewTab({
               </label>
             </div>
 
-            {/* 小さい単位（今日の仕分けの主役。0件でも節を出して空の形を見せる） */}
-            {(true) && (
-              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-small-units">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-black text-slate-900 text-base">小さい単位を仕分ける</h3>
-                  {smallUnitReviewEntries.length > 0 && (
-                    <span className="text-[10px] font-bold text-slate-500">
-                      {smallUnitReviewEntries.length}件
-                      {smallUnitReviewAll.length > smallUnitReviewEntries.length &&
-                        `（ほか${smallUnitReviewAll.length - smallUnitReviewEntries.length}件）`}
-                      ・期限到来分だけ最大20件
-                    </span>
-                  )}
-                </div>
-                {lastSortedUnit && (
-                  <div className="flex items-center gap-2 flex-wrap rounded-lg bg-slate-50 border border-slate-200 px-3 py-2" data-testid="review-small-unit-undo">
-                    <span className="text-[11px] font-bold text-slate-600 min-w-0 flex-1 truncate">
-                      仕分けた：{lastSortedUnit.prompt}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={undoSortSmallUnit}
-                      className="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
-                    >
-                      取り消す（直前の仕分けに戻す）
-                    </button>
-                  </div>
-                )}
-                <div className="space-y-2.5">
-                  {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
-                    <div data-testid="review-small-units-empty">
-                      <p className="text-sm font-bold text-slate-500 leading-relaxed">
-                        今日が期限の小さい単位はない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {onOpenProblemIntake && (
-                          <button type="button" onClick={onOpenProblemIntake} data-testid="review-empty-add-material"
-                            className="rounded-full bg-teal-600 px-4 py-2 text-xs font-black text-white cursor-pointer active:scale-95">
-                            素材を追加する
-                          </button>
-                        )}
-                        {onOpenHokudaiImport && (
-                          <button type="button" onClick={onOpenHokudaiImport} data-testid="review-empty-hokudai-import"
-                            className="rounded-full bg-white border border-teal-300 px-4 py-2 text-xs font-black text-teal-700 cursor-pointer active:scale-95">
-                            北大過去問を取り込む
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {smallUnitReviewEntries.map(({ problemId, unit, direction, dueAt }) => {
-                    const parent = problemById.get(problemId);
-                    const entryKey = direction ? `${unit.id}:${direction}` : unit.id;
-                    const revealed = revealedUnitIds.has(entryKey);
-                    // 化学の双方向: reverse は生成物（答え）を見せて条件（問い）をめくる
-                    const shownPrompt = direction === 'reverse' ? (unit.answer || unit.prompt) : unit.prompt;
-                    const shownAnswer = direction === 'reverse' ? unit.prompt : unit.answer;
-                    const directionLabel = unit.kind === 'separation'
-                      ? (direction === 'forward' ? '試薬→沈殿・色' : direction === 'reverse' ? '沈殿・色→試薬' : '')
-                      : direction === 'forward' ? '条件→生成物' : direction === 'reverse' ? '生成物→条件' : '';
-                    const parentSubject = problemSubject(parent);
-                    const unitSubject = effectiveSmallUnitSubject(unit, parentSubject);
-                    const kindLabel = smallUnitKindDef(unit.kind)?.label;
-                    const subjectKindLabel = unitSubject
-                      ? (kindLabel ? `${unitSubject}・${kindLabel}` : unitSubject)
-                      : '';
-                    const question = smallUnitQuestion(unit, direction, parentSubject);
-                    const currentStatus = latestSmallUnitReview(unit, direction)?.status || unit.status;
-                    const statusLabel =
-                      currentStatus === 'impossible' ? '無理' : currentStatus === 'vague' ? '曖昧'
-                      : currentStatus === 'ok' ? '分かった' : '未確認';
-                    const historyCount = (unit.reviewHistory || []).length;
-                    // 両方向の単位は、もう片向きの状態も並べて片方だけ弱い所を見せる
-                    const otherDirectionState = unit.direction === 'both' && direction
-                      ? smallUnitDirectionStates(unit).find((d) => d.direction !== direction)
-                      : undefined;
-                    const otherDirectionLabel = otherDirectionState
-                      ? `${otherDirectionState.direction === 'forward' ? '条件→生成物' : '生成物→条件'}：${
-                          otherDirectionState.status === 'impossible' ? '無理'
-                          : otherDirectionState.status === 'vague' ? '曖昧'
-                          : otherDirectionState.status === 'ok' ? '分かった' : '未確認'}`
-                      : '';
-                    const chemBack = isChemistryCalculationUnit(unit, parentSubject)
-                      ? chemistryCalculationBack(unit) : null;
-                    const physBack = isPhysicsCalculationUnit(unit, parentSubject)
-                      ? physicsCalculationBack(unit) : null;
-                    const branch = unit.kind === 'separation' ? separationBranch(unit) : null;
-                    const isPhysics = unitSubject === '物理';
-                    const earthPin = unitSubject === '地学' ? unit.readingStartPin : undefined;
-                    const earthTrapReason = unit.subjectPayload?.axisTrap?.trim() || unit.trap;
-                    return (
-                      <div
-                        key={entryKey}
-                        className="rounded-xl border border-slate-200 px-3.5 py-3"
-                        data-testid={`review-small-unit-${entryKey}`}
-                      >
-                        <button
-                          type="button"
-                          aria-expanded={revealed}
-                          onClick={() =>
-                            setRevealedUnitIds((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(entryKey)) next.delete(entryKey);
-                              else next.add(entryKey);
-                              return next;
-                            })
-                          }
-                          className="w-full text-left cursor-pointer"
-                        >
-                          <span className="flex items-start gap-2">
-                            <span className="min-w-0 flex-1 font-extrabold text-sm leading-relaxed text-slate-800">
-                              {question && (
-                                <span className="mb-0.5 block text-xs font-black text-teal-700" data-testid="review-small-unit-question">
-                                  {question}
-                                </span>
-                              )}
-                              {earthPin ? (
-                                <span className="relative block overflow-hidden rounded-xl bg-slate-100" data-testid="review-earth-reading-start">
-                                  {parent?.problemFile?.data ? (
-                                    <img src={parent.problemFile.data} alt={parent.problemFile.name || '地学の図表'} className="block max-h-64 w-full object-contain" />
-                                  ) : (
-                                    <span className="block h-40" aria-label="地学の図表（画像なし）" />
-                                  )}
-                                  <span
-                                    aria-label="読み始めピン"
-                                    className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
-                                    style={{ left: `${earthPin.x * 100}%`, top: `${earthPin.y * 100}%` }}
-                                  >始</span>
-                                </span>
-                              ) : shownPrompt}
-                              {subjectKindLabel && (
-                                <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600">{subjectKindLabel}</span>
-                              )}
-                              {directionLabel && (
-                                <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">{directionLabel}</span>
-                              )}
-                              {otherDirectionState && (
-                                <span data-testid="review-small-unit-other-direction"
-                                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-black ${
-                                    otherDirectionState.status === 'impossible' ? 'bg-rose-100 text-rose-800'
-                                    : otherDirectionState.status === 'vague' ? 'bg-amber-100 text-amber-800'
-                                    : otherDirectionState.status === 'ok' ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-slate-100 text-slate-600'}`}>
-                                  逆向き {otherDirectionLabel}
-                                </span>
-                              )}
-                            </span>
-                            <span className="shrink-0 text-[10px] font-black text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
-                              {statusLabel}・期限 {dueAt.slice(5).replace('-', '/')}
-                              {historyCount > 0 ? `・履歴${historyCount}回` : ''}
-                            </span>
-                          </span>
-                          {!revealed && (
-                            <span className="mt-1 block text-[11px] font-bold text-teal-700">
-                              タップで答えと落とし方をめくる
-                            </span>
-                          )}
-                        </button>
-                        {parent?.problemFile?.data && !(earthPin && !unit.figureRect) && (
-                          <div className="mt-2" data-testid="review-unit-figure">
-                            {isPhysics ? (
-                              <div data-testid="review-physics-white-diagram">
-                                <FigureMaskImage
-                                  problemId={problemId}
-                                  src={parent.problemFile.data}
-                                  alt={parent.problemFile.name || '白図'}
-                                  masks={parent.figureMasks}
-                                  pins={parent.figurePins}
-                                  strokes={parent.figureStrokes}
-                                  overlaySrc={parent.answerFigureFile?.data || undefined}
-                                  overlayAlt={parent.answerFigureFile?.name || '正解図'}
-                                  onChangeAnnotations={onChangeFigureAnnotations}
-                                />
-                                <p className="mt-1 text-[11px] font-bold text-slate-500">
-                                  白図に描いてからめくる。正解図の重ねは既定で隠れている。
-                                </p>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                aria-expanded={revealed}
-                                data-testid="review-unit-figure-mask"
-                                onClick={() => setRevealedUnitIds((prev) => {
-                                  const next = new Set(prev);
-                                  if (next.has(entryKey)) next.delete(entryKey); else next.add(entryKey);
-                                  return next;
-                                })}
-                                className="relative block w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer"
-                              >
-                                <img src={parent.problemFile.data} alt={parent.problemFile.name || '親素材の図'}
-                                  className="block max-h-64 w-full object-contain" />
-                                {(unit.figureRect ? [unit.figureRect] : visibleFigureMasks(parent.figureMasks)).map((rect, i) => (
-                                  <span key={i} aria-label="この単位の隠す場所"
-                                    className={revealed
-                                      ? 'absolute rounded-md border-2 border-dashed border-teal-500 bg-transparent'
-                                      : 'absolute rounded-md border-2 border-slate-800 bg-slate-800'}
-                                    style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }} />
-                                ))}
-                                {earthPin && (
-                                  <span aria-label="読み始めピン"
-                                    className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
-                                    style={{ left: `${earthPin.x * 100}%`, top: `${earthPin.y * 100}%` }}>始</span>
-                                )}
-                              </button>
-                            )}
-                          </div>
-                        )}
-                        {revealed && (
-                          <div className="mt-2 space-y-1">
-                            {chemBack ? (
-                              <ol className="space-y-1.5" data-testid="review-chemistry-calculation-back">
-                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">1 手順 </span>{chemBack.procedure}</li>
-                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 検算 </span>{chemBack.verification}</li>
-                                <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{chemBack.trap}</li>
-                              </ol>
-                            ) : physBack ? (
-                              <ol className="space-y-1.5" data-testid="review-physics-calculation-back">
-                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">1 手順 </span>{physBack.procedure}</li>
-                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 単位・次元の検算 </span>{physBack.dimensionCheck}</li>
-                                <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{physBack.trap}</li>
-                                {shownAnswer && <li className="text-sm leading-relaxed text-slate-700">{shownAnswer}</li>}
-                              </ol>
-                            ) : (
-                              <>
-                                {branch && (
-                                  <p className="text-sm leading-relaxed text-slate-700" data-testid="review-separation-branch">
-                                    <span className="font-black text-teal-700">試薬 </span>{branch.reagent}
-                                    <span className="font-black text-teal-700"> → 沈殿・色 </span>{branch.outcome}
-                                  </p>
-                                )}
-                                {shownAnswer && (
-                                  <p className="text-sm leading-relaxed text-slate-700">{shownAnswer}</p>
-                                )}
-                                {earthPin ? (
-                                  earthTrapReason && (
-                                    <p className="text-sm leading-relaxed text-rose-600" data-testid="review-earth-axis-trap">
-                                      <span className="font-black">軸・凡例の罠 </span>{earthTrapReason}
-                                    </p>
-                                  )
-                                ) : unit.trap && (
-                                  <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
-                                )}
-                              </>
-                            )}
-                            <SubjectPayloadView
-                              payload={unit.subjectPayload}
-                              excludeKeys={chemBack ? ['procedure', 'verification']
-                                : physBack ? ['procedure', 'dimensionCheck']
-                                : branch ? ['reagent', 'precipitate', 'colorChange']
-                                : earthPin ? ['axisTrap'] : []}
-                            />
-                            {!shownAnswer && !unit.trap && !chemBack && !physBack && (
-                              <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
-                            )}
-                            <div className="flex gap-2 flex-wrap pt-1.5">
-                              {(
-                                [
-                                  { value: 'ok', label: '分かった' },
-                                  { value: 'vague', label: '曖昧' },
-                                  { value: 'impossible', label: '無理' },
-                                ] as { value: SmallUnitStatus; label: string }[]
-                              ).map((st) => (
-                                <button
-                                  key={st.value}
-                                  type="button"
-                                  disabled={!onUpdateProblemSmallUnits}
-                                  onClick={() => sortSmallUnit(problemId, unit.id, shownPrompt, st.value, direction)}
-                                  className={`rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
-                                    currentStatus === st.value
-                                      ? 'bg-slate-800 text-white'
-                                      : 'bg-slate-100 text-slate-700'
-                                  }`}
-                                >
-                                  {st.label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        <div className="mt-2">
-                          <button
-                            type="button"
-                            onClick={() => onOpenProblem(problemId)}
-                            className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
-                            data-testid={`review-small-unit-open-parent-${unit.id}`}
-                          >
-                            素材を開く{parent?.title ? `：${parent.title}` : ''}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* 今日やる論述（生物。知識カードの仕分けとは別枠、期限の古い順） */}
-            <div className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4 space-y-3" data-testid="review-today-discourse">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-black text-slate-900 text-base">今日やる論述</h3>
-                <span className="text-[10px] font-bold text-slate-500">期限到来分だけ最大5件</span>
-              </div>
-              {todayDiscourse.length === 0 ? (
-                <p className="text-sm font-bold text-slate-500">今日が期限の論述はない。</p>
-              ) : (
-                <div className="space-y-2.5">
-                  {todayDiscourse.map((entry) => (
-                    <div key={entry.unit.id} className="rounded-xl border border-slate-200 px-3.5 py-3"
-                      data-testid={`review-today-discourse-${entry.unit.id}`}>
-                      <p className="font-extrabold text-sm leading-relaxed text-slate-800">{entry.unit.prompt}</p>
-                      <p className="mt-1 text-[11px] font-bold text-slate-500">
-                        期限 {entry.dueAt.slice(5).replace('-', '/')}・提出{entry.submissionCount}回
-                        {entry.missedKeywords.length > 0 && `・落とした語：${entry.missedKeywords.join('、')}`}
-                      </p>
-                      <button type="button" onClick={() => onOpenProblem(entry.problemId)}
-                        className="mt-1.5 text-[11px] font-black text-teal-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left">
-                        論述棚を開く{entry.problemTitle ? `：${entry.problemTitle}` : ''}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* 巡回の復習トピック */}
-            {(topicRecommendations.length > 0 || topicHistoryGroups.length > 0) && (
-              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-topics">
-                {topicRecommendations.length > 0 && (
-                  <>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-extrabold text-slate-900 text-sm">復習トピック</h3>
-                      {topicDateLabel && (
-                        <span className="text-[10px] font-bold text-slate-500">{topicDateLabel} の巡回で選出</span>
-                      )}
-                    </div>
-                    <div className="space-y-3">
-                      {topicRecommendations.map((t) => (
-                        <TopicRecommendationItem
-                          key={t.name}
-                          topic={t}
-                          problemTitleFor={topicProblemTitleFor}
-                          hasNote={topicNamesWithNotes?.has(t.name) ?? false}
-                          onOpenTopicNote={onOpenTopicNote}
-                          onPeekProblem={setPeekProblemId}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-                {/* 過去の復習トピック（履歴が1件以上ある時だけボタンを出す） */}
-                {topicHistoryGroups.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      data-testid="review-topic-history-toggle"
-                      className="w-full text-xs font-bold text-slate-600 border border-slate-200 rounded-lg px-3 py-2 bg-slate-50"
-                      onClick={() => setShowTopicHistory((v) => !v)}
-                    >
-                      {showTopicHistory ? '過去のトピックを閉じる' : '過去のトピックを開く'}
-                    </button>
-                    {showTopicHistory && (
-                      <div className="space-y-4" data-testid="review-topic-history">
-                        {topicHistoryGroups.map((g) => (
-                          <div key={g.topicsUpdatedAt} data-testid="review-topic-history-group">
-                            <p className="text-[11px] font-black text-slate-500 mb-1.5">
-                              {g.dateLabel} の巡回で選出
-                            </p>
-                            <div className="space-y-3">
-                              {g.topics.map((t) => (
-                                <TopicRecommendationItem
-                                  key={t.name}
-                                  topic={t}
-                                  problemTitleFor={topicProblemTitleFor}
-                                  hasNote={topicNamesWithNotes?.has(t.name) ?? false}
-                                  onOpenTopicNote={onOpenTopicNote}
-                                  onPeekProblem={setPeekProblemId}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-
             {/* 巡回のおすすめ */}
             <div className="bg-white rounded-xl border border-teal-200 shadow-2xs p-4 space-y-3" data-testid="review-recommendations">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-extrabold text-slate-900 text-sm">巡回のおすすめ素材</h3>
+                <h3 className="font-extrabold text-slate-900 text-sm">巡回のおすすめ問題</h3>
                 {recDateLabel && (
                   <span className="text-[10px] font-bold text-slate-500">{recDateLabel} の巡回で選出</span>
                 )}
@@ -1047,15 +672,495 @@ export default function ReviewTab({
               )}
             </div>
 
+            {/* 巡回の復習トピック */}
+            {(topicRecommendations.length > 0 || topicHistoryGroups.length > 0) && (
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-topics">
+                {topicRecommendations.length > 0 && (
+                  <>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-extrabold text-slate-900 text-sm">復習トピック</h3>
+                      {topicDateLabel && (
+                        <span className="text-[10px] font-bold text-slate-500">{topicDateLabel} の巡回で選出</span>
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      {topicRecommendations.map((t) => (
+                        <TopicRecommendationItem
+                          key={t.name}
+                          topic={t}
+                          problemTitleFor={topicProblemTitleFor}
+                          hasNote={topicNamesWithNotes?.has(t.name) ?? false}
+                          onOpenTopicNote={onOpenTopicNote}
+                          onPeekProblem={setPeekProblemId}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+                {/* 過去の復習トピック（履歴が1件以上ある時だけボタンを出す） */}
+                {topicHistoryGroups.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="review-topic-history-toggle"
+                      className="w-full text-xs font-bold text-slate-600 border border-slate-200 rounded-lg px-3 py-2 bg-slate-50"
+                      onClick={() => setShowTopicHistory((v) => !v)}
+                    >
+                      {showTopicHistory ? '過去のトピックを閉じる' : '過去のトピックを開く'}
+                    </button>
+                    {showTopicHistory && (
+                      <div className="space-y-4" data-testid="review-topic-history">
+                        {topicHistoryGroups.map((g) => (
+                          <div key={g.topicsUpdatedAt} data-testid="review-topic-history-group">
+                            <p className="text-[11px] font-black text-slate-500 mb-1.5">
+                              {g.dateLabel} の巡回で選出
+                            </p>
+                            <div className="space-y-3">
+                              {g.topics.map((t) => (
+                                <TopicRecommendationItem
+                                  key={t.name}
+                                  topic={t}
+                                  problemTitleFor={topicProblemTitleFor}
+                                  hasNote={topicNamesWithNotes?.has(t.name) ?? false}
+                                  onOpenTopicNote={onOpenTopicNote}
+                                  onPeekProblem={setPeekProblemId}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* 補助：小さい単位の仕分け（問題と解説の補助。0件でも節を出す） */}
+            {(true) && (
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3" data-testid="review-small-units">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-black text-slate-900 text-base">補助：小さい単位を仕分ける</h3>
+                  {smallUnitReviewEntries.length > 0 && (
+                    <span className="text-[10px] font-bold text-slate-500">
+                      {smallUnitReviewEntries.length}件
+                      {smallUnitReviewAll.length > smallUnitReviewEntries.length &&
+                        `（ほか${smallUnitReviewAll.length - smallUnitReviewEntries.length}件）`}
+                      ・期限到来分だけ最大20件
+                    </span>
+                  )}
+                </div>
+                {lastSortedUnit && (
+                  <div className="flex items-center gap-2 flex-wrap rounded-lg bg-slate-50 border border-slate-200 px-3 py-2" data-testid="review-small-unit-undo">
+                    <span className="text-[11px] font-bold text-slate-600 min-w-0 flex-1 truncate">
+                      仕分けた：{lastSortedUnit.prompt}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={undoSortSmallUnit}
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-black cursor-pointer active:scale-95"
+                    >
+                      取り消す（直前の仕分けに戻す）
+                    </button>
+                    {lastSortedUnit.status === 'impossible' && (() => {
+                      const parent = problemById.get(lastSortedUnit.problemId);
+                      const unit = parent?.smallUnits?.find((u) => u.id === lastSortedUnit.unitId);
+                      const prev = parent && unit ? previousGuidanceStep(parent, unit) : undefined;
+                      return (
+                        <>
+                          {prev?.unit && (
+                            <span data-testid="review-guidance-previous" className="text-[11px] font-bold text-rose-700">
+                              直前 {prev.step.label}：{prev.unit.prompt}
+                              {prev.step.conditionChange ? `（条件変化：${prev.step.conditionChange}）` : ''}
+                            </span>
+                          )}
+                          <button type="button" data-testid="review-guidance-open-parent"
+                            onClick={() => onOpenProblem(lastSortedUnit.problemId)}
+                            className="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer active:scale-95">
+                            {prev ? '直前の設問・親の図へ戻る' : '親の図へ戻る'}
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+                <div className="space-y-2.5">
+                  {smallUnitReviewEntries.length === 0 && !lastSortedUnit && (
+                    <div data-testid="review-small-units-empty">
+                      <p className="text-sm font-bold text-slate-500 leading-relaxed">
+                        今日が期限の小さい単位はない。素材を開いて、図の部位・反応の矢印・実験の差を1行で足すとここに出る。
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {onOpenProblemIntake && (
+                          <button type="button" onClick={onOpenProblemIntake} data-testid="review-empty-add-material"
+                            className="rounded-full bg-teal-600 px-4 py-2 text-xs font-black text-white cursor-pointer active:scale-95">
+                            素材を追加する
+                          </button>
+                        )}
+                        {onOpenHokudaiImport && (
+                          <button type="button" onClick={onOpenHokudaiImport} data-testid="review-empty-hokudai-import"
+                            className="rounded-full bg-white border border-teal-300 px-4 py-2 text-xs font-black text-teal-700 cursor-pointer active:scale-95">
+                            北大過去問を取り込む
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {smallUnitReviewEntries.map(({ problemId, unit, direction, dueAt }) => {
+                    const parent = problemById.get(problemId);
+                    const entryKey = direction ? `${unit.id}:${direction}` : unit.id;
+                    const revealed = revealedUnitIds.has(entryKey);
+                    // 化学の双方向: reverse は生成物（答え）を見せて条件（問い）をめくる
+                    const shownPrompt = direction === 'reverse' ? (unit.answer || unit.prompt) : unit.prompt;
+                    const shownAnswer = direction === 'reverse' ? unit.prompt : unit.answer;
+                    const directionLabel = unit.kind === 'separation'
+                      ? (direction === 'forward' ? '試薬→沈殿・色' : direction === 'reverse' ? '沈殿・色→試薬' : '')
+                      : direction === 'forward' ? '条件→生成物' : direction === 'reverse' ? '生成物→条件' : '';
+                    const parentSubject = problemSubject(parent);
+                    const unitSubject = effectiveSmallUnitSubject(unit, parentSubject);
+                    const kindLabel = smallUnitKindDef(unit.kind)?.label;
+                    const subjectKindLabel = unitSubject
+                      ? (kindLabel ? `${unitSubject}・${kindLabel}` : unitSubject)
+                      : '';
+                    const question = smallUnitQuestion(unit, direction, parentSubject);
+                    const currentStatus = latestSmallUnitReview(unit, direction)?.status || unit.status;
+                    const statusLabel =
+                      currentStatus === 'impossible' ? '無理' : currentStatus === 'vague' ? '曖昧'
+                      : currentStatus === 'ok' ? '分かった' : '未確認';
+                    const historyCount = (unit.reviewHistory || []).length;
+                    // 両方向の単位は、もう片向きの状態も並べて片方だけ弱い所を見せる
+                    const otherDirectionState = unit.direction === 'both' && direction
+                      ? smallUnitDirectionStates(unit).find((d) => d.direction !== direction)
+                      : undefined;
+                    const otherDirectionLabel = otherDirectionState
+                      ? `${otherDirectionState.direction === 'forward' ? '条件→生成物' : '生成物→条件'}：${
+                          otherDirectionState.status === 'impossible' ? '無理'
+                          : otherDirectionState.status === 'vague' ? '曖昧'
+                          : otherDirectionState.status === 'ok' ? '分かった' : '未確認'}`
+                      : '';
+                    const chemBack = isChemistryCalculationUnit(unit, parentSubject)
+                      ? chemistryCalculationBack(unit) : null;
+                    const physBack = isPhysicsCalculationUnit(unit, parentSubject)
+                      ? physicsCalculationBack(unit) : null;
+                    const branch = unit.kind === 'separation' ? separationBranch(unit) : null;
+                    const isPhysics = unitSubject === '物理';
+                    const earthPin = unitSubject === '地学' ? unit.readingStartPin : undefined;
+                    const earthTrapReason = unit.subjectPayload?.axisTrap?.trim() || unit.trap;
+                    const requiredPieces = effectiveRequiredPieces(unit, parentSubject);
+                    const missedPieces = missedPiecesByEntry[entryKey] || [];
+                    const guidanceStep = parent ? guidanceStepForUnit(parent, unit) : undefined;
+                    const previousStep = parent ? previousGuidanceStep(parent, unit) : undefined;
+                    return (
+                      <div
+                        key={entryKey}
+                        className="rounded-xl border border-slate-200 px-3.5 py-3"
+                        data-testid={`review-small-unit-${entryKey}`}
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={revealed}
+                          onClick={() =>
+                            setRevealedUnitIds((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(entryKey)) next.delete(entryKey);
+                              else next.add(entryKey);
+                              return next;
+                            })
+                          }
+                          className="w-full text-left cursor-pointer"
+                        >
+                          <span className="flex items-start gap-2">
+                            <span className="min-w-0 flex-1 font-extrabold text-sm leading-relaxed text-slate-800">
+                              {question && (
+                                <span className="mb-0.5 block text-xs font-black text-teal-700" data-testid="review-small-unit-question">
+                                  {question}
+                                </span>
+                              )}
+                              {earthPin ? (
+                                <span className="relative block overflow-hidden rounded-xl bg-slate-100" data-testid="review-earth-reading-start">
+                                  {parent?.problemFile?.data ? (
+                                    <img src={parent.problemFile.data} alt={parent.problemFile.name || '地学の図表'} className="block max-h-64 w-full object-contain" />
+                                  ) : (
+                                    <span className="block h-40" aria-label="地学の図表（画像なし）" />
+                                  )}
+                                  <span
+                                    aria-label="読み始めピン"
+                                    className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
+                                    style={{ left: `${earthPin.x * 100}%`, top: `${earthPin.y * 100}%` }}
+                                  >始</span>
+                                </span>
+                              ) : shownPrompt}
+                              {subjectKindLabel && (
+                                <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600">{subjectKindLabel}</span>
+                              )}
+                              {guidanceStep && (
+                                <span data-testid="review-guidance-step" className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-800">
+                                  誘導 {guidanceStep.label}{guidanceStep.conditionChange ? `・条件変化：${guidanceStep.conditionChange}` : ''}
+                                </span>
+                              )}
+                              {directionLabel && (
+                                <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">{directionLabel}</span>
+                              )}
+                              {otherDirectionState && (
+                                <span data-testid="review-small-unit-other-direction"
+                                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                                    otherDirectionState.status === 'impossible' ? 'bg-rose-100 text-rose-800'
+                                    : otherDirectionState.status === 'vague' ? 'bg-amber-100 text-amber-800'
+                                    : otherDirectionState.status === 'ok' ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-slate-100 text-slate-600'}`}>
+                                  逆向き {otherDirectionLabel}
+                                </span>
+                              )}
+                            </span>
+                            <span className="shrink-0 text-[10px] font-black text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
+                              {statusLabel}・期限 {dueAt.slice(5).replace('-', '/')}
+                              {historyCount > 0 ? `・履歴${historyCount}回` : ''}
+                            </span>
+                          </span>
+                          {!revealed && (
+                            <span className="mt-1 block text-[11px] font-bold text-teal-700">
+                              タップで答えと落とし方をめくる
+                            </span>
+                          )}
+                        </button>
+                        {parent?.problemFile?.data && !(earthPin && !unit.figureRect) && (
+                          <div className="mt-2" data-testid="review-unit-figure">
+                            {isPhysics ? (
+                              <div data-testid="review-physics-white-diagram">
+                                <FigureMaskImage
+                                  problemId={problemId}
+                                  src={parent.problemFile.data}
+                                  alt={parent.problemFile.name || '白図'}
+                                  masks={parent.figureMasks}
+                                  pins={parent.figurePins}
+                                  strokes={parent.figureStrokes}
+                                  overlaySrc={parent.answerFigureFile?.data || undefined}
+                                  overlayAlt={parent.answerFigureFile?.name || '正解図'}
+                                  onChangeAnnotations={onChangeFigureAnnotations}
+                                  strokePersistence="volatile"
+                                />
+                                <p className="mt-1 text-[11px] font-bold text-slate-500">
+                                  白図に描いてからめくる。描画は書き捨てで、残したい時だけ「書き込みを残す」で保存する。正解図の重ねは既定で隠れている。
+                                </p>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                aria-expanded={revealed}
+                                data-testid="review-unit-figure-mask"
+                                onClick={() => setRevealedUnitIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(entryKey)) next.delete(entryKey); else next.add(entryKey);
+                                  return next;
+                                })}
+                                className="relative block w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer"
+                              >
+                                <img src={parent.problemFile.data} alt={parent.problemFile.name || '親素材の図'}
+                                  className="block max-h-64 w-full object-contain" />
+                                {(unit.figureRect ? [unit.figureRect] : visibleFigureMasks(parent.figureMasks)).map((rect, i) => (
+                                  <span key={i} aria-label="この単位の隠す場所"
+                                    className={revealed
+                                      ? 'absolute rounded-md border-2 border-dashed border-teal-500 bg-transparent'
+                                      : 'absolute rounded-md border-2 border-slate-800 bg-slate-800'}
+                                    style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }} />
+                                ))}
+                                {earthPin && (
+                                  <span aria-label="読み始めピン"
+                                    className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-xs font-black text-white shadow"
+                                    style={{ left: `${earthPin.x * 100}%`, top: `${earthPin.y * 100}%` }}>始</span>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {revealed && (
+                          <div className="mt-2 space-y-1">
+                            {chemBack ? (
+                              <ol className="space-y-1.5" data-testid="review-chemistry-calculation-back">
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">1 手順 </span>{chemBack.procedure}</li>
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 検算 </span>{chemBack.verification}</li>
+                                <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{chemBack.trap}</li>
+                              </ol>
+                            ) : physBack ? (
+                              <ol className="space-y-1.5" data-testid="review-physics-calculation-back">
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">1 手順 </span>{physBack.procedure}</li>
+                                <li className="text-sm leading-relaxed text-slate-700"><span className="font-black text-teal-700">2 単位・次元の検算 </span>{physBack.dimensionCheck}</li>
+                                <li className="text-sm leading-relaxed text-rose-600"><span className="font-black">3 落とし方 </span>{physBack.trap}</li>
+                                {shownAnswer && <li className="text-sm leading-relaxed text-slate-700">{shownAnswer}</li>}
+                              </ol>
+                            ) : (
+                              <>
+                                {branch && (
+                                  <p className="text-sm leading-relaxed text-slate-700" data-testid="review-separation-branch">
+                                    <span className="font-black text-teal-700">試薬 </span>{branch.reagent}
+                                    <span className="font-black text-teal-700"> → 沈殿・色 </span>{branch.outcome}
+                                  </p>
+                                )}
+                                {shownAnswer && (
+                                  <p className="text-sm leading-relaxed text-slate-700">{shownAnswer}</p>
+                                )}
+                                {earthPin ? (
+                                  earthTrapReason && (
+                                    <p className="text-sm leading-relaxed text-rose-600" data-testid="review-earth-axis-trap">
+                                      <span className="font-black">軸・凡例の罠 </span>{earthTrapReason}
+                                    </p>
+                                  )
+                                ) : unit.trap && (
+                                  <p className="text-sm leading-relaxed text-rose-600">{unit.trap}</p>
+                                )}
+                              </>
+                            )}
+                            {(() => {
+                              const chain = earthReadingChain(unit, parentSubject);
+                              if (!chain) return null;
+                              const failed = earthFailedStep(unit, parentSubject);
+                              return (
+                                <ol className="space-y-1" data-testid="review-earth-reading-chain">
+                                  {chain.map((step, i) => (
+                                    <li key={step.key}
+                                      className={`text-sm leading-relaxed ${failed === step.key ? 'font-black text-rose-700' : 'text-slate-700'}`}>
+                                      <span className="font-black text-teal-700">{i + 1} {step.label} </span>
+                                      {step.text}{failed === step.key ? '（前回ここで間違えた・次回優先）' : ''}
+                                    </li>
+                                  ))}
+                                </ol>
+                              );
+                            })()}
+                            <SubjectPayloadView
+                              payload={unit.subjectPayload}
+                              excludeKeys={chemBack ? ['procedure', 'verification']
+                                : physBack ? ['procedure', 'dimensionCheck']
+                                : branch ? ['reagent', 'precipitate', 'colorChange']
+                                : earthPin ? ['axisTrap'] : []}
+                            />
+                            {!shownAnswer && !unit.trap && !chemBack && !physBack && (
+                              <p className="text-xs text-slate-500">答え・落とし方は未記入</p>
+                            )}
+                            <div data-testid="review-required-pieces" className="pt-1.5">
+                              <p className="text-[11px] font-black text-slate-500">必須ピース（抜けたものに印を付けてから仕分ける）</p>
+                              <div className="mt-1 flex gap-1.5 flex-wrap">
+                                {requiredPieces.map((piece) => {
+                                  const missed = missedPieces.includes(piece);
+                                  return (
+                                    <button key={piece} type="button" aria-pressed={missed}
+                                      data-testid={`review-required-piece-${piece}`}
+                                      onClick={() => setMissedPiecesByEntry((prev) => {
+                                        const cur = prev[entryKey] || [];
+                                        return { ...prev, [entryKey]: missed ? cur.filter((x) => x !== piece) : [...cur, piece] };
+                                      })}
+                                      className={`rounded-full px-3 py-1 text-xs font-black cursor-pointer active:scale-95 ${missed ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                                      {missed ? '抜けた：' : ''}{piece}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              {missedPieces.length > 0 && (
+                                <p className="mt-1 text-[11px] font-bold text-rose-700">抜けたピースは仕分け履歴に残る</p>
+                              )}
+                            </div>
+                            {(previousStep || guidanceStep) && (
+                              <div className="pt-1.5">
+                                <button type="button" data-testid="review-guidance-previous-toggle"
+                                  onClick={() => setPreviousShownByEntry((prev) => ({ ...prev, [entryKey]: !prev[entryKey] }))}
+                                  className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-black text-indigo-800 cursor-pointer active:scale-95">
+                                  {previousStep ? `直前の設問 ${previousStep.step.label} を見る` : '親の図へ戻る'}
+                                </button>
+                                {previousShownByEntry[entryKey] && previousStep?.unit && (
+                                  <p data-testid="review-guidance-previous-unit" className="mt-1 text-sm text-slate-700">
+                                    {previousStep.step.label} {previousStep.unit.prompt}
+                                    {previousStep.step.conditionChange ? `（条件変化：${previousStep.step.conditionChange}）` : ''}
+                                  </p>
+                                )}
+                                {previousShownByEntry[entryKey] && !previousStep && (
+                                  <button type="button" onClick={() => onOpenProblem(problemId)}
+                                    className="ml-2 text-xs font-black text-teal-700 underline cursor-pointer">素材の図を開く</button>
+                                )}
+                              </div>
+                            )}
+                            <div className="flex gap-2 flex-wrap pt-1.5">
+                              {(
+                                [
+                                  { value: 'ok', label: '分かった' },
+                                  { value: 'vague', label: '曖昧' },
+                                  { value: 'impossible', label: '無理' },
+                                ] as { value: SmallUnitStatus; label: string }[]
+                              ).map((st) => (
+                                <button
+                                  key={st.value}
+                                  type="button"
+                                  disabled={!onUpdateProblemSmallUnits}
+                                  onClick={() => sortSmallUnit(problemId, unit.id, shownPrompt, st.value, direction, entryKey)}
+                                  className={`rounded-full px-3.5 py-1.5 text-xs font-black cursor-pointer active:scale-95 disabled:opacity-40 ${
+                                    currentStatus === st.value
+                                      ? 'bg-slate-800 text-white'
+                                      : 'bg-slate-100 text-slate-700'
+                                  }`}
+                                >
+                                  {st.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="mt-2">
+                          <button
+                            type="button"
+                            onClick={() => onOpenProblem(problemId)}
+                            className="text-[11px] font-black text-teal-700 hover:text-teal-900 underline decoration-dotted underline-offset-2 cursor-pointer text-left"
+                            data-testid={`review-small-unit-open-parent-${unit.id}`}
+                          >
+                            問題を開く{parent?.title ? `：${parent.title}` : ''}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 今日やる論述（生物。知識カードの仕分けとは別枠、期限の古い順） */}
+            <div className="bg-white rounded-xl border border-emerald-200 shadow-2xs p-4 space-y-3" data-testid="review-today-discourse">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-black text-slate-900 text-base">補助：今日やる論述</h3>
+                <span className="text-[10px] font-bold text-slate-500">期限到来分だけ最大5件・知識カードの仕分け上限には入らない</span>
+              </div>
+              {todayDiscourse.length === 0 ? (
+                <p className="text-sm font-bold text-slate-500">今日が期限の論述はない。</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {todayDiscourse.map((entry) => (
+                    <div key={entry.unit.id} className="rounded-xl border border-slate-200 px-3.5 py-3"
+                      data-testid={`review-today-discourse-${entry.unit.id}`}>
+                      <p className="font-extrabold text-sm leading-relaxed text-slate-800">{entry.unit.prompt}</p>
+                      <p className="mt-1 text-[11px] font-bold text-slate-500">
+                        期限 {entry.dueAt.slice(5).replace('-', '/')}・提出{entry.submissionCount}回
+                        {entry.missedKeywords.length > 0 && `・落とした語：${entry.missedKeywords.join('、')}`}
+                      </p>
+                      {entry.requiredPieces && entry.requiredPieces.length > 0 && (
+                        <p className="mt-1 text-[11px] font-bold text-rose-700" data-testid="review-discourse-required-pieces">
+                          必須ピース（落とした語から）：{entry.requiredPieces.join('・')}
+                        </p>
+                      )}
+                      <button type="button" onClick={() => onOpenProblem(entry.problemId)}
+                        className="mt-1.5 text-[11px] font-black text-teal-700 underline decoration-dotted underline-offset-2 cursor-pointer text-left">
+                        論述棚を開く{entry.problemTitle ? `：${entry.problemTitle}` : ''}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* ミス記録への案内 */}
             <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-2">
               <h3 className="flex items-center gap-2 font-extrabold text-slate-900 text-sm">
                 <PixelIcon name="examSet" size={24} />
-                詰まった素材は「ミス記録」へ
+                詰まった問題は「ミス記録」へ
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                解けなかった素材は、ここには並びません。素材で詰まった時にその場で書くか、
-                素材を開いて「ミス記録を書く」から残したメモが、ミス記録側に並びます
+                解けなかった問題は、ここには並びません。問題で詰まった時にその場で書くか、
+                問題を開いて「ミス記録を書く」から残したメモが、ミス記録側に並びます
                 {stuckProblemCount > 0 && (
                   <>（現在 <strong className="text-slate-900">{stuckProblemCount} 件</strong>）</>
                 )}

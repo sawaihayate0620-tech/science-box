@@ -103,15 +103,18 @@ interface HomeTabProps {
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
 /**
- * 理科版ホーム（v14 大胆化）。
- * 前面は「今日の仕分け」と「素材追加」だけ。
- * 検索・科目の棚は素材タブ、演習・単語帳・刷り込みの入口は前面に無くノート奥で二重に畳む、
+ * 理科版ホーム（v26 数学アプリへ寄せ直し）。
+ * 前面は「今日のおすすめ問題」「問題一覧」「問題追加」。
+ * 小さい単位の仕分けは今日のおすすめ側の補助で、演習・単語帳・刷り込みの入口は前面に無い。
  * 対応待ち・Muse新着はノート側、データ管理は下タブ「その他」から開く。
  * props は App 側の配線を変えないため従来の形のまま受け取り、使う分だけ使う。
  */
 export default function HomeTab({
   recommendationCount,
   smallUnitReviewCount = 0,
+  problemCount,
+  subjectCounts,
+  onOpenSubject,
   hiddenTabs,
   onNavigate,
   onOpenProblemIntake,
@@ -135,26 +138,26 @@ export default function HomeTab({
       </div>
       <h1 className="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold text-slate-800 mt-1 mb-8"><PixelIcon name="home" size={28} tile />理科の箱</h1>
 
-      {/* 今日の仕分け */}
+      {/* 今日のおすすめ問題 */}
       {!hiddenTabs.includes('today') && (
-        <section aria-label="今日の仕分け" className="mb-6">
+        <section aria-label="今日のおすすめ問題" className="mb-6">
           <button
             type="button"
             data-home-nav="today"
-            data-testid="home-today-sorting"
+            data-testid="home-today-recommendations"
             onClick={() => onNavigate('today')}
             className="w-full flex items-center gap-4 bg-teal-700 border border-teal-700 rounded-3xl px-6 py-7 text-left shadow-sm hover:bg-teal-800 transition-all cursor-pointer active:scale-[0.99]"
           >
             <PixelIcon name="today" size={36} tile />
             <span className="flex-1 min-w-0">
-              <span className="block text-xl sm:text-2xl font-black text-white">今日の仕分け</span>
+              <span className="block text-xl sm:text-2xl font-black text-white">今日のおすすめ問題</span>
               <span className="block text-sm font-bold text-teal-100 mt-1">
                 {todayCount > 0
                   ? [
-                      smallUnitReviewCount > 0 ? `小さい単位 ${smallUnitReviewCount}件` : '',
-                      recommendationCount > 0 ? `巡回のおすすめ ${recommendationCount}件` : '',
+                      recommendationCount > 0 ? `巡回のおすすめ問題 ${recommendationCount}件` : '',
+                      smallUnitReviewCount > 0 ? `補助の仕分け ${smallUnitReviewCount}件` : '',
                     ].filter(Boolean).join('・')
-                  : 'めくって、分かった／曖昧／無理に分ける'}
+                  : '問題を解いて、解説を読んで、ミスを残す'}
               </span>
             </span>
             <ChevronRight className="w-6 h-6 text-teal-100 shrink-0" />
@@ -162,19 +165,56 @@ export default function HomeTab({
         </section>
       )}
 
-      {/* 素材追加 */}
+      {/* 問題一覧（化学・生物・物理・地学の問題が主役） */}
+      <section aria-label="問題一覧" className="mb-6 bg-white border border-slate-200 rounded-3xl px-6 py-6 shadow-2xs">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h2 className="flex items-center gap-2 text-lg font-black text-slate-800">
+            <PixelIcon name="materials" size={28} tile />
+            問題一覧
+          </h2>
+          <span className="text-sm font-black text-slate-500">{problemCount}問</span>
+        </div>
+        <p className="text-sm text-slate-500 mt-1">化学・生物・物理・地学の問題を開いて解く。図は問題の一部として触れる。</p>
+        <button
+          type="button"
+          data-testid="home-problem-list-btn"
+          onClick={() => onNavigate('materials')}
+          className="w-full mt-4 justify-center flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer active:scale-95 transition-all"
+        >
+          問題一覧を開く
+          <ChevronRight className="w-4 h-4" />
+        </button>
+        {subjectCounts && onOpenSubject && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+            {(['化学', '生物', '物理', '地学'] as const).map((subject) => (
+              <button
+                key={subject}
+                type="button"
+                data-testid={`home-subject-${subject}`}
+                onClick={() => onOpenSubject(subject)}
+                className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 px-3 py-2.5 text-sm font-extrabold text-slate-800 cursor-pointer active:scale-95 transition-all"
+              >
+                {subject}
+                <span className="block text-[11px] font-bold text-slate-500">{subjectCounts[subject]}問</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 問題追加 */}
       {(onOpenProblemIntake || onOpenExplanationImport || onOpenHokudaiImport) && (
-        <section aria-label="素材追加" className="bg-white border border-slate-200 rounded-3xl px-6 py-6 shadow-2xs">
+        <section aria-label="問題追加" className="bg-white border border-slate-200 rounded-3xl px-6 py-6 shadow-2xs">
           <h2 className="flex items-center gap-2 text-lg font-black text-slate-800">
             <PixelIcon name="inbox" size={28} tile />
-            素材追加
+            問題を追加
             {waitingCount > 0 && (
               <span className="text-[11px] font-black text-white bg-orange-700 rounded-full px-2 py-0.5" data-testid="home-intake-badge">
                 待ち{waitingCount}件
               </span>
             )}
           </h2>
-          <p className="text-sm text-slate-500 mt-1">図・反応・実験・論述の素材を放り込む。解説は貼り付けて取り込む。</p>
+          <p className="text-sm text-slate-500 mt-1">問題と図を放り込む。解説は貼り付けて取り込む。</p>
           <div className="flex gap-2.5 mt-4">
             {onOpenProblemIntake && (
               <button
@@ -183,7 +223,7 @@ export default function HomeTab({
                 onClick={onOpenProblemIntake}
                 className="flex-1 min-w-0 justify-center flex items-center gap-2 px-2 sm:px-4 py-3 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-extrabold whitespace-nowrap cursor-pointer active:scale-95 transition-all"
               >
-                素材を放り込む
+                問題を放り込む
               </button>
             )}
             {onOpenExplanationImport && (

@@ -4,10 +4,11 @@ import {
   SMALL_UNIT_KINDS, chemistryCalculationBack, createSmallUnit, deleteSmallUnit, effectiveSmallUnitSubject, isChemistryCalculationUnit,
   isPhysicsCalculationUnit, physicsCalculationBack, problemSubject, setReadingStartPin,
   setSmallUnitDirection, setSmallUnitKind, setSmallUnitStatus, setSmallUnitSubjectPayload,
-  smallUnitDirectionStates, smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
+  effectiveRequiredPieces, sanitizeRequiredPieces, smallUnitDirectionStates, smallUnitDueAt, smallUnitKindDef, visibleSmallUnits,
 } from '../lib/smallUnits';
 import { SubjectPayloadInputs, SubjectPayloadView } from './SubjectPayloadFields';
 import { buildSubjectPayload, type SubjectPayloadKey } from '../lib/subjectPayload';
+import { effectiveGuidanceChain } from '../lib/guidanceChain';
 
 interface Props {
   problem: MathProblem;
@@ -45,12 +46,16 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
   const [direction, setDirection] = useState<SmallUnitDirection | undefined>(undefined);
   const [kind, setKind] = useState<SmallUnitKind | undefined>(undefined);
   const [payloadValues, setPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
+  const [requiredPiecesText, setRequiredPiecesText] = useState('');
+  const [guidanceOrderText, setGuidanceOrderText] = useState('');
+  const [conditionChange, setConditionChange] = useState('');
   const [pinX, setPinX] = useState('');
   const [pinY, setPinY] = useState('');
   const [editingPayloadId, setEditingPayloadId] = useState<string | null>(null);
   const [pinDrafts, setPinDrafts] = useState<Record<string, { x: string; y: string }>>({});
   const [editPayloadValues, setEditPayloadValues] = useState<Partial<Record<SubjectPayloadKey, string>>>({});
   const units = visibleSmallUnits(problem.smallUnits);
+  const guidanceChain = effectiveGuidanceChain(problem);
   const subject = problemSubject(problem);
 
   const add = () => {
@@ -64,9 +69,12 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
         ...(subject === '地学' && pinX.trim() && pinY.trim()
           ? { readingStartPin: { x: Number(pinX) / 100, y: Number(pinY) / 100 } }
           : {}),
+        ...(sanitizeRequiredPieces(requiredPiecesText) ? { requiredPieces: sanitizeRequiredPieces(requiredPiecesText) } : {}),
+        ...(Number(guidanceOrderText) >= 1 ? { guidanceOrder: Number(guidanceOrderText) } : {}),
+        ...(conditionChange.trim() ? { conditionChange: conditionChange.trim() } : {}),
       },
     )]);
-    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({}); setDirection(undefined); setKind(undefined); setPinX(''); setPinY('');
+    setPrompt(''); setAnswer(''); setTrap(''); setPayloadValues({}); setDirection(undefined); setKind(undefined); setPinX(''); setPinY(''); setRequiredPiecesText(''); setGuidanceOrderText(''); setConditionChange('');
   };
 
   return (
@@ -75,11 +83,39 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
         <h3 className="text-sm font-bold text-slate-800">小さい単位</h3>
         <span className="text-xs text-slate-500">{units.length}件</span>
       </div>
+      {guidanceChain.length > 0 && (
+        <div data-testid="guidance-chain" className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
+          <p className="text-xs font-black text-indigo-800">大問の誘導・設問連鎖</p>
+          <ol className="mt-1 space-y-0.5">
+            {guidanceChain.map((step) => {
+              const linked = step.unitId ? units.find((u) => u.id === step.unitId) : undefined;
+              return (
+                <li key={step.id} className="text-sm text-slate-700">
+                  <span className="font-black text-indigo-700">{step.label}</span>{' '}
+                  {linked?.prompt || ''}
+                  {step.conditionChange ? <span className="font-bold text-rose-600">（条件変化：{step.conditionChange}）</span> : null}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="問い1行" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="答え1行" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         <input value={trap} onChange={(e) => setTrap(e.target.value)} placeholder="落とし方1行" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
         <button type="button" onClick={add} disabled={!prompt.trim()} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">足す</button>
+      </div>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <input value={requiredPiecesText} onChange={(e) => setRequiredPiecesText(e.target.value)}
+          placeholder="必須ピース2〜4個（、区切り。空なら科目の既定）"
+          className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        <input value={guidanceOrderText} onChange={(e) => setGuidanceOrderText(e.target.value)}
+          type="number" min="1" placeholder="誘導の順序"
+          className="w-28 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        <input value={conditionChange} onChange={(e) => setConditionChange(e.target.value)}
+          placeholder="条件変化1行"
+          className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
       </div>
       {subject && (
         <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -138,6 +174,11 @@ export default function SmallUnitsSection({ problem, onChange }: Props) {
                   </p>
                   {u.answer && <p className="mt-0.5 text-slate-600">{u.answer}</p>}
                   {u.trap && <p className="mt-0.5 text-rose-600">{u.trap}</p>}
+                  <p className="mt-0.5 text-xs font-bold text-slate-500">
+                    必須ピース：{effectiveRequiredPieces(u, subject).join('・')}
+                    {u.guidanceOrder ? `／誘導 (${u.guidanceOrder})` : ''}
+                    {u.conditionChange ? `／条件変化：${u.conditionChange}` : ''}
+                  </p>
                   {u.readingStartPin && (
                     <p className="mt-0.5 text-xs font-bold text-rose-600">
                       読み始めピン 横{Math.round(u.readingStartPin.x * 100)}%・縦{Math.round(u.readingStartPin.y * 100)}%

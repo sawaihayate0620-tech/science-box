@@ -30,6 +30,8 @@ interface Props {
   overlaySrc?: string;
   overlayAlt?: string;
   onChangeAnnotations?: (problemId: string, masks: FigureMask[], pins: FigurePin[], strokes: FigureStroke[]) => void;
+  /** volatile=書き捨てが初期状態（今日の仕分け）。残す時だけ保存ボタンで素材へ入れる */
+  strokePersistence?: 'saved' | 'volatile';
   onOpenLightbox?: () => void;
 }
 
@@ -45,7 +47,7 @@ const strokeHex = (c?: FigureStroke['color']) =>
 
 export default function FigureMaskImage({
   problemId, src, alt, masks: masksProp, pins: pinsProp, strokes: strokesProp,
-  overlaySrc, overlayAlt, onChangeAnnotations, onOpenLightbox,
+  overlaySrc, overlayAlt, onChangeAnnotations, onOpenLightbox, strokePersistence = 'saved',
 }: Props) {
   const masks = visibleFigureMasks(masksProp);
   const pins = visibleFigurePins(pinsProp);
@@ -59,6 +61,7 @@ export default function FigureMaskImage({
   const [pinNote, setPinNote] = useState('');
   const [penColor, setPenColor] = useState<NonNullable<FigureStroke['color']>>('black');
   const [draftStroke, setDraftStroke] = useState<{ x: number; y: number }[]>([]);
+  const [volatileStrokes, setVolatileStrokes] = useState<FigureStroke[]>([]);
   // ペンが図の近くにある間だけ touch-action を止める（指スクロールと両立させるため）
   const [penNear, setPenNear] = useState(false);
   const activePenRef = useRef<number | null>(null);
@@ -85,7 +88,7 @@ export default function FigureMaskImage({
 
   useEffect(() => {
     setRevealed(new Set()); setMode('view'); setDraft(null); setSelectedPinId(null);
-    setShowOverlay(false); setDraftStroke([]); draftStrokeRef.current = [];
+    setShowOverlay(false); setDraftStroke([]); draftStrokeRef.current = []; setVolatileStrokes([]);
     activePenRef.current = null; setPenNear(false);
   }, [problemId, src, overlaySrc]);
 
@@ -108,13 +111,16 @@ export default function FigureMaskImage({
     activePenRef.current = null;
     if (!points.length) return;
     const now = new Date().toISOString();
-    emit(masksProp || [], pinsProp || [], [
-      ...(strokesProp || []),
-      {
-        id: `stroke_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        points, color: penColor, createdAt: now, updatedAt: now,
-      },
-    ]);
+    const stroke: FigureStroke = {
+      id: `stroke_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      points, color: penColor, createdAt: now, updatedAt: now,
+    };
+    if (strokePersistence === 'volatile') {
+      // 書き捨て: 次のカード・画面離脱で消える。保存は「残す」ボタンだけ。
+      setVolatileStrokes((prev) => [...prev, stroke]);
+      return;
+    }
+    emit(masksProp || [], pinsProp || [], [...(strokesProp || []), stroke]);
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -223,6 +229,7 @@ export default function FigureMaskImage({
   };
 
   const undoStroke = () => {
+    if (volatileStrokes.length > 0) { setVolatileStrokes((prev) => prev.slice(0, -1)); return; }
     const now = new Date().toISOString();
     if (strokes.length > 0) {
       const last = strokes[strokes.length - 1];
@@ -242,6 +249,7 @@ export default function FigureMaskImage({
       }));
   };
   const clearStrokes = () => {
+    if (volatileStrokes.length > 0) { setVolatileStrokes([]); return; }
     if (!strokes.length) return;
     const now = new Date().toISOString();
     emit(masksProp || [], pinsProp || [],
@@ -285,7 +293,7 @@ export default function FigureMaskImage({
             className="pointer-events-none absolute inset-0 z-[5] h-full w-full rounded-xl object-contain opacity-50"
           />
         )}
-        {(strokes.length > 0 || draftStroke.length > 0) && (
+        {(strokes.length > 0 || volatileStrokes.length > 0 || draftStroke.length > 0) && (
           <svg
             data-testid="figure-strokes"
             className="pointer-events-none absolute inset-0 z-[6] h-full w-full"
@@ -293,7 +301,7 @@ export default function FigureMaskImage({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            {strokes.map((stroke) => (
+            {[...strokes, ...volatileStrokes].map((stroke) => (
               <polyline
                 key={stroke.id}
                 points={stroke.points.map((p) => `${p.x * 100},${p.y * 100}`).join(' ')}
@@ -419,11 +427,21 @@ export default function FigureMaskImage({
                 style={{ backgroundColor: c.hex }} />
             ))}
             <button type="button" onClick={undoStroke} className={btnIdle}>1手戻す</button>
-            <button type="button" onClick={clearStrokes} disabled={strokes.length === 0}
+            <button type="button" onClick={clearStrokes} disabled={strokes.length === 0 && volatileStrokes.length === 0}
               className={`${btnIdle} disabled:opacity-40`}>全消し</button>
+            {strokePersistence === 'volatile' && volatileStrokes.length > 0 && (
+              <button type="button" data-testid="figure-volatile-save" className={btnActive}
+                onClick={() => {
+                  emit(masksProp || [], pinsProp || [], [...(strokesProp || []), ...volatileStrokes]);
+                  setVolatileStrokes([]);
+                }}>
+                書き込みを残す（{volatileStrokes.length}画）
+              </button>
+            )}
           </>
         )}
         {strokes.length > 0 && <span className="text-xs text-slate-500 font-bold">書き込み {strokes.length}画</span>}
+        {volatileStrokes.length > 0 && <span className="text-xs text-amber-700 font-bold">書き捨て中 {volatileStrokes.length}画（残す時だけ保存）</span>}
         {overlaySrc && (
           <button type="button" aria-pressed={showOverlay} data-testid="figure-overlay-toggle"
             onClick={() => setShowOverlay((prev) => !prev)}

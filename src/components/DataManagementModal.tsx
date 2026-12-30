@@ -44,6 +44,7 @@ import {
 import { MathProblem, ChatMessage, CrossProblemNote, ProblemFolder, TriggerCard, SolutionTheme, CorrectionRecord } from '../types';
 import { normalizeProblemFolderIds } from '../lib/folderUtils';
 import { sanitizeSmallUnits } from '../lib/smallUnits';
+import { sanitizeGuidanceChain } from '../lib/guidanceChain';
 import { sanitizeDiscourseSubmissions } from '../lib/discourseShelf';
 import { readStorageEstimate, type StorageEstimateInfo } from '../lib/storageEstimate';
 import { sanitizeSubjectPayload } from '../lib/subjectPayload';
@@ -364,12 +365,16 @@ export function parseImportJsonString(text: string): BackupDataFormat {
         ? item.masteryStatus
         : (item.isWeak ? 'failed' : 'unattempted'),
       smallUnits: sanitizeSmallUnits(item.smallUnits, String(item.id || '')),
+      guidanceChain: sanitizeGuidanceChain((item as any).guidanceChain),
+      guidanceChainUpdatedAt: typeof (item as any).guidanceChainUpdatedAt === 'string' ? (item as any).guidanceChainUpdatedAt : undefined,
       subjectPayload: sanitizeSubjectPayload(item.subjectPayload),
       subjectPayloadUpdatedAt: item.subjectPayloadUpdatedAt ? String(item.subjectPayloadUpdatedAt) : undefined,
       figureMasks: sanitizeFigureMasks(item.figureMasks),
       figurePins: sanitizeFigurePins(item.figurePins),
       figureStrokes: sanitizeFigureStrokes(item.figureStrokes),
       answerFigureFile: sanitizeAnswerFigureFile(item.answerFigureFile),
+      whiteOutputPhotoFile: sanitizeAnswerFigureFile(item.whiteOutputPhotoFile),
+      whiteOutputPhotoUpdatedAt: item.whiteOutputPhotoUpdatedAt ? String(item.whiteOutputPhotoUpdatedAt) : undefined,
       answerFigureUpdatedAt: item.answerFigureUpdatedAt ? String(item.answerFigureUpdatedAt) : undefined,
       discourseSubmissions: sanitizeDiscourseSubmissions(item.discourseSubmissions),
       ...normalizeProblemFolderIds(item.folderIds, item.folderId),

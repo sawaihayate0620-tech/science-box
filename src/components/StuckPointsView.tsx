@@ -23,10 +23,12 @@ import {
 import type { MathProblem } from '../types';
 import {
   buildImportedMistakeRecords,
+  MISTAKE_DROPPED_LAYER_LABELS,
   MISTAKE_KIND_LABELS,
   MISTAKE_RECORD_INSTRUCTION,
   subjectMistakeCategoryDef,
   type MistakeKind,
+  type MistakeDroppedLayer,
   type SubjectMistakeCategory,
   type MistakeRecord,
 } from '../lib/mistakeRecords';
@@ -391,6 +393,14 @@ export default function StuckPointsView({
     const counts = new Map<SubjectMistakeCategory, number>();
     for (const r of mistakeRecords) {
       if (r.subjectCategory) counts.set(r.subjectCategory, (counts.get(r.subjectCategory) || 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [mistakeRecords]);
+
+  const droppedLayerCounts = useMemo(() => {
+    const counts = new Map<MistakeDroppedLayer, number>();
+    for (const r of mistakeRecords) {
+      if (r.droppedLayer) counts.set(r.droppedLayer, (counts.get(r.droppedLayer) || 0) + 1);
     }
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
   }, [mistakeRecords]);
@@ -1391,6 +1401,11 @@ export default function StuckPointsView({
             {kindCounts.map(([kind, count]) => (
               <span key={kind} className="text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-100 px-1.5 py-0.1 rounded">
                 {MISTAKE_KIND_LABELS[kind]} {count}
+              </span>
+            ))}
+            {droppedLayerCounts.map(([layer, count]) => (
+              <span key={layer} className="text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 px-1.5 py-0.1 rounded">
+                落ちた層：{MISTAKE_DROPPED_LAYER_LABELS[layer]} {count}
               </span>
             ))}
             {subjectCategoryCounts.map(([category, count]) => (

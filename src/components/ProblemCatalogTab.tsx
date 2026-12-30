@@ -120,7 +120,7 @@ export const CATALOG_SUBJECT_SHELF_STORAGE_KEY = 'science_catalog_subject_shelf'
 /** 素材の棚（v14 大胆化）。科目は subjectPayload.subject → 分野タグから引く。 */
 export type SubjectShelf = 'all' | ScienceSubject | 'other';
 export const SUBJECT_SHELVES: { value: SubjectShelf; label: string; sub: string }[] = [
-  { value: 'all', label: '全部', sub: 'すべての素材' },
+  { value: 'all', label: '全部', sub: 'すべての問題' },
   { value: '化学', label: '化学', sub: '反応・計算・図' },
   { value: '生物', label: '生物', sub: '図・用語・論述' },
   { value: '物理', label: '物理', sub: '法則・図・作図' },
@@ -1990,7 +1990,7 @@ export default memo(function ProblemCatalogTab({
           onMarkAppliedSeen={onMarkExplanationAppliedSeen}
         />
       )}
-      {/* 科目ごとの棚（v14 大胆化。素材一覧の前面） */}
+      {/* 科目ごとの棚（v26。問題一覧の前面） */}
       <section aria-label="科目ごとの棚" data-testid="catalog-subject-shelves">
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {SUBJECT_SHELVES.map((shelf) => {
@@ -2011,7 +2011,7 @@ export default memo(function ProblemCatalogTab({
                 <span className="block text-base font-black">{shelf.label}</span>
                 <span className={`block text-[11px] font-bold mt-0.5 ${active ? 'text-teal-100' : 'text-teal-800'}`}>{shelf.sub}</span>
                 <span className={`block text-[11px] font-extrabold mt-1.5 ${active ? 'text-white' : 'text-slate-500'}`}>
-                  素材 {subjectShelfCounts[shelf.value]}件
+                  問題 {subjectShelfCounts[shelf.value]}件
                 </span>
               </button>
             );
@@ -2060,7 +2060,7 @@ export default memo(function ProblemCatalogTab({
               }`}
             >
               <Folder className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${subviewMode === 'problems' ? 'text-blue-600' : 'text-slate-500'}`} />
-              <span>素材一覧</span>
+              <span>問題一覧</span>
             </button>
 
             <button
@@ -2086,7 +2086,7 @@ export default memo(function ProblemCatalogTab({
               className="px-2 sm:px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>素材を入れる</span>
+              <span>問題を入れる</span>
             </button>
           )}
         </div>
@@ -2368,10 +2368,10 @@ export default memo(function ProblemCatalogTab({
                             : `${activeFolder?.name || 'フォルダ'} の気づきメモ`
                           : `選択中フォルダの気づきメモ (${selectedFolderIds.length}個)`
                         : selectedFolderIds.length === 0
-                        ? (subjectShelf === 'all' ? 'すべての素材' : `${SUBJECT_SHELVES.find((s) => s.value === subjectShelf)?.label}の棚`)
+                        ? (subjectShelf === 'all' ? 'すべての問題' : `${SUBJECT_SHELVES.find((s) => s.value === subjectShelf)?.label}の棚`)
                         : selectedFolderIds.length === 1
                         ? selectedFolderIds[0] === 'uncategorized'
-                          ? '未分類の素材'
+                          ? '未分類の問題'
                           : activeFolder?.name || 'フォルダ'
                         : `選択中のフォルダ (${selectedFolderIds.length}個)`}
                     </h3>
@@ -2462,7 +2462,7 @@ export default memo(function ProblemCatalogTab({
                   placeholder={
                     subviewMode === 'memos'
                       ? '気づきメモ本文（計算ミス、反省点、鉄則）、問題文、大学名を検索 (Enterで確定)...'
-                      : '素材、図、反応、部位、論述、大学名を検索 (Enterで確定)...'
+                      : '問題、図、反応、部位、論述、大学名を検索 (Enterで確定)...'
                   }
                   size="lg"
                   containerClassName="w-full"

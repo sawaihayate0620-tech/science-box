@@ -25,7 +25,7 @@ function PixelTabIcon({ tabId }: { tabId: string }) {
 
 /** バー上の短いラベル（TAB_LABELS の正式名とは別に、バー幅に収まる短縮名を使う） */
 const BOTTOM_BAR_LABELS: Record<string, string> = {
-  home: 'ホーム', today: '今日', materials: '素材', review: '復習', notes: 'ノート', vault: '保管庫',
+  materials: '問題', today: 'おすすめ', candidates: '候補箱', vault: '保管庫',
 };
 
 // バーの顔ぶれはユーザーが選んだ bottomBarTabs（保存した順）で決まる（v161）。
@@ -43,6 +43,7 @@ type Props = {
   onOpenExternalAiImport: () => void;
   onOpenDataManagement: () => void;
   onOpenSyncPanel: () => void;
+  candidateWaitingCount?: number;
   syncSummary: {
     syncStatus: string;
     hasCloudUpdate: boolean;
@@ -53,7 +54,7 @@ type Props = {
   };
 };
 
-export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange, onOpenDiagnostics, onOpenExternalAiImport, onOpenDataManagement, onOpenSyncPanel, syncSummary, bottomBarTabs }: Props) {
+export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange, onOpenDiagnostics, onOpenExternalAiImport, onOpenDataManagement, onOpenSyncPanel, syncSummary, bottomBarTabs, candidateWaitingCount = 0 }: Props) {
   // 同期行の状態表示（SyncStatusBar のトリガー表示と同じ判定。v158）
   // v366: 正常時（同期済み・同期中・保存待機）は小さい点だけにし、異常時（alert）だけ文字を出す。
   // label 自体は title / aria-label 用に正常時も保持する。タップで開く同期パネルは従来通り。
@@ -74,11 +75,9 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
 
   // 「その他」シート用データ：表示中のタブを tabOrder の順そのままで全部並べる（v163: グループ分けを廃止し、決めた順番＝シートの順番にした）。
   const visibleOrderedTabIds = tabOrder.filter((id) => !hiddenTabs.includes(id));
-  // バーに出すタブ：ホーム（固定）＋ユーザーが選んだタブ（保存した順・非表示は除く）
-  const barTabIds: AppTab[] = [
-    'home',
-    ...(bottomBarTabs.filter((id) => visibleOrderedTabIds.includes(id)) as AppTab[]),
-  ];
+  // v26: 入口は問題一覧・今日のおすすめ・候補箱・保管庫。問題を解く流れを前面に出す。
+  const barTabIds: AppTab[] = ['materials', 'today', 'candidates', 'vault'];
+  void bottomBarTabs;
   // 「その他」が光るのは、バーに出ていないタブを開いている時だけ（v280）。
   // 以前は表示中タブ全部と照らしていたため、ホーム以外では常時光っていた。
   const isActiveTabInBottomMore = !barTabIds.includes(activeTab);
@@ -110,7 +109,7 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
               id={`bottom-tab-${id}`}
               onClick={() => onTabChange(id)}
               className="flex-1 flex items-center justify-center py-2 cursor-pointer active:scale-95 transition-all"
-              title={id === 'home' ? 'ホーム' : TAB_LABELS[id]}
+              title={TAB_LABELS[id]}
             >
               <span
                 className={`flex flex-col items-center gap-0 px-3 py-1 ${pillRadius} ${
@@ -119,7 +118,15 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                     : 'text-slate-500 font-bold'
                 }`}
               >
-                <PixelTabIcon tabId={id} />
+                <span className="relative">
+                  <PixelTabIcon tabId={id} />
+                  {id === 'candidates' && candidateWaitingCount > 0 && (
+                    <span data-testid="candidate-tab-badge"
+                      className="absolute -right-2 -top-1 min-w-4 rounded-full bg-rose-600 px-1 text-center text-[9px] font-black leading-4 text-white">
+                      {candidateWaitingCount > 99 ? '99+' : candidateWaitingCount}
+                    </span>
+                  )}
+                </span>
                 <span className="text-[10px] leading-tight whitespace-nowrap">{label}</span>
               </span>
             </button>
@@ -189,7 +196,11 @@ export default function BottomNav({ activeTab, tabOrder, hiddenTabs, onTabChange
                           : 'text-slate-700 font-bold hover:bg-slate-50'
                       }`}
                     >
-                      <span className="flex items-center gap-2.5"><PixelTabIcon tabId={id} />{TAB_LABELS[id] ?? id}</span>
+                      <span className="flex items-center gap-2.5"><PixelTabIcon tabId={id} />{TAB_LABELS[id] ?? id}
+                        {id === 'candidates' && candidateWaitingCount > 0 && (
+                          <span className="rounded-full bg-rose-600 px-1.5 text-[10px] font-black text-white">{candidateWaitingCount}</span>
+                        )}
+                      </span>
                       {activeTab === id ? (
                         <Check className="w-4 h-4 text-white shrink-0" />
                       ) : (

@@ -17,7 +17,7 @@ import { PIXEL_EXTRA_ICONS } from '../lib/pixelIcons';
 import { useTheme } from '../lib/theme';
 
 export function pixelIconSrc(name: string): string {
-  const alias: Record<string,string> = { today: 'review', materials: 'catalog', notes: 'crossNotes' };
+  const alias: Record<string,string> = { today: 'review', candidates: 'inbox', materials: 'catalog', notes: 'crossNotes' };
   return PIXEL_EXTRA_ICONS[name] ?? PIXEL_TAB_ICONS[name] ?? PIXEL_TAB_ICONS[alias[name]] ?? PIXEL_TAB_ICONS.home;
 }
 
@@ -26,6 +26,7 @@ const LINE_ICONS: Record<string, LucideIcon> = {
   // タブ
   home: Home,
   today: Calendar,
+  candidates: Inbox,
   materials: Folder,
   review: Repeat,
   notes: NotebookPen,

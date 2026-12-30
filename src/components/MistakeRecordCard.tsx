@@ -3,6 +3,7 @@ import { confirmDialog } from './ui/confirm-dialog';
 import { ArrowRight, ChevronRight, ChevronUp, Trash2 } from 'lucide-react';
 import type { MathProblem } from '../types';
 import {
+  MISTAKE_DROPPED_LAYER_LABELS,
   MISTAKE_KIND_LABELS,
   MISTAKE_SOURCE_KIND_LABELS,
   subjectMistakeCategoryDef,
@@ -70,6 +71,11 @@ export default function MistakeRecordCard({ record, problem, isLinked, onOpenPro
             <span className={`text-[9px] font-extrabold border px-1 py-0.1 rounded ${KIND_BADGE_CLASS[record.kind]}`}>
               {MISTAKE_KIND_LABELS[record.kind]}
             </span>
+            {record.droppedLayer && (
+              <span className="text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-100 px-1 py-0.1 rounded">
+                落ちた層：{MISTAKE_DROPPED_LAYER_LABELS[record.droppedLayer]}
+              </span>
+            )}
             {record.subjectCategory && (
               <span className="text-[9px] font-extrabold bg-teal-50 text-teal-700 border border-teal-100 px-1 py-0.1 rounded">
                 {record.subject || subjectMistakeCategoryDef(record.subjectCategory)?.subject}・{subjectMistakeCategoryDef(record.subjectCategory)?.label}

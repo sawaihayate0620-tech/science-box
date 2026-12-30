@@ -7,6 +7,7 @@ import {
   latestMissedKeywords,
   maskDiscourseKeyword,
   repeatedMissedKeywords,
+  requiredPiecesFromMissedKeywords,
   shouldShowDiscourseShelf,
   splitBioShelves,
   visibleDiscourseSubmissions,
@@ -74,13 +75,26 @@ export default function BioDiscourseShelf({
         </div>
         <div className="rounded-xl bg-teal-50 border border-teal-100 px-3 py-2.5">
           <h3 className="text-sm font-extrabold text-teal-900">論述棚 {shelves.discourse.length}件</h3>
-          <p className="mt-0.5 text-xs font-bold text-teal-700">実験差・論述の単位。提出記録とセットで回る。</p>
+          <p className="mt-0.5 text-xs font-bold text-teal-700">実験差・論述の単位。提出記録とセットで回る。今日の仕分け上限には入らない。</p>
           {shelves.discourse.slice(0, 5).map((u) => (
             <p key={u.id} className="mt-1 text-xs text-slate-700 truncate">・{u.prompt}</p>
           ))}
         </div>
       </div>
 
+      {resubmitting ? (
+        <div className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5" data-testid="discourse-white-output-skeleton">
+          <p className="text-xs font-extrabold text-teal-800">白紙出力：骨組みだけ見て書く（前の答案・模範解答は見えない）</p>
+          <p className="mt-1 text-sm text-slate-800 whitespace-pre-wrap">
+            {problem.subjectPayload?.skeleton?.trim() || '骨組みは未記入。対照との差→因果の向き→結論の順で書く。'}
+          </p>
+          {requiredPiecesFromMissedKeywords(problem.discourseSubmissions) && (
+            <p className="mt-1 text-xs font-bold text-rose-700">
+              必須ピース（落とした語から）：{requiredPiecesFromMissedKeywords(problem.discourseSubmissions)!.join('・')}
+            </p>
+          )}
+        </div>
+      ) : (<>
       {payloadEntries.length > 0 && (
         <dl className="space-y-1.5">
           {payloadEntries.map((e) => (
@@ -97,6 +111,7 @@ export default function BioDiscourseShelf({
           <p className="mt-2 text-sm text-slate-800 whitespace-pre-wrap">{modelAnswer}</p>
         </details>
       )}
+      </>)}
 
       {latestMissed.length > 0 && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5" data-testid="discourse-masked-keywords">
@@ -123,8 +138,13 @@ export default function BioDiscourseShelf({
         </div>
       )}
 
+      {!resubmitting && requiredPiecesFromMissedKeywords(problem.discourseSubmissions) && (
+        <p className="text-xs font-bold text-rose-700" data-testid="discourse-required-pieces">
+          必須ピース（落とした語から）：{requiredPiecesFromMissedKeywords(problem.discourseSubmissions)!.join('・')}
+        </p>
+      )}
       <div className="space-y-2">
-        <h4 className="text-sm font-extrabold text-slate-800">{resubmitting ? '落とした語を伏せて再提出する' : '論述を提出する'}</h4>
+        <h4 className="text-sm font-extrabold text-slate-800">{resubmitting ? '白紙で再提出する（骨組みだけ）' : '論述を提出する'}</h4>
         {resubmitting && (
           <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5" data-testid="discourse-resubmit-masked">
             <p className="text-xs font-extrabold text-rose-800">伏せている語（前の答案は消さずに残る）</p>
@@ -161,7 +181,7 @@ export default function BioDiscourseShelf({
         </button>
       </div>
 
-      {submissions.length > 0 && (
+      {!resubmitting && submissions.length > 0 && (
         <div className="space-y-3">
           <h4 className="text-sm font-extrabold text-slate-800">提出記録 {submissions.length}件</h4>
           {submissions.map((s) => (
@@ -213,7 +233,7 @@ export default function BioDiscourseShelf({
                   }}
                   className="mt-2 mr-3 text-xs font-extrabold text-teal-700 underline cursor-pointer"
                 >
-                  落とした語だけ伏せて再提出
+                  白紙で再提出（骨組みだけ・落とした語は伏せる）
                 </button>
               )}
               <button
