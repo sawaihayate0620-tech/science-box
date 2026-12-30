@@ -249,7 +249,7 @@ import BioDiscourseShelf from './components/BioDiscourseShelf';
 import FigureMaskImage from './components/FigureMaskImage';
 import { compressAndResizeImage } from './lib/imageUtils';
 import { SubjectPayloadView } from './components/SubjectPayloadFields';
-import { problemSubject, sanitizeReadingStartPin, selectSmallUnitsForReview } from './lib/smallUnits';
+import { figureSmallUnitApproval, figureToolGuidance, problemSubject, sanitizeReadingStartPin, selectSmallUnitsForReview } from './lib/smallUnits';
 import MistakeRecordsSection from './components/MistakeRecordsSection';
 import SelectedMistakesSection from './components/SelectedMistakesSection';
 import { useGistSync } from './hooks/useGistSync';
@@ -2147,6 +2147,24 @@ export default function App() {
         const now = new Date().toISOString();
         const rect = sanitizeProposalFigureRect(adjustedFigure) || proposal.figureRect;
         const readingStartPin = sanitizeReadingStartPin(adjustedFigure) || proposal.readingStartPin;
+        // 生物・地学で図から切る単位は、解けなかった問題の図からだけ（v29）。
+        // 条件を満たさない候補は承認待ちのまま理由を出し、解いてから再承認できる。
+        const figureGate = figureSmallUnitApproval({
+          subject: proposal.unitSubject || problemSubject(target),
+          kind: proposal.unitKind,
+          hasFigureRect: Boolean(rect),
+          hasReadingStartPin: Boolean(readingStartPin),
+          problem: target,
+          hasMistakeRecord: mistakeRecordsHook.records.some((r) => r.problemId === target.id)
+            || selectedMistakesHook.records.some((r) => r.problemId === target.id),
+          sourceMistakeId: proposal.sourceMistakeId,
+        });
+        if (!figureGate.ok) {
+          agentInboxHook.setProposalStatus(proposal.id, 'pending', {
+            errorReason: figureGate.reason,
+          });
+          return done();
+        }
         const nextProblem: MathProblem = {
           ...target,
           smallUnits: [
@@ -2214,7 +2232,7 @@ export default function App() {
     },
     // capturePreOperationSnapshot は後方で定義される安定したコールバック
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [agentInboxHook.inboxDoc, problems, sources, folders, tags, crossNotes, handleApplyProposalNotes, handleDeleteProblem]
+    [agentInboxHook.inboxDoc, problems, sources, folders, tags, crossNotes, handleApplyProposalNotes, handleDeleteProblem, mistakeRecordsHook.records, selectedMistakesHook.records]
   );
   // まとめて承認（v384〜）: 種類ごと／全体のどちらでも、1件ずつ順に
   // 反映し、問題・ノートの最新状態を引き継ぐ（後続が前を上書きしない）。
@@ -5232,7 +5250,10 @@ export default function App() {
                 {/* 問題の図（図/写真）。問題の一部として、隠す場所・ピンを直接触れる */}
                 {activeProblem.problemFile?.data && (
                   <section className="rounded-2xl border border-slate-200 bg-white p-4" data-testid="material-figure-section">
-                    <h3 className="mb-3 text-sm font-bold text-slate-800">問題の図</h3>
+                    <h3 className="mb-1 text-sm font-bold text-slate-800">問題の図</h3>
+                    <p className="mb-3 text-xs font-bold text-slate-500" data-testid="figure-tool-guidance">
+                      {figureToolGuidance(problemSubject(activeProblem))}
+                    </p>
                     <div className="flex justify-center">
                       <FigureMaskImage
                         problemId={activeProblem.id}
@@ -5243,6 +5264,7 @@ export default function App() {
                         strokes={activeProblem.figureStrokes}
                         overlaySrc={activeProblem.answerFigureFile?.data || undefined}
                         overlayAlt={activeProblem.answerFigureFile?.name || '正解図'}
+                        foldTools
                         onChangeAnnotations={handleUpdateProblemFigureAnnotations}
                         onOpenLightbox={() => {
                           setLightboxImage(activeProblem.problemFile!.data);
@@ -5250,7 +5272,9 @@ export default function App() {
                         }}
                       />
                     </div>
-                    <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+                    <details className="mt-3" data-testid="answer-figure-auxiliary">
+                      <summary className="cursor-pointer text-center text-xs font-bold text-slate-500">補助：正解図の入れ替え</summary>
+                    <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
                       <label className="px-3 py-1 rounded-xl font-bold cursor-pointer border text-xs bg-white hover:bg-slate-100 text-slate-700 border-slate-200">
                         {activeProblem.answerFigureFile?.data ? '解説側の図（正解図）を差し替える' : '解説側の図（正解図）を入れる'}
                         <input
@@ -5281,6 +5305,7 @@ export default function App() {
                         </button>
                       )}
                     </div>
+                    </details>
                   </section>
                 )}
 
