@@ -232,6 +232,7 @@ import {
   decideVaultJump,
   type ExplanationAnchor,
 } from './lib/explanationAnchor';
+import { requestExplanationOpenAll } from './lib/explanationStages';
 import ExplanationSearch from './components/ExplanationSearch';
 import ReadingTextSettings from './components/ReadingTextSettings';
 import { ExplanationApiGeneratePanel } from './components/ExplanationApiGeneratePanel';
@@ -2915,6 +2916,8 @@ export default function App() {
     };
     const attempt = () => {
       if (cancelled) return;
+      // 解説の段階表示（v31）で畳んだ章へも飛べるよう全部開く
+      requestExplanationOpenAll();
       tries += 1;
       const body = document.querySelector(
         `[data-explanation-body][data-problem-id="${req.problemId}"]`
@@ -3914,6 +3917,8 @@ export default function App() {
                   todayRecommendationCount={recommendationCount}
                   ownReviewCount={ownReviewHook.doc?.items.length ?? 0}
                   onOpenToday={() => handleTabChange('today')}
+                  candidateWaitingCount={agentProposalWaitingCount}
+                  onOpenCandidates={() => handleTabChange('candidates')}
                   onStartQuiz={handleStartQuiz}
                   onOpenRandomQuiz={handleOpenQuizConfig}
                   onStartMemoExerciseWithFilter={handleStartMemoExerciseWithFilter}

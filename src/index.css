@@ -88,6 +88,11 @@ body {
     visibility: visible !important;
   }
 
+  /* 解説の段階表示（v31）で畳んだ章も印刷では全部出す */
+  [data-mistake-section-index][hidden] {
+    display: block !important;
+  }
+
   /* 背景色・グラフィックスを強制的に印刷（PDF出力）させる */
   * {
     -webkit-print-color-adjust: exact !important;
