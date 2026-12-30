@@ -89,6 +89,24 @@ export function useAgentInbox(options?: UseAgentInboxOptions) {
     []
   );
 
+  /** アプリ内で生まれた候補（論述キーワード履歴など）を候補箱へ入れる。同じID・指紋は増やさない。 */
+  const addProposals = useCallback((incoming: AgentProposal[]) => {
+    if (!incoming.length) return;
+    const now = new Date().toISOString();
+    setInboxDoc((prev) => {
+      const base = prev ?? createEmptyAgentInboxDoc(now);
+      const ids = new Set(base.proposals.map((p) => p.id));
+      const fingerprints = new Set(
+        base.proposals.filter((p) => p.unitFingerprint).map((p) => p.unitFingerprint as string),
+      );
+      const fresh = incoming.filter((p) =>
+        !ids.has(p.id) && !(p.unitFingerprint && fingerprints.has(p.unitFingerprint)));
+      if (!fresh.length) return prev;
+      const pruned = pruneAgentProposals([...base.proposals, ...fresh], base.prunedProposalIds);
+      return { ...base, ...pruned, versionId: createAgentId('aiv', now), updatedAt: now };
+    });
+  }, []);
+
   /** 同期マージ結果など、外部から届いた提案ドキュメントで置き換える */
   const replaceInboxDoc = useCallback((next: AgentInboxDoc | null) => {
     setInboxDoc((prev) => {
@@ -122,6 +140,7 @@ export function useAgentInbox(options?: UseAgentInboxOptions) {
     inboxDoc,
     tasksDoc,
     setProposalStatus,
+    addProposals,
     replaceInboxDoc,
     replaceTasksDoc,
     setTasks,
